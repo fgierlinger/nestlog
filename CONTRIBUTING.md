@@ -44,8 +44,6 @@ changelog entry.
 All must pass before merging:
 
 * Pull request title is a conventional commit.
-* No personal data: no mails (`.eml`, `.msg`), real documents or `samples/`
-  content in the repository (`scripts/check-no-personal-data.sh`).
 * ruff (lint and format), pytest, `manage.py makemigrations --check`, and a
   Docker image build (once the application exists).
 
