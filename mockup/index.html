@@ -1,0 +1,960 @@
+<title>nestlog mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a logbook of houses. List first, one house at a time in depth; blueprint-blue ink on a cool paper ground. Phone: bottom tab bar. Desktop: top bar, two-column house page. */
+:root {
+  --paper: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #18212b;
+  --muted: #5b6878;
+  --line: #d9e0e8;
+  --blueprint: #2a5599;
+  --blueprint-soft: #e3ebf7;
+  --good: #2f7a4b;
+  --good-soft: #e2f1e7;
+  --warn: #9a6a00;
+  --warn-soft: #fbf0d4;
+  --bad: #b23a3a;
+  --bad-soft: #f8e1e1;
+  --shadow: 0 1px 2px rgba(24, 33, 43, .06), 0 4px 14px rgba(24, 33, 43, .06);
+  --e1: #1f8a3c; --e2: #4ea333; --e3: #8bbd2a; --e4: #c9cf20; --e5: #f0c419; --e6: #f19a1c; --e7: #e4651c; --e8: #d23a1f; --e9: #a8201a;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 10px;
+  --tabbar-h: 62px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f141a; --surface: #171e26; --ink: #e6ebf1; --muted: #98a5b5; --line: #2a3441;
+    --blueprint: #86aef0; --blueprint-soft: #1c2a40;
+    --good: #6cc790; --good-soft: #17301f; --warn: #e3b54a; --warn-soft: #33290f; --bad: #ef8585; --bad-soft: #3a1a1c;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f141a; --surface: #171e26; --ink: #e6ebf1; --muted: #98a5b5; --line: #2a3441;
+  --blueprint: #86aef0; --blueprint-soft: #1c2a40;
+  --good: #6cc790; --good-soft: #17301f; --warn: #e3b54a; --warn-soft: #33290f; --bad: #ef8585; --bad-soft: #3a1a1c;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: -.01em; }
+h1 { font-size: 1.6rem; line-height: 1.2; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+p { margin: 0; }
+a { color: var(--blueprint); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--blueprint); outline-offset: 2px; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.label { font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.wrap { max-width: 1120px; margin: 0 auto; }
+
+/* Top bar */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); margin: 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
+.topbar .wrap { display: flex; align-items: center; gap: 20px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; text-decoration: none; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.brand svg { color: var(--blueprint); }
+.mock-chip { font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: 2px 8px; }
+.topnav { display: flex; gap: 4px; margin-left: auto; }
+.topnav a { text-decoration: none; color: var(--muted); font-weight: 500; padding: 6px 12px; border-radius: 8px; display: flex; gap: 6px; align-items: center; }
+.topnav a.active { color: var(--ink); background: var(--surface); box-shadow: var(--shadow); }
+.count { background: var(--blueprint); color: var(--surface); font-size: .7rem; font-weight: 700; border-radius: 999px; min-width: 18px; height: 18px; display: inline-grid; place-items: center; padding: 0 5px; }
+
+/* Bottom tab bar on phones */
+.tabbar { display: none; }
+@media (max-width: 720px) {
+  .topnav { display: none; }
+  .tabbar {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+    background: var(--surface); border-top: 1px solid var(--line);
+    padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  }
+  .tabbar a { display: grid; justify-items: center; gap: 2px; text-decoration: none; color: var(--muted); font-size: .72rem; font-weight: 500; padding: 4px 0; position: relative; }
+  .tabbar a.active { color: var(--blueprint); }
+  .tabbar .count { position: absolute; top: 0; left: calc(50% + 6px); }
+}
+
+main { padding-top: 20px; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.page-head p { margin-top: 4px; }
+
+/* Buttons and controls */
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 14px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); }
+.btn:hover { border-color: var(--blueprint); }
+.btn.primary { background: var(--blueprint); border-color: var(--blueprint); color: var(--surface); }
+.btn.danger { color: var(--bad); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--blueprint); padding-inline: 6px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: transparent; padding: 7px 14px; cursor: pointer; font-weight: 500; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--blueprint-soft); color: var(--blueprint); }
+.field { display: grid; gap: 6px; }
+.field > span { font-size: .85rem; font-weight: 500; }
+.input, select.input, textarea.input { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 11px; }
+textarea.input { min-height: 96px; resize: vertical; }
+.form-grid { display: grid; gap: 14px; }
+.form-grid.two { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+
+/* Pills */
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: .75rem; font-weight: 600; border-radius: 999px; padding: 2px 9px; white-space: nowrap; background: var(--blueprint-soft); color: var(--blueprint); }
+.pill.good { background: var(--good-soft); color: var(--good); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.plain { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.verdict { width: 30px; height: 30px; border-radius: 8px; display: inline-grid; place-items: center; font-family: var(--font-mono); font-weight: 500; font-size: 1.15rem; flex: none; }
+.verdict.plus { background: var(--good-soft); color: var(--good); }
+.verdict.tilde { background: var(--warn-soft); color: var(--warn); }
+.verdict.minus { background: var(--bad-soft); color: var(--bad); }
+.verdict.none { background: var(--paper); color: var(--muted); border: 1px dashed var(--line); }
+
+/* Start page */
+.start { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+@media (max-width: 960px) { .start { grid-template-columns: minmax(0, 1fr); } .feed-col { order: -1; } }
+.toolbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
+.houses { display: grid; gap: 10px; }
+.house-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; text-decoration: none; color: inherit; }
+.house-row:hover { border-color: var(--blueprint); }
+.house-row.rejected { opacity: .62; }
+.house-row h3 { font-size: 1rem; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; color: var(--muted); margin-top: 3px; }
+.row-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.price { text-align: right; display: grid; gap: 2px; justify-items: end; }
+.price .now { font-family: var(--font-mono); font-weight: 500; font-size: 1.05rem; }
+.price .was { font-family: var(--font-mono); font-size: .82rem; color: var(--muted); text-decoration: line-through; }
+.price .delta { font-size: .78rem; font-weight: 600; color: var(--good); }
+@media (max-width: 520px) {
+  .house-row { grid-template-columns: auto minmax(0, 1fr); }
+  .house-row .price { grid-column: 2; justify-items: start; text-align: left; grid-auto-flow: column; gap: 8px; align-items: baseline; }
+}
+.unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blueprint); display: inline-block; margin-right: 6px; vertical-align: middle; }
+
+.board-scroll { overflow-x: auto; padding-bottom: 8px; }
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: 230px; gap: 12px; }
+.column { background: var(--blueprint-soft); border-radius: var(--radius); padding: 10px; display: grid; gap: 8px; align-content: start; min-height: 120px; }
+.column h3 { font-size: .85rem; display: flex; justify-content: space-between; color: var(--blueprint); }
+.card { background: var(--surface); border-radius: 8px; padding: 10px; text-decoration: none; color: inherit; display: grid; gap: 6px; border: 1px solid var(--line); }
+.card:hover { border-color: var(--blueprint); }
+.card .t { font-weight: 600; font-size: .88rem; line-height: 1.3; }
+.card .b { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; }
+
+.feed { display: grid; gap: 0; }
+.feed-item { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); text-decoration: none; color: inherit; }
+.feed-item:first-child { border-top: 0; }
+.feed-item .what { font-size: .88rem; }
+.feed-item .when { font-size: .78rem; color: var(--muted); }
+.ico { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--blueprint-soft); color: var(--blueprint); flex: none; }
+.ico.good { background: var(--good-soft); color: var(--good); }
+.ico.warn { background: var(--warn-soft); color: var(--warn); }
+.ico.bad { background: var(--bad-soft); color: var(--bad); }
+
+/* House page */
+.back { display: inline-flex; gap: 4px; align-items: center; text-decoration: none; color: var(--muted); font-size: .9rem; margin-bottom: 10px; }
+.house-head { display: grid; gap: 10px; margin-bottom: 20px; }
+.house-head .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.address { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .92rem; }
+.notice { display: flex; gap: 10px; align-items: flex-start; border-radius: 8px; padding: 10px 12px; font-size: .88rem; flex-wrap: wrap; }
+.notice.warn { background: var(--warn-soft); }
+.notice.info { background: var(--blueprint-soft); }
+.notice .actions { display: flex; gap: 6px; margin-left: auto; }
+.house-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
+.col { display: grid; gap: 16px; min-width: 0; }
+@media (max-width: 900px) { .house-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.price-block { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.price-block .now { font-family: var(--font-mono); font-size: 1.7rem; font-weight: 500; line-height: 1.1; }
+.price-block .was { font-family: var(--font-mono); color: var(--muted); text-decoration: line-through; }
+.spark { width: 100%; height: auto; display: block; }
+.spark text { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); }
+
+.verdict-box { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
+.verdict-box .verdict { width: 44px; height: 44px; font-size: 1.5rem; border-radius: 10px; }
+.prose { font-size: .92rem; display: grid; gap: 8px; max-width: 68ch; }
+.prose ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+details.more summary { cursor: pointer; color: var(--blueprint); font-size: .88rem; font-weight: 500; }
+details.more[open] summary { margin-bottom: 8px; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs button { border: 0; background: transparent; padding: 8px 10px; cursor: pointer; color: var(--muted); font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--blueprint); }
+.source-line { font-size: .78rem; color: var(--muted); }
+
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px 16px; }
+.kv div { display: grid; gap: 1px; }
+.kv .v { font-family: var(--font-mono); font-weight: 500; }
+
+.hwb { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; margin-top: 4px; }
+.hwb span { height: 22px; display: grid; place-items: center; font-size: .66rem; font-weight: 700; color: #fff; border-radius: 3px; opacity: .35; }
+.hwb span.on { opacity: 1; outline: 2px solid var(--ink); outline-offset: 1px; }
+
+.calc { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.calc td { padding: 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.calc td:last-child { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.calc tr.total td { border-bottom: 0; font-weight: 600; }
+.calc input { width: 84px; border: 1px solid var(--line); background: var(--paper); border-radius: 6px; padding: 3px 6px; font-family: var(--font-mono); text-align: right; }
+.calc input.overridden { border-color: var(--blueprint); background: var(--blueprint-soft); }
+.calc .why { display: block; font-size: .76rem; color: var(--muted); }
+.range { position: relative; height: 36px; margin: 8px 6px 4px; }
+.range .bar { position: absolute; top: 14px; height: 8px; border-radius: 4px; background: var(--good-soft); border: 1px solid var(--good); }
+.range .ask { position: absolute; top: 6px; width: 2px; height: 24px; background: var(--ink); }
+.range .ask span { position: absolute; top: -18px; transform: translateX(-50%); font-size: .7rem; font-weight: 600; white-space: nowrap; }
+.range-scale { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .72rem; color: var(--muted); }
+
+.votes { display: grid; gap: 10px; }
+.voter { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; }
+.avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .8rem; background: var(--blueprint-soft); color: var(--blueprint); }
+.vote-btns { display: flex; gap: 6px; margin: 4px 0; }
+.vote-btns button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 1rem; }
+.vote-btns button[aria-pressed="true"] { border-color: var(--blueprint); background: var(--blueprint-soft); }
+.reason { font-size: .86rem; color: var(--muted); }
+
+.steps { display: flex; flex-wrap: wrap; gap: 4px; }
+.steps span { font-size: .72rem; padding: 3px 7px; border-radius: 6px; background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
+.steps span.done { color: var(--blueprint); border-color: transparent; background: var(--blueprint-soft); }
+.steps span.current { color: var(--surface); background: var(--blueprint); border-color: var(--blueprint); font-weight: 600; }
+.steps span.rej { color: var(--bad); background: var(--bad-soft); border-color: transparent; font-weight: 600; }
+.status-actions { display: grid; gap: 8px; }
+.hint { font-size: .8rem; color: var(--muted); }
+
+.timeline { display: grid; gap: 0; }
+.tl { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.tl:first-child { border-top: 0; }
+.tl .h { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .88rem; }
+.tl .h b { font-weight: 600; }
+.tl .body { font-size: .88rem; margin-top: 2px; overflow-wrap: anywhere; }
+.tl .when { font-size: .76rem; color: var(--muted); white-space: nowrap; }
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-row button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 10px; font-size: .78rem; cursor: pointer; color: var(--muted); }
+.filter-row button[aria-pressed="true"] { border-color: var(--blueprint); color: var(--blueprint); background: var(--blueprint-soft); }
+
+.doc { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: .88rem; }
+.doc:first-of-type { border-top: 0; }
+.doc .n { overflow-wrap: anywhere; }
+
+.fab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 4; border-radius: 999px; padding: 12px 18px; box-shadow: var(--shadow); }
+@media (max-width: 720px) { .fab { bottom: calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom, 0px)); } }
+
+/* Inbox */
+.mail { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; gap: 10px; }
+.mail .from { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .88rem; }
+.mail .excerpt { font-size: .88rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
+.assign { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.empty { text-align: center; padding: 40px 16px; color: var(--muted); display: grid; gap: 6px; justify-items: center; }
+
+.narrow { max-width: 640px; }
+.fetched { border: 1px solid var(--blueprint); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.photo-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.photo-row span { width: 72px; height: 54px; border-radius: 6px; background: repeating-linear-gradient(135deg, var(--blueprint-soft) 0 6px, var(--paper) 6px 12px); border: 1px solid var(--line); }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 8px; font-size: .9rem; z-index: 20; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
+@media (prefers-reduced-motion: no-preference) { .toast { animation: rise .2s ease-out; } }
+@keyframes rise { from { transform: translate(-50%, 8px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+</style>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#start">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M9.5 19.5v-5h5v5"/></svg>
+      nestlog
+    </a>
+    <span class="mock-chip" title="All houses, people and mails here are invented">Mockup · example data</span>
+    <nav class="topnav" id="topnav"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+// ---------- Example data (invented) ----------
+const ME = "Alex", PARTNER = "Sam";
+const STATUSES = ["Inquired", "Documents received", "Viewing scheduled", "Viewed", "Shortlisted", "Offer made", "Bought"];
+
+const state = {
+  view: "list",
+  inbox: [
+    { id: "m1", from: "Petra Huber · Huber Immobilien", subject: "Besichtigungstermin", date: "6 Dec, 09:12",
+      excerpt: "Guten Tag, wie telefonisch besprochen bestätige ich den Termin am Samstag um 10:30. Bitte bringen Sie einen Lichtbildausweis mit …",
+      reason: "Huber Immobilien has two active houses", suggest: ["h1", "h3"] },
+    { id: "m2", from: "noreply@willhaben.at", subject: "Dein Suchagent: 3 neue Treffer", date: "5 Dec, 07:00",
+      excerpt: "Neue Anzeigen passend zu „Haus kaufen, Wien-Umgebung, bis 600.000 €“ …", reason: "No listing that matches an existing house", suggest: [] }
+  ],
+  profile: {
+    max: 600000, comfortable: 520000,
+    financing: "Eigenmittel ca. 140.000 €, Finanzierungszusage der Bank bis 480.000 €.",
+    region: "Wien-Umgebung west and south, Tullnerfeld",
+    commute: "≤ 45 min to Wien Westbahnhof by train; school within 15 min",
+    must: "Plot ≥ 500 m², ≥ 4 rooms, own garden, parking for 2 cars",
+    nice: "Basement, south-facing garden, heat pump or district heating",
+    breakers: "Oil heating without replacement plan, directly on a main road, Baurecht"
+  },
+  houses: [
+    {
+      id: "h1", title: "Einfamilienhaus mit Garten", town: "3002 Purkersdorf", address: "Lindengasse 7, 3002 Purkersdorf", precision: "exact",
+      status: "Viewing scheduled", listing: "active", unread: 1, verdict: "tilde",
+      facts: { living: 132, plot: 640, rooms: 5, year: "1978 (ren. 2015)", hwb: 98, heating: "Öl-Zentralheizung" },
+      prices: [["2026-10-14", 589000], ["2026-11-02", 579000], ["2026-11-26", 565000]],
+      votes: { Alex: ["👍", "Garten ist top, S-Bahn in 20 min"], Sam: ["🤔", "Ölheizung, Tausch kostet uns sicher 30–40k"] },
+      verdictText: "Passt in Lage und Größe gut zu eurem Profil, liegt aber über eurem Wohlfühlbudget, und die Ölheizung ist laut Profil ein K.-o.-Kriterium, solange kein Tauschplan steht.",
+      verdictLong: [
+        "Für euch spricht: 640 m² Grund (Profil: ≥ 500), 5 Zimmer, S-Bahn Purkersdorf-Zentrum zu Fuß erreichbar (ca. 22 min bis Westbahnhof).",
+        "Dagegen: Preis 565.000 € liegt 45.000 € über eurem Wohlfühlbudget. Die Ölheizung (Bj. 1998) muss nach dem Erneuerbare-Wärme-Gesetz mittelfristig ersetzt werden; realistisch 30.000–40.000 € für eine Luftwärmepumpe inkl. Anpassung der Heizkörper.",
+        "Der Preis wurde seit Oktober zweimal gesenkt (−4 %). Das deutet auf Verhandlungsspielraum hin."
+      ],
+      analysis: {
+        version: 3, when: "4 Dec, 18:20", sources: "listing, 3 mails, 2 documents, 2 notes",
+        summary: [
+          "Freistehendes Einfamilienhaus, Baujahr 1978, 2015 teilsaniert (Fenster, Bäder, Fassadendämmung 12 cm). 132 m² Wohnfläche auf zwei Ebenen plus Teilkeller, 640 m² Grund mit Südwest-Garten.",
+          "Heizung: Öl-Zentralheizung von 1998, Tank im Keller. HWB 98 kWh/m²a (Klasse C).",
+          "Laut Makler: Verkauf wegen Umzug, Übergabe ab März 2027 möglich. Maklerprovision 3 % zzgl. USt."
+        ],
+        questions: [
+          "Gibt es einen aktuellen Rauchfangkehrer-Befund und das Alter des Öltanks?",
+          "Wurde das Dach bei der Sanierung 2015 mitgemacht? Wenn nein, aus welchem Jahr ist die Eindeckung?",
+          "Liegt ein Lageplan mit der genauen Grundgrenze vor (Zaun steht laut Fotos schief)?",
+          "Wie hoch sind die monatlichen Betriebskosten (Grundsteuer, Kanal, Müll)?"
+        ],
+        advice: [
+          "Bei der Besichtigung den Keller auf Feuchtigkeit prüfen: Hanglage, und auf Foto 14 sind Ausblühungen zu sehen.",
+          "Heizungstausch in die Preisverhandlung einrechnen; mit den zwei Preissenkungen sind 530.000–540.000 € als Erstangebot vertretbar.",
+          "Widmung im Flächenwidmungsplan der Gemeinde prüfen (Bauland-Wohngebiet?), bevor ihr ein Angebot legt."
+        ]
+      },
+      valuation: { landPrice: 420, buildCost: 2900, factor: 0.72, why: {
+        landPrice: "Bezirksdurchschnitt Baugrund St. Pölten-Land (Purkersdorf) laut Statistik Austria, gerundet",
+        buildCost: "Neubaukosten EFH mittlerer Standard, Niederösterreich",
+        factor: "48 Jahre alt, 2015 teilsaniert: ca. 28 % Abschlag" } },
+      docs: [
+        { name: "Expose_Lindengasse7.pdf", kind: "Exposé", src: "from mail, 28 Nov" },
+        { name: "Grundriss_EG_OG.pdf", kind: "Floor plan", src: "from mail, 28 Nov" },
+        { name: "Energieausweis_2019.pdf", kind: "Energy certificate", src: "uploaded by Sam" }
+      ],
+      links: [{ url: "https://example.com/huber-immobilien/portal/12345", label: "Huber Immobilien portal (Maklervertrag)", src: "mail, 27 Nov" }],
+      timeline: [
+        { t: "price", who: "Fetcher", title: "Price lowered", body: "€ 579.000 → € 565.000", when: "26 Nov" },
+        { t: "mail-in", who: "willhaben", title: "Deine Anfrage wurde gesendet", body: "Anfrage zu „Einfamilienhaus mit Garten“ an Huber Immobilien.", when: "27 Nov, 21:40" },
+        { t: "mail-in", who: "Petra Huber", title: "Re: Anfrage Einfamilienhaus Purkersdorf", body: "Anbei Exposé und Grundrisse. Für eine Besichtigung bin ich Sa ab 10 Uhr erreichbar.", when: "28 Nov, 14:05" },
+        { t: "call", who: "Alex", title: "Call with Petra Huber", body: "Verkäufer zieht nach Graz, möchte bis Ende Februar verkaufen. Ölheizung läuft, Tank 2010 gereinigt. Termin Samstag 10:30.", when: "3 Dec, 17:15" },
+        { t: "status", who: "Alex", title: "Documents received → Viewing scheduled", body: "Sa 7 Dec, 10:30", when: "3 Dec, 17:20" },
+        { t: "vote", who: "Sam", title: "Sam voted 🤔", body: "Ölheizung, Tausch kostet uns sicher 30–40k", when: "4 Dec, 08:02" },
+        { t: "note", who: "Sam", title: "Note", body: "Schule (VS Purkersdorf) 900 m, Spar 400 m. Straße ruhig laut Street View.", when: "4 Dec, 18:10" }
+      ]
+    },
+    {
+      id: "h2", title: "Doppelhaushälfte in Ruhelage", town: "2340 Mödling", address: "Feldgasse 21, 2340 Mödling", precision: "exact",
+      status: "Shortlisted", listing: "active", unread: 0, verdict: "plus",
+      facts: { living: 118, plot: 520, rooms: 4, year: "2004", hwb: 46, heating: "Gas + Solarthermie" },
+      prices: [["2026-10-30", 598000]],
+      votes: { Alex: ["👍", "Zustand sehr gut, kaum Arbeit"], Sam: ["👍", "Nachbarn nett, Garten groß genug"] },
+      verdictText: "Erfüllt alle Muss-Kriterien, liegt knapp unter eurem Maximalbudget und braucht laut Unterlagen keine größeren Investitionen.",
+      verdictLong: ["Gasheizung von 2004 mit Solarthermie: kein K.-o.-Kriterium, aber Tausch in 10–15 Jahren einplanen.", "Plot 520 m² erfüllt knapp euer Minimum."],
+      analysis: { version: 5, when: "2 Dec, 20:41", sources: "listing, 4 mails, 3 documents, 4 notes",
+        summary: ["Doppelhaushälfte Baujahr 2004 in Sackgasse, 118 m² Wohnfläche, Keller, Carport für 2 Autos.", "HWB 46 kWh/m²a (Klasse B). Gas-Brennwerttherme mit Solarthermie für Warmwasser."],
+        questions: ["Gibt es eine Vereinbarung mit der anderen Haushälfte zur gemeinsamen Trennwand und zum Dach?"],
+        advice: ["Für ein Angebot Finanzierungszusage aktualisieren lassen: 598.000 € plus Nebenkosten (ca. 10 %) übersteigt die aktuelle Zusage."] },
+      valuation: { landPrice: 640, buildCost: 2900, factor: 0.84, why: { landPrice: "Bezirksdurchschnitt Baugrund Mödling, gerundet", buildCost: "Neubaukosten EFH mittlerer Standard, NÖ", factor: "22 Jahre, guter Zustand" } },
+      docs: [{ name: "Expose_Feldgasse21.pdf", kind: "Exposé", src: "from mail, 31 Oct" }], links: [],
+      timeline: [{ t: "status", who: "Sam", title: "Viewed → Shortlisted", body: "Beide 👍 nach zweiter Besichtigung.", when: "2 Dec, 20:30" }]
+    },
+    {
+      id: "h3", title: "Bungalow mit Pool", town: "3430 Tulln an der Donau", address: "3430 Tulln an der Donau", precision: "town",
+      status: "Documents received", listing: "active", unread: 2, verdict: "tilde",
+      facts: { living: 104, plot: 710, rooms: 4, year: "1985", hwb: 132, heating: "Luftwärmepumpe (2021)" },
+      prices: [["2026-10-01", 449000], ["2026-10-29", 429000], ["2026-11-20", 415000]],
+      votes: { Alex: ["🤔", "Pool brauchen wir nicht, Bungalow aber praktisch"], Sam: ["", ""] },
+      verdictText: "Günstig und mit Wärmepumpe, aber nur 104 m² und Fahrzeit nach Wien knapp an eurer Grenze.",
+      verdictLong: ["Fahrzeit Tulln Stadt → Westbahnhof ca. 40 min, mit Weg zum Bahnhof eher 50 min."],
+      analysis: { version: 2, when: "1 Dec, 11:03", sources: "listing, 2 mails, 1 document",
+        summary: ["Bungalow ohne Keller, 104 m², Pool (2012), Luftwärmepumpe 2021."], questions: ["Genaue Adresse und Lage zum Bahnhof?"], advice: ["Poolerhaltung kostet ca. 1.500 €/Jahr; in den Betriebskosten berücksichtigen."] },
+      suggestedAddress: "Kremser Straße 48, 3430 Tulln an der Donau",
+      valuation: { landPrice: 310, buildCost: 2900, factor: 0.6, why: { landPrice: "Bezirksdurchschnitt Baugrund Tulln, gerundet", buildCost: "Neubaukosten EFH mittlerer Standard, NÖ", factor: "41 Jahre, teilsaniert" } },
+      docs: [{ name: "Unterlagen_Bungalow_Tulln.pdf", kind: "Exposé", src: "from mail, 1 Dec" }], links: [],
+      timeline: [{ t: "mail-in", who: "Petra Huber", title: "Unterlagen Bungalow Tulln", body: "Anbei die Unterlagen. Die genaue Adresse erhalten Sie nach Unterzeichnung des Maklervertrags.", when: "1 Dec, 10:40" }]
+    },
+    {
+      id: "h4", title: "Landhaus mit Nebengebäude", town: "2230 Gänserndorf", address: "2230 Gänserndorf", precision: "town",
+      status: "Inquired", listing: "active", unread: 0, verdict: "none", priceFailing: "3 Dec",
+      facts: { living: 146, plot: 1150, rooms: 6, year: "1962", hwb: 210, heating: "Holz/Öl" },
+      prices: [["2026-11-30", 389000]],
+      votes: { Alex: ["", ""], Sam: ["", ""] },
+      duplicate: "Haus mit Scheune, Gänserndorf-Süd (rejected 12 Oct)",
+      verdictText: "", verdictLong: [],
+      analysis: null,
+      valuation: null,
+      docs: [], links: [],
+      timeline: [{ t: "mail-in", who: "willhaben", title: "Deine Anfrage wurde gesendet", body: "Anfrage zu „Landhaus mit Nebengebäude“ an Weinviertel Real.", when: "30 Nov, 22:15" }]
+    },
+    {
+      id: "h5", title: "Reihenhaus mit Terrasse", town: "2500 Baden", address: "Wiener Straße 112, 2500 Baden", precision: "exact",
+      status: "Rejected", rejectedFrom: "Viewed", listing: "offline", unread: 0, verdict: "minus",
+      facts: { living: 96, plot: 210, rooms: 4, year: "1995", hwb: 74, heating: "Gas" },
+      prices: [["2026-09-20", 469000], ["2026-10-20", 459000]],
+      votes: { Alex: ["🤔", "Innen schön"], Sam: ["👎", "Grundstück zu klein, direkt an der B17"] },
+      verdictText: "Grundstück deutlich unter eurem Minimum und direkt an einer Hauptstraße (Deal-Breaker).",
+      verdictLong: [], analysis: null, valuation: null, docs: [], links: [],
+      timeline: [{ t: "status", who: "Sam", title: "Viewed → Rejected", body: "Grundstück zu klein, direkt an der B17. Lärm auch mit geschlossenen Fenstern.", when: "18 Oct, 16:02" }]
+    }
+  ],
+  feed: [
+    { icon: "mail", h: "h1", text: "New mail from Petra Huber", sub: "Re: Anfrage Einfamilienhaus Purkersdorf", when: "28 Nov" },
+    { icon: "inbox", h: null, text: "2 mails need a house", sub: "Unassigned inbox", when: "today" },
+    { icon: "price", h: "h1", text: "Price lowered by € 14.000", sub: "Einfamilienhaus mit Garten · Purkersdorf", when: "26 Nov", cls: "good" },
+    { icon: "warn", h: "h4", text: "Price check failing since 3 Dec", sub: "Landhaus mit Nebengebäude · Gänserndorf", when: "3 Dec", cls: "warn" },
+    { icon: "note", h: "h1", text: "Sam added a note", sub: "Einfamilienhaus mit Garten", when: "4 Dec" },
+    { icon: "vote", h: "h2", text: "Both voted 👍, shortlisted", sub: "Doppelhaushälfte in Ruhelage · Mödling", when: "2 Dec", cls: "good" },
+    { icon: "mail", h: "h3", text: "Documents received", sub: "Bungalow mit Pool · Tulln", when: "1 Dec" }
+  ]
+};
+
+// ---------- Helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const eur = n => "€ " + Math.round(n).toLocaleString("de-AT");
+const keur = n => Math.round(n / 1000) + "k";
+const house = id => state.houses.find(h => h.id === id);
+const cur = h => h.prices[h.prices.length - 1][1];
+const orig = h => h.prices[0][1];
+const initial = n => n[0];
+const now = () => { const d = new Date(); return d.getDate() + " " + d.toLocaleString("en-GB", { month: "short" }) + ", " + d.toTimeString().slice(0, 5); };
+
+const ICONS = {
+  mail: '<path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/>',
+  out: '<path d="M4 12h13"/><path d="m12 6 6 6-6 6"/>',
+  call: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  viewing: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  note: '<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/>',
+  status: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+  vote: '<path d="M7 11v9H4v-9z"/><path d="M7 11 11 3a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7"/>',
+  price: '<path d="M4 7h7l9 9-5 5-9-9V7"/><circle cx="8" cy="10" r="1"/>',
+  warn: '<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.01"/>',
+  inbox: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
+  doc: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/>',
+  link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+  pin: '<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+  home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  back: '<path d="m15 6-6 6 6 6"/>'
+};
+const icon = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+const TL_ICON = { "mail-in": "mail", "mail-out": "out", call: "call", viewing: "viewing", note: "note", status: "status", vote: "vote", price: "price" };
+const VERDICT = { plus: ["plus", "+"], tilde: ["tilde", "~"], minus: ["minus", "−"], none: ["none", "·"] };
+const verdictBadge = v => `<span class="verdict ${VERDICT[v][0]}" title="LLM verdict">${VERDICT[v][1]}</span>`;
+const HWB = [["A++", 10, "--e1"], ["A+", 15, "--e2"], ["A", 25, "--e3"], ["B", 50, "--e4"], ["C", 100, "--e5"], ["D", 150, "--e6"], ["E", 200, "--e7"], ["F", 250, "--e8"], ["G", 1e9, "--e9"]];
+const hwbClass = v => HWB.findIndex(c => v <= c[1]);
+
+function statusPill(h) {
+  if (h.status === "Rejected") return `<span class="pill bad">Rejected</span>`;
+  if (h.status === "Bought") return `<span class="pill good">Bought</span>`;
+  return `<span class="pill">${esc(h.status)}</span>`;
+}
+function listingPill(h) {
+  if (h.listing === "offline") return `<span class="pill plain">Listing offline</span>`;
+  if (h.priceFailing) return `<span class="pill warn">Price check failing since ${esc(h.priceFailing)}</span>`;
+  return "";
+}
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600);
+}
+
+// ---------- Navigation ----------
+function nav(active) {
+  const n = state.inbox.length;
+  const items = [["start", "Houses", "home"], ["inbox", "Inbox", "inbox"], ["add", "Add house", "plus"], ["profile", "Search profile", "user"]];
+  $("#topnav").innerHTML = items.map(([r, l]) => `<a href="#${r}" class="${active === r ? "active" : ""}">${l}${r === "inbox" && n ? ` <span class="count">${n}</span>` : ""}</a>`).join("");
+  $("#tabbar").innerHTML = items.map(([r, l, i]) => `<a href="#${r}" class="${active === r ? "active" : ""}">${icon(i, 22)}<span>${l.replace("Search ", "")}</span>${r === "inbox" && n ? `<span class="count">${n}</span>` : ""}</a>`).join("");
+}
+
+// ---------- Start ----------
+function houseRow(h) {
+  const c = cur(h), o = orig(h);
+  return `<a class="house-row ${h.status === "Rejected" ? "rejected" : ""}" href="#house-${h.id}">
+    ${verdictBadge(h.verdict)}
+    <div style="min-width:0">
+      <h3>${h.unread ? '<span class="unread-dot" title="Unread mail"></span>' : ""}${esc(h.title)}</h3>
+      <div class="facts"><span>${esc(h.town)}</span><span class="num">${h.facts.living} m²</span><span class="num">${h.facts.plot} m² plot</span><span>${h.facts.rooms} rooms</span></div>
+      <div class="row-meta">${statusPill(h)}${listingPill(h)}</div>
+    </div>
+    <div class="price">
+      ${c !== o ? `<span class="was">${eur(o)}</span>` : ""}
+      <span class="now">${eur(c)}</span>
+      ${c < o ? `<span class="delta">−${(((o - c) / o) * 100).toFixed(1).replace(".", ",")} %</span>` : ""}
+    </div>
+  </a>`;
+}
+function boardView() {
+  const cols = [...STATUSES, "Rejected"];
+  return `<div class="board-scroll"><div class="board">${cols.map(s => {
+    const hs = state.houses.filter(h => h.status === s);
+    return `<section class="column"><h3><span>${s}</span><span>${hs.length}</span></h3>${hs.map(h => `
+      <a class="card" href="#house-${h.id}"><span class="t">${esc(h.title)}</span><span class="small muted">${esc(h.town)}</span>
+      <span class="b"><span class="num">${eur(cur(h))}</span>${verdictBadge(h.verdict)}</span></a>`).join("")}</section>`;
+  }).join("")}</div></div>`;
+}
+function renderStart() {
+  const active = state.houses.filter(h => h.status !== "Rejected");
+  const rejected = state.houses.filter(h => h.status === "Rejected");
+  return `<div class="page-head"><div><h1>Houses</h1><p class="muted">${active.length} active · ${rejected.length} rejected</p></div></div>
+  <div class="start">
+    <section>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="View">
+          <button id="v-list" aria-pressed="${state.view === "list"}">List</button>
+          <button id="v-board" aria-pressed="${state.view === "board"}">Pipeline</button>
+        </div>
+        <a class="btn primary" href="#add">${icon("plus")} Add house</a>
+      </div>
+      ${state.view === "list"
+        ? `<div class="houses">${active.map(houseRow).join("")}</div>
+           <details class="more" style="margin-top:14px"><summary>Rejected (${rejected.length})</summary><div class="houses">${rejected.map(houseRow).join("")}</div></details>`
+        : boardView()}
+    </section>
+    <aside class="feed-col panel">
+      <div class="panel-head"><h2>Activity</h2><span class="small muted">last 14 days</span></div>
+      <div class="feed">${state.feed.map(f => `
+        <a class="feed-item" href="${f.h ? "#house-" + f.h : "#inbox"}">
+          <span class="ico ${f.cls || ""}">${icon(f.icon)}</span>
+          <span><span class="what">${esc(f.text)}</span><br><span class="when">${esc(f.sub)} · ${esc(f.when)}</span></span>
+        </a>`).join("")}</div>
+    </aside>
+  </div>`;
+}
+
+// ---------- House ----------
+function spark(prices) {
+  const W = 320, H = 86, P = { l: 4, r: 4, t: 16, b: 18 };
+  const ts = prices.map(p => +new Date(p[0])), vs = prices.map(p => p[1]);
+  const t0 = Math.min(...ts), t1 = Math.max(...ts, t0 + 1);
+  let v0 = Math.min(...vs), v1 = Math.max(...vs); if (v0 === v1) { v0 -= 10000; v1 += 10000; }
+  const x = t => P.l + (t - t0) / (t1 - t0) * (W - P.l - P.r);
+  const y = v => P.t + (1 - (v - v0) / (v1 - v0)) * (H - P.t - P.b);
+  const pts = prices.map((p, i) => [x(ts[i]), y(p[1])]);
+  if (pts.length === 1) pts.push([W - P.r, pts[0][1]]);
+  const step = pts.map((p, i) => i ? `H${p[0]}V${p[1]}` : `M${p[0]},${p[1]}`).join("");
+  const last = pts[pts.length - 1];
+  const area = `${step}V${H - P.b}H${pts[0][0]}Z`;
+  const fmt = d => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Price history">
+    <line x1="${P.l}" x2="${W - P.r}" y1="${H - P.b}" y2="${H - P.b}" stroke="var(--line)"/>
+    <path d="${area}" fill="var(--blueprint-soft)"/>
+    <path d="${step}" fill="none" stroke="var(--blueprint)" stroke-width="2"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="var(--blueprint)"/>
+    <text x="${P.l}" y="${H - 4}">${fmt(prices[0][0])}</text>
+    <text x="${W - P.r}" y="${H - 4}" text-anchor="end">today</text>
+    <text x="${P.l}" y="${y(vs[0]) - 5}">${keur(vs[0])}</text>
+  </svg>`;
+}
+
+function valuationRows(h) {
+  const v = h.valuation, f = h.facts;
+  const land = f.plot * v.landPrice, build = f.living * v.buildCost * v.factor, est = land + build;
+  return { land, build, est, lo: est * 0.92, hi: est * 1.08 };
+}
+function valuationPanel(h) {
+  if (!h.valuation) return `<section class="panel"><h2>Estimated value</h2><p class="muted small">Waiting for documents. The estimate needs plot size, living area and the year built.</p></section>`;
+  const v = h.valuation, f = h.facts, r = valuationRows(h), ask = cur(h);
+  const diff = (ask - r.est) / r.est * 100;
+  const min = Math.min(r.lo, ask) * 0.95, max = Math.max(r.hi, ask) * 1.05, pct = n => ((n - min) / (max - min) * 100).toFixed(1);
+  const inp = (k, step) => `<input id="val-${h.id}-${k}" data-k="${k}" type="number" step="${step}" value="${v[k]}" class="${v.over?.[k] ? "overridden" : ""}" aria-label="${k}">`;
+  return `<section class="panel" id="valuation">
+    <div class="panel-head"><h2>Estimated value</h2><span class="pill ${diff > 5 ? "warn" : diff < -5 ? "good" : "plain"}">${diff > 0 ? "+" : ""}${diff.toFixed(1).replace(".", ",")} % vs. estimate</span></div>
+    <div class="range" aria-label="Estimate range and asking price">
+      <div class="bar" style="left:${pct(r.lo)}%;right:${100 - pct(r.hi)}%"></div>
+      <div class="ask" style="left:${pct(ask)}%"><span>asking ${keur(ask)}</span></div>
+    </div>
+    <div class="range-scale"><span>${keur(min)}</span><span>estimate ${keur(r.lo)}–${keur(r.hi)}</span><span>${keur(max)}</span></div>
+    <table class="calc">
+      <tr><td>Land: <span class="num">${f.plot} m²</span> × ${inp("landPrice", 10)} €/m²<span class="why">${esc(v.why.landPrice)}</span></td><td>${eur(r.land)}</td></tr>
+      <tr><td>Building: <span class="num">${f.living} m²</span> × ${inp("buildCost", 50)} €/m² × ${inp("factor", 0.01)}<span class="why">${esc(v.why.buildCost)}; ${esc(v.why.factor)}</span></td><td>${eur(r.build)}</td></tr>
+      <tr class="total"><td>Estimate (Sachwert, simplified)</td><td>${eur(r.est)}</td></tr>
+    </table>
+    <p class="hint">Assumptions proposed by the LLM. Change a value to override it; overrides are kept when the analysis is regenerated.</p>
+  </section>`;
+}
+
+function votesPanel(h) {
+  const both = h.votes[ME][0] === "👍" && h.votes[PARTNER][0] === "👍";
+  const rejected = h.status === "Rejected";
+  const idx = STATUSES.indexOf(rejected ? h.rejectedFrom : h.status);
+  const next = STATUSES[idx + 1];
+  const steps = STATUSES.map((s, i) => `<span class="${rejected ? (i <= idx ? "done" : "") : i < idx ? "done" : i === idx ? "current" : ""}">${s}</span>`).join("") + (rejected ? `<span class="rej">Rejected</span>` : "");
+  const voter = name => {
+    const [val, why] = h.votes[name];
+    return `<div class="voter"><span class="avatar">${initial(name)}</span><div>
+      <b>${name}</b>${name === ME ? ' <span class="small muted">(you)</span>' : ""}
+      <div class="vote-btns" role="group" aria-label="${name}'s vote">${["👍", "🤔", "👎"].map(e => `<button data-vote="${name}" data-v="${e}" aria-pressed="${val === e}" ${name !== ME ? "disabled" : ""}>${e}</button>`).join("")}</div>
+      <div class="reason">${val ? esc(why) || "<i>no reason given</i>" : "Not voted yet"}</div>
+    </div></div>`;
+  };
+  let actions;
+  if (rejected) {
+    actions = `<button class="btn" id="reopen-btn">Reopen…</button>`;
+  } else if (next) {
+    const blocked = next === "Offer made" && !both;
+    actions = `<div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="advance-btn" ${blocked ? "disabled" : ""}>Move to ${next}</button>
+        <button class="btn danger" id="reject-btn">Reject…</button>
+      </div>${blocked ? `<p class="hint">Both of you need to vote 👍 before making an offer.</p>` : ""}`;
+  } else actions = "";
+  return `<section class="panel" id="decision">
+    <div class="panel-head"><h2>Decision</h2>${statusPill(h)}</div>
+    <div class="steps">${steps}</div>
+    <div class="votes">${voter(ME)}${voter(PARTNER)}</div>
+    <div class="status-actions">${actions}
+      <form id="reason-form" hidden class="form-grid">
+        <label class="field"><span id="reason-label">Reason (required)</span><textarea class="input" id="reason-text" required placeholder="Why?"></textarea></label>
+        <div style="display:flex;gap:8px"><button class="btn primary" type="submit" id="reason-ok">Confirm</button><button class="btn" type="button" id="reason-cancel">Cancel</button></div>
+      </form>
+    </div>
+    <p class="hint">In the mockup you vote as ${ME}; ${PARTNER}'s vote comes from their own login.</p>
+  </section>`;
+}
+
+function analysisPanel(h) {
+  if (!h.analysis) return `<section class="panel"><h2>Analysis</h2><p class="muted small">No analysis yet. It is generated as soon as the first documents arrive.</p><div><button class="btn" id="gen-btn">Generate now from listing</button></div></section>`;
+  const a = h.analysis, tab = h.tab || "summary";
+  const body = tab === "summary" ? a.summary.map(p => `<p>${esc(p)}</p>`).join("")
+    : `<ul>${(tab === "questions" ? a.questions : a.advice).map(q => `<li>${esc(q)}</li>`).join("")}</ul>`;
+  return `<section class="panel">
+    <div class="panel-head"><h2>Analysis</h2><span class="source-line">v${a.version} · ${esc(a.when)}</span></div>
+    <div class="tabs" role="tablist">
+      ${[["summary", "Zusammenfassung"], ["questions", "Fragen an den Makler"], ["advice", "Tipps & worauf achten"]].map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join("")}
+    </div>
+    <div class="prose" role="tabpanel">${body}</div>
+    <p class="source-line">Generated from ${esc(a.sources)} · <a href="#" id="versions-link">earlier versions</a></p>
+  </section>`;
+}
+
+function timelinePanel(h) {
+  const f = h.tlFilter || "all";
+  const groups = { all: () => true, mail: e => e.t.startsWith("mail"), notes: e => ["call", "viewing", "note"].includes(e.t), decisions: e => ["status", "vote"].includes(e.t), price: e => e.t === "price" };
+  const items = h.timeline.filter(groups[f]).slice().sort((a, b) => (b.sort || 0) - (a.sort || 0) || h.timeline.indexOf(b) - h.timeline.indexOf(a));
+  return `<section class="panel" id="timeline">
+    <div class="panel-head"><h2>Timeline</h2><a class="btn ghost" href="#entry-${h.id}">${icon("plus")} Log call or viewing</a></div>
+    <div class="filter-row">${Object.keys(groups).map(k => `<button data-tl="${k}" aria-pressed="${f === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}</div>
+    <div class="timeline">${items.length ? items.map(e => `
+      <div class="tl"><span class="ico">${icon(TL_ICON[e.t])}</span><div>
+        <div class="h"><b>${esc(e.title)}</b><span class="when">${esc(e.when)}</span></div>
+        <div class="small muted">${esc(e.who)}${e.t === "mail-in" ? " · incoming mail" : e.t === "mail-out" ? " · outgoing mail" : ""}</div>
+        ${e.body ? `<div class="body">${esc(e.body)}</div>` : ""}
+        ${e.photos ? `<div class="photo-row" style="margin-top:6px">${"<span></span>".repeat(e.photos)}</div>` : ""}
+      </div></div>`).join("") : `<p class="muted small">Nothing here yet.</p>`}</div>
+  </section>`;
+}
+
+function renderHouse(id) {
+  const h = house(id); if (!h) return `<p>House not found. <a href="#start">Back to houses</a></p>`;
+  if (h.unread) { h.unread = 0; }
+  const c = cur(h), o = orig(h), f = h.facts, hc = hwbClass(f.hwb);
+  const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.address);
+  return `<a class="back" href="#start">${icon("back")} Houses</a>
+  <div class="house-head">
+    <h1>${esc(h.title)}</h1>
+    <div class="meta">${statusPill(h)}${listingPill(h)}<span class="pill plain">willhaben · 1 listing</span></div>
+    <div class="address" id="address-box">
+      ${icon("pin")}<span id="address-text">${esc(h.address)}</span>
+      <span class="pill ${h.precision === "exact" ? "good" : "warn"}">${h.precision === "exact" ? "exact address" : "town only"}</span>
+      <a href="${maps}" target="_blank" rel="noopener">Open in Google Maps</a>
+      <button class="btn ghost" id="edit-address">Edit</button>
+    </div>
+    <form id="address-form" hidden style="display:flex;gap:8px;flex-wrap:wrap">
+      <input class="input" id="address-input" style="flex:1;min-width:200px" value="${esc(h.address)}" aria-label="Address">
+      <button class="btn primary" type="submit">Save address</button><button class="btn" type="button" id="address-cancel">Cancel</button>
+    </form>
+    ${h.suggestedAddress && h.precision !== "exact" ? `<div class="notice info"><span>${icon("doc")}</span><span>Address found in <b>Unterlagen_Bungalow_Tulln.pdf</b>: ${esc(h.suggestedAddress)}</span><span class="actions"><button class="btn" id="use-suggest">Use it</button><button class="btn ghost" id="dismiss-suggest">Dismiss</button></span></div>` : ""}
+    ${h.duplicate ? `<div class="notice warn"><span>${icon("warn")}</span><span>Possible duplicate of <b>${esc(h.duplicate)}</b>: same plot size and town.</span><span class="actions"><button class="btn" id="merge-btn">Merge…</button><button class="btn ghost" id="notdup-btn">Not a duplicate</button></span></div>` : ""}
+    ${h.priceFailing ? `<div class="notice warn"><span>${icon("warn")}</span><span>The daily price check has failed since ${esc(h.priceFailing)}; the listing page may have changed. The price below is from the last successful check.</span><span class="actions"><button class="btn" id="manual-price">Enter price</button></span></div>` : ""}
+  </div>
+  <div class="house-grid">
+    <div class="col">
+      <section class="panel">
+        <div class="price-block">
+          <div><div class="label">Asking price</div><div class="now">${eur(c)}</div>${c !== o ? `<div class="was">${eur(o)}</div>` : ""}</div>
+          <div class="small muted" style="text-align:right">${h.prices.length} price${h.prices.length > 1 ? "s" : ""} recorded<br><span class="num">${eur(c / f.living)}/m²</span></div>
+        </div>
+        ${spark(h.prices)}
+      </section>
+      ${h.verdict !== "none" ? `<section class="panel">
+        <div class="panel-head"><h2>Verdict</h2><a class="small" href="#profile">against your search profile</a></div>
+        <div class="verdict-box">${verdictBadge(h.verdict)}<div class="prose"><p>${esc(h.verdictText)}</p>
+        ${h.verdictLong.length ? `<details class="more"><summary>Full explanation</summary><div class="prose">${h.verdictLong.map(p => `<p>${esc(p)}</p>`).join("")}</div></details>` : ""}</div></div>
+      </section>` : ""}
+      ${analysisPanel(h)}
+      ${timelinePanel(h)}
+    </div>
+    <div class="col">
+      ${votesPanel(h)}
+      <section class="panel">
+        <h2>Key facts</h2>
+        <div class="kv">
+          <div><span class="label">Living area</span><span class="v">${f.living} m²</span></div>
+          <div><span class="label">Plot</span><span class="v">${f.plot} m²</span></div>
+          <div><span class="label">Rooms</span><span class="v">${f.rooms}</span></div>
+          <div><span class="label">Built</span><span class="v">${esc(f.year)}</span></div>
+          <div style="grid-column:1/-1"><span class="label">Heating</span><span>${esc(f.heating)}</span></div>
+        </div>
+        <div><span class="label">Energieausweis · HWB <span class="num">${f.hwb}</span> kWh/m²a</span>
+          <div class="hwb">${HWB.map((c, i) => `<span class="${i === hc ? "on" : ""}" style="background:var(${c[2]})">${c[0]}</span>`).join("")}</div>
+        </div>
+      </section>
+      ${valuationPanel(h)}
+      <section class="panel">
+        <div class="panel-head"><h2>Documents</h2><label class="btn ghost" for="upload-${h.id}">${icon("plus")} Upload</label><input type="file" id="upload-${h.id}" hidden multiple></div>
+        ${h.docs.length ? h.docs.map(d => `<div class="doc"><span class="ico">${icon("doc")}</span><div class="n"><div>${esc(d.name)}</div><div class="small muted">${esc(d.src)}</div></div><span class="pill plain">${esc(d.kind)}</span></div>`).join("") : `<p class="muted small">No documents yet. Attachments from the makler's mails appear here automatically.</p>`}
+        ${h.links.length ? `<div class="label" style="margin-top:6px">Links found in mails (not downloaded)</div>` + h.links.map(l => `<div class="doc"><span class="ico">${icon("link")}</span><div class="n"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a><div class="small muted">${esc(l.src)}</div></div><span></span></div>`).join("") : ""}
+      </section>
+    </div>
+  </div>
+  <a class="btn primary fab" href="#entry-${h.id}">${icon("call")} Log</a>`;
+}
+
+// ---------- Inbox ----------
+function renderInbox() {
+  return `<div class="page-head"><div><h1>Unassigned</h1><p class="muted">Mails nestlog could not match to a house with certainty.</p></div></div>
+  <div class="houses narrow">${state.inbox.length ? state.inbox.map(m => `
+    <article class="mail" data-mail="${m.id}">
+      <div class="from"><b>${esc(m.from)}</b><span class="small muted">${esc(m.date)}</span></div>
+      <div><b>${esc(m.subject)}</b></div>
+      <div class="excerpt">${esc(m.excerpt)}</div>
+      <div class="small muted">Not assigned: ${esc(m.reason)}.</div>
+      <div class="assign">
+        ${m.suggest.map(id => `<button class="btn" data-assign="${m.id}" data-house="${id}">Assign to ${esc(house(id).title)}, ${esc(house(id).town.replace(/^\d+ /, ""))}</button>`).join("")}
+        <select class="input" style="width:auto" id="pick-${m.id}" aria-label="Choose a house"><option value="">Other house…</option>${state.houses.filter(h => h.status !== "Rejected").map(h => `<option value="${h.id}">${esc(h.title)}</option>`).join("")}</select>
+        <button class="btn ghost" data-ignore="${m.id}">Ignore</button>
+      </div>
+    </article>`).join("") : `<div class="empty">${icon("inbox", 32)}<b>All mails are assigned</b><span>New mails that cannot be matched to a house appear here.</span></div>`}</div>`;
+}
+
+// ---------- Add house ----------
+function renderAdd() {
+  const fetched = state.addFetched;
+  return `<div class="page-head"><div><h1>Add a house</h1><p class="muted">Houses from willhaben inquiries are added automatically. Use this for anything else.</p></div></div>
+  <div class="narrow form-grid">
+    <form class="panel" id="url-form">
+      <h2>From a listing URL</h2>
+      <label class="field"><span>Listing URL</span><input class="input" id="add-url" type="url" placeholder="https://www.willhaben.at/iad/immobilien/d/haus-kaufen/…" value="https://www.willhaben.at/iad/immobilien/d/haus-kaufen/niederoesterreich/korneuburg/beispiel-998877665/"></label>
+      <div><button class="btn primary" type="submit">Fetch listing</button></div>
+      ${fetched ? `<div class="panel fetched">
+        <div class="panel-head"><h3>Einfamilienhaus am Waldrand</h3><span class="pill good">fetched</span></div>
+        <div class="facts"><span>2102 Bisamberg</span><span class="num">€ 549.000</span><span class="num">128 m²</span><span class="num">780 m² plot</span><span>5 rooms</span><span>HWB 64</span></div>
+        <div class="photo-row"><span></span><span></span><span></span><span></span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="create-house">Create house</button><button class="btn" type="button" id="discard-fetch">Discard</button></div>
+      </div>` : ""}
+    </form>
+    <details class="panel" ${state.addManualOpen ? "open" : ""} id="manual-details">
+      <summary style="cursor:pointer;font-weight:600">Enter manually</summary>
+      <form class="form-grid" id="manual-form" style="margin-top:12px">
+        <label class="field"><span>Title</span><input class="input" id="m-title" required placeholder="Haus von Bekannten, Klosterneuburg"></label>
+        <label class="field"><span>Address</span><input class="input" id="m-address" placeholder="Street, postcode, town"></label>
+        <div class="form-grid two">
+          <label class="field"><span>Asking price (€)</span><input class="input" id="m-price" type="number" inputmode="numeric"></label>
+          <label class="field"><span>Living area (m²)</span><input class="input" id="m-living" type="number" inputmode="numeric"></label>
+          <label class="field"><span>Plot (m²)</span><input class="input" id="m-plot" type="number" inputmode="numeric"></label>
+          <label class="field"><span>Rooms</span><input class="input" id="m-rooms" type="number" inputmode="numeric"></label>
+        </div>
+        <label class="field"><span>Source and notes</span><textarea class="input" id="m-notes" placeholder="Where did you hear about it?"></textarea></label>
+        <div><button class="btn primary" type="submit">Create house</button></div>
+      </form>
+    </details>
+  </div>`;
+}
+
+// ---------- Quick entry ----------
+function renderEntry(hid) {
+  const k = state.entryKind || "call";
+  return `<a class="back" href="${hid ? "#house-" + hid : "#start"}">${icon("back")} ${hid ? esc(house(hid).title) : "Houses"}</a>
+  <div class="page-head"><h1>Log ${k}</h1></div>
+  <form class="narrow panel form-grid" id="entry-form">
+    <div class="seg" role="group" aria-label="Kind" style="justify-self:start">
+      ${["call", "viewing", "note"].map(x => `<button type="button" data-kind="${x}" aria-pressed="${k === x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join("")}
+    </div>
+    <label class="field"><span>House</span><select class="input" id="e-house">${state.houses.filter(h => h.status !== "Rejected").map(h => `<option value="${h.id}" ${h.id === hid ? "selected" : ""}>${esc(h.title)} · ${esc(h.town)}</option>`).join("")}</select></label>
+    <div class="form-grid two">
+      <label class="field"><span>When</span><input class="input" id="e-when" type="datetime-local" value="2026-12-06T10:30"></label>
+      ${k !== "note" ? `<label class="field"><span>${k === "call" ? "With" : "Who was there"}</span><input class="input" id="e-with" placeholder="${k === "call" ? "Petra Huber" : "Petra Huber, Alex, Sam"}"></label>` : ""}
+    </div>
+    <label class="field"><span>What was said or seen</span><textarea class="input" id="e-text" required placeholder="${k === "viewing" ? "Keller trocken, Dach 1990, Nachbar sehr laut …" : "Verkäufer flexibel beim Übergabetermin …"}"></textarea></label>
+    ${k !== "call" ? `<label class="field"><span>Photos</span><input class="input" id="e-photos" type="file" accept="image/*" multiple capture="environment"></label>` : ""}
+    <div style="display:flex;gap:8px"><button class="btn primary" type="submit">Save to timeline</button><a class="btn" href="${hid ? "#house-" + hid : "#start"}">Cancel</a></div>
+    <p class="hint">Saved entries also feed the next analysis of this house.</p>
+  </form>`;
+}
+
+// ---------- Search profile ----------
+function renderProfile() {
+  const p = state.profile;
+  const ta = (id, label, v, hint) => `<label class="field"><span>${label}</span><textarea class="input" id="${id}" style="min-height:64px">${esc(v)}</textarea>${hint ? `<span class="hint">${hint}</span>` : ""}</label>`;
+  return `<div class="page-head"><div><h1>Search profile</h1><p class="muted">Shared by both of you. Every verdict is judged against this.</p></div></div>
+  <form class="narrow form-grid" id="profile-form">
+    <section class="panel form-grid">
+      <h2>Budget</h2>
+      <div class="form-grid two">
+        <label class="field"><span>Maximum price (€)</span><input class="input num" id="p-max" type="number" value="${p.max}"></label>
+        <label class="field"><span>Comfortable price (€)</span><input class="input num" id="p-comf" type="number" value="${p.comfortable}"></label>
+      </div>
+      ${ta("p-fin", "Financing notes", p.financing)}
+    </section>
+    <section class="panel form-grid">
+      <h2>Where</h2>
+      ${ta("p-region", "Region", p.region)}
+      ${ta("p-commute", "Commute anchors", p.commute)}
+    </section>
+    <section class="panel form-grid">
+      <h2>What</h2>
+      ${ta("p-must", "Must-haves", p.must)}
+      ${ta("p-nice", "Nice-to-haves", p.nice)}
+      ${ta("p-break", "Deal-breakers", p.breakers, "A deal-breaker makes the verdict − unless the analysis finds a way around it.")}
+    </section>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit">Save profile</button><span class="hint">Saving regenerates the verdicts of all active houses.</span></div>
+  </form>`;
+}
+
+// ---------- Router ----------
+function render() {
+  const r = (location.hash || "#start").slice(1);
+  let html, active = "start";
+  if (r.startsWith("house-")) html = renderHouse(r.slice(6));
+  else if (r.startsWith("entry")) html = renderEntry(r.slice(6) || null);
+  else if (r === "inbox") { html = renderInbox(); active = "inbox"; }
+  else if (r === "add") { html = renderAdd(); active = "add"; }
+  else if (r === "profile") { html = renderProfile(); active = "profile"; }
+  else html = renderStart();
+  nav(active);
+  $("#app").innerHTML = html;
+  bind(r);
+}
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+
+function addTimeline(h, e) { e.sort = Date.now(); h.timeline.push(e); }
+
+function bind(r) {
+  // Start
+  $("#v-list")?.addEventListener("click", () => { state.view = "list"; render(); });
+  $("#v-board")?.addEventListener("click", () => { state.view = "board"; render(); });
+
+  // House
+  if (r.startsWith("house-")) {
+    const h = house(r.slice(6)); if (!h) return;
+    document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { h.tab = b.dataset.tab; render(); }));
+    document.querySelectorAll("[data-tl]").forEach(b => b.addEventListener("click", () => { h.tlFilter = b.dataset.tl; render(); }));
+    document.querySelectorAll("[data-vote]").forEach(b => b.addEventListener("click", () => {
+      const v = b.dataset.v; const why = h.votes[ME][0] === v ? h.votes[ME][1] : "";
+      h.votes[ME] = [v, why];
+      addTimeline(h, { t: "vote", who: ME, title: `${ME} voted ${v}`, body: why, when: now() });
+      render(); toast(`Vote saved. Add a reason so you remember why.`);
+    }));
+    document.querySelectorAll("[data-k]").forEach(i => i.addEventListener("change", () => {
+      const k = i.dataset.k; h.valuation[k] = parseFloat(i.value) || 0; h.valuation.over = { ...(h.valuation.over || {}), [k]: true };
+      render(); $("#valuation")?.scrollIntoView({ block: "nearest" });
+    }));
+    const idx = STATUSES.indexOf(h.status), next = STATUSES[idx + 1];
+    let mode = null;
+    const showReason = (m, label) => { mode = m; $("#reason-label").textContent = label; $("#reason-form").hidden = false; $("#reason-text").focus(); };
+    $("#advance-btn")?.addEventListener("click", () => showReason("advance", `Note for “${next}” (optional)`));
+    $("#reject-btn")?.addEventListener("click", () => showReason("reject", "Why are you rejecting this house? (required)"));
+    $("#reopen-btn")?.addEventListener("click", () => showReason("reopen", "Why reopen it? (required)"));
+    $("#reason-cancel")?.addEventListener("click", () => { $("#reason-form").hidden = true; });
+    $("#reason-text")?.addEventListener("input", e => { e.target.required = mode !== "advance"; });
+    $("#reason-form")?.addEventListener("submit", e => {
+      e.preventDefault(); const why = $("#reason-text").value.trim();
+      if (mode !== "advance" && !why) { toast("Please give a reason."); return; }
+      if (mode === "advance") { addTimeline(h, { t: "status", who: ME, title: `${h.status} → ${next}`, body: why, when: now() }); h.status = next; }
+      if (mode === "reject") { addTimeline(h, { t: "status", who: ME, title: `${h.status} → Rejected`, body: why, when: now() }); h.rejectedFrom = h.status; h.status = "Rejected"; }
+      if (mode === "reopen") { addTimeline(h, { t: "status", who: ME, title: `Rejected → ${h.rejectedFrom}`, body: why, when: now() }); h.status = h.rejectedFrom; }
+      render(); toast("Status updated");
+    });
+    $("#edit-address")?.addEventListener("click", () => { $("#address-box").hidden = true; $("#address-form").hidden = false; $("#address-input").focus(); });
+    $("#address-cancel")?.addEventListener("click", () => render());
+    $("#address-form")?.addEventListener("submit", e => { e.preventDefault(); const v = $("#address-input").value.trim(); if (v) { h.address = v; h.precision = /\d+\s*,|gasse|straße|weg|platz/i.test(v) ? "exact" : h.precision; } render(); toast("Address saved"); });
+    $("#use-suggest")?.addEventListener("click", () => { h.address = h.suggestedAddress; h.precision = "exact"; render(); toast("Address updated"); });
+    $("#dismiss-suggest")?.addEventListener("click", () => { h.suggestedAddress = null; render(); });
+    $("#merge-btn")?.addEventListener("click", () => toast("The real app asks which listing to keep, then merges both timelines."));
+    $("#notdup-btn")?.addEventListener("click", () => { h.duplicate = null; render(); });
+    $("#manual-price")?.addEventListener("click", () => toast("The real app opens a price field here."));
+    $("#gen-btn")?.addEventListener("click", () => toast("The real app queues an analysis job."));
+    $("#versions-link")?.addEventListener("click", e => { e.preventDefault(); toast("The real app lists every earlier version with its sources."); });
+    document.querySelector('input[type="file"][id^="upload-"]')?.addEventListener("change", e => {
+      [...e.target.files].forEach(f => h.docs.push({ name: f.name, kind: "Other", src: "uploaded by " + ME }));
+      render(); toast("Uploaded (only in this mockup tab)");
+    });
+  }
+
+  // Inbox
+  document.querySelectorAll("[data-assign]").forEach(b => b.addEventListener("click", () => assign(b.dataset.assign, b.dataset.house)));
+  document.querySelectorAll('select[id^="pick-"]').forEach(s => s.addEventListener("change", () => s.value && assign(s.id.slice(5), s.value)));
+  document.querySelectorAll("[data-ignore]").forEach(b => b.addEventListener("click", () => { state.inbox = state.inbox.filter(m => m.id !== b.dataset.ignore); render(); toast("Mail ignored"); }));
+
+  // Add
+  $("#url-form")?.addEventListener("submit", e => { e.preventDefault(); state.addFetched = true; render(); });
+  $("#discard-fetch")?.addEventListener("click", () => { state.addFetched = false; render(); });
+  $("#create-house")?.addEventListener("click", () => {
+    state.addFetched = false;
+    const h = { id: "h" + (state.houses.length + 1), title: "Einfamilienhaus am Waldrand", town: "2102 Bisamberg", address: "2102 Bisamberg", precision: "town", status: "Inquired", listing: "active", unread: 0, verdict: "none",
+      facts: { living: 128, plot: 780, rooms: 5, year: "1991", hwb: 64, heating: "Gas" }, prices: [["2026-12-06", 549000]], votes: { Alex: ["", ""], Sam: ["", ""] },
+      verdictText: "", verdictLong: [], analysis: null, valuation: null, docs: [], links: [], timeline: [] };
+    addTimeline(h, { t: "status", who: ME, title: "Added from URL", body: "", when: now() });
+    state.houses.unshift(h); location.hash = "#house-" + h.id; toast("House created");
+  });
+  $("#manual-details")?.addEventListener("toggle", e => { state.addManualOpen = e.target.open; });
+  $("#manual-form")?.addEventListener("submit", e => {
+    e.preventDefault();
+    const n = id => parseFloat($(id).value) || 0;
+    const h = { id: "h" + (state.houses.length + 1), title: $("#m-title").value.trim(), town: $("#m-address").value.trim() || "Address unknown", address: $("#m-address").value.trim() || "Address unknown", precision: "exact", status: "Inquired", listing: "active", unread: 0, verdict: "none",
+      facts: { living: n("#m-living"), plot: n("#m-plot"), rooms: n("#m-rooms"), year: "–", hwb: 0, heating: "–" }, prices: [["2026-12-06", n("#m-price")]], votes: { Alex: ["", ""], Sam: ["", ""] },
+      verdictText: "", verdictLong: [], analysis: null, valuation: null, docs: [], links: [], timeline: [] };
+    addTimeline(h, { t: "note", who: ME, title: "Added manually", body: $("#m-notes").value, when: now() });
+    state.houses.unshift(h); location.hash = "#house-" + h.id; toast("House created");
+  });
+
+  // Entry
+  document.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => { state.entryKind = b.dataset.kind; render(); }));
+  $("#entry-form")?.addEventListener("submit", e => {
+    e.preventDefault();
+    const h = house($("#e-house").value), k = state.entryKind || "call";
+    const withWho = $("#e-with")?.value.trim();
+    const photos = $("#e-photos")?.files.length || 0;
+    addTimeline(h, { t: k, who: ME, title: k === "call" ? `Call${withWho ? " with " + withWho : ""}` : k === "viewing" ? "Viewing" : "Note", body: $("#e-text").value.trim() + (k === "viewing" && withWho ? `\nAnwesend: ${withWho}` : ""), photos, when: now() });
+    state.entryKind = "call";
+    location.hash = "#house-" + h.id; toast("Saved to timeline");
+  });
+
+  // Profile
+  $("#profile-form")?.addEventListener("submit", e => { e.preventDefault(); toast("Profile saved. Verdicts will be regenerated."); });
+}
+
+function assign(mid, hid) {
+  const m = state.inbox.find(x => x.id === mid), h = house(hid);
+  addTimeline(h, { t: "mail-in", who: m.from.split(" · ")[0], title: m.subject, body: m.excerpt, when: m.date });
+  state.inbox = state.inbox.filter(x => x.id !== mid);
+  render(); toast(`Assigned to ${h.title}`);
+}
+
+render();
+</script>
