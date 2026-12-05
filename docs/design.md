@@ -183,15 +183,17 @@ estimate       = land value + building value      (shown as a low-high range)
 
 ## Screens
 
-1. **Start**: activity feed and house list (list / pipeline board toggle) with
-   price, original price struck through, m², plot, rooms, location, verdict,
-   status.
-2. **House detail**: summary, verdict, valuation, key facts, Maps link, price
+1. **Houses** (start page): list / pipeline board toggle. Each house shows its
+   first listing photo, price, original price struck through, m², plot,
+   rooms, location, verdict and status.
+2. **Activity**: feed of what happened across all houses, in its own tab.
+3. **House detail**: summary, verdict, valuation, key facts, Maps link, price
    history, timeline, documents and links, status and votes.
-3. **Unassigned inbox.**
-4. **Add house**: from a URL, or manual.
-5. **Quick entry**: call, viewing or note, one-handed on a phone, with photos.
-6. **Search profile.**
+4. **Unassigned inbox.**
+5. **Add house**: from a URL, or manual.
+6. **Quick entry**: call, viewing or note, one-handed on a phone, with photos.
+7. **Search criteria**: one shared set for the household; either person can
+   change it and the change applies to both.
 
 ## Backup
 

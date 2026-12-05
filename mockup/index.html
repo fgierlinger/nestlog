@@ -85,7 +85,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (max-width: 720px) {
   .topnav { display: none; }
   .tabbar {
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-template-columns: repeat(5, 1fr);
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
     background: var(--surface); border-top: 1px solid var(--line);
     padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
@@ -132,8 +132,11 @@ textarea.input { min-height: 96px; resize: vertical; }
 .verdict.none { background: var(--paper); color: var(--muted); border: 1px dashed var(--line); }
 
 /* Start page */
-.start { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
-@media (max-width: 960px) { .start { grid-template-columns: minmax(0, 1fr); } .feed-col { order: -1; } }
+.thumb { position: relative; width: 112px; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; display: block; flex: none; max-width: 100%; background: var(--blueprint-soft); }
+.thumb-img { width: 100%; height: 100%; display: block; }
+.thumb .verdict { position: absolute; left: 5px; bottom: 5px; width: 24px; height: 24px; font-size: 1rem; box-shadow: var(--shadow); }
+.thumb .verdict.none { background: var(--surface); }
+.card-img { width: 100%; height: 84px; display: block; border-radius: 6px; }
 .toolbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
 .houses { display: grid; gap: 10px; }
 .house-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; text-decoration: none; color: inherit; }
@@ -147,7 +150,8 @@ textarea.input { min-height: 96px; resize: vertical; }
 .price .was { font-family: var(--font-mono); font-size: .82rem; color: var(--muted); text-decoration: line-through; }
 .price .delta { font-size: .78rem; font-weight: 600; color: var(--good); }
 @media (max-width: 520px) {
-  .house-row { grid-template-columns: auto minmax(0, 1fr); }
+  .house-row { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .house-row .thumb { width: 84px; grid-row: span 2; }
   .house-row .price { grid-column: 2; justify-items: start; text-align: left; grid-auto-flow: column; gap: 8px; align-items: baseline; }
 }
 .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blueprint); display: inline-block; margin-right: 6px; vertical-align: middle; }
@@ -315,7 +319,7 @@ const state = {
   },
   houses: [
     {
-      id: "h1", title: "Einfamilienhaus mit Garten", town: "3002 Purkersdorf", address: "Lindengasse 7, 3002 Purkersdorf", precision: "exact",
+      id: "h1", art: { kind: "single", wall: "#efe6d2", roof: "#7d4636" }, title: "Einfamilienhaus mit Garten", town: "3002 Purkersdorf", address: "Lindengasse 7, 3002 Purkersdorf", precision: "exact",
       status: "Viewing scheduled", listing: "active", unread: 1, verdict: "tilde",
       facts: { living: 132, plot: 640, rooms: 5, year: "1978 (ren. 2015)", hwb: 98, heating: "Öl-Zentralheizung" },
       prices: [["2026-10-14", 589000], ["2026-11-02", 579000], ["2026-11-26", 565000]],
@@ -366,7 +370,7 @@ const state = {
       ]
     },
     {
-      id: "h2", title: "Doppelhaushälfte in Ruhelage", town: "2340 Mödling", address: "Feldgasse 21, 2340 Mödling", precision: "exact",
+      id: "h2", art: { kind: "semi", wall: "#dfe6ea", roof: "#4b5560" }, title: "Doppelhaushälfte in Ruhelage", town: "2340 Mödling", address: "Feldgasse 21, 2340 Mödling", precision: "exact",
       status: "Shortlisted", listing: "active", unread: 0, verdict: "plus",
       facts: { living: 118, plot: 520, rooms: 4, year: "2004", hwb: 46, heating: "Gas + Solarthermie" },
       prices: [["2026-10-30", 598000]],
@@ -382,7 +386,7 @@ const state = {
       timeline: [{ t: "status", who: "Sam", title: "Viewed → Shortlisted", body: "Beide 👍 nach zweiter Besichtigung.", when: "2 Dec, 20:30" }]
     },
     {
-      id: "h3", title: "Bungalow mit Pool", town: "3430 Tulln an der Donau", address: "3430 Tulln an der Donau", precision: "town",
+      id: "h3", art: { kind: "bungalow", wall: "#ece6da", roof: "#6b6f74" }, title: "Bungalow mit Pool", town: "3430 Tulln an der Donau", address: "3430 Tulln an der Donau", precision: "town",
       status: "Documents received", listing: "active", unread: 2, verdict: "tilde",
       facts: { living: 104, plot: 710, rooms: 4, year: "1985", hwb: 132, heating: "Luftwärmepumpe (2021)" },
       prices: [["2026-10-01", 449000], ["2026-10-29", 429000], ["2026-11-20", 415000]],
@@ -397,7 +401,7 @@ const state = {
       timeline: [{ t: "mail-in", who: "Petra Huber", title: "Unterlagen Bungalow Tulln", body: "Anbei die Unterlagen. Die genaue Adresse erhalten Sie nach Unterzeichnung des Maklervertrags.", when: "1 Dec, 10:40" }]
     },
     {
-      id: "h4", title: "Landhaus mit Nebengebäude", town: "2230 Gänserndorf", address: "2230 Gänserndorf", precision: "town",
+      id: "h4", art: { kind: "farm", wall: "#efe2c4", roof: "#9a5a3c" }, title: "Landhaus mit Nebengebäude", town: "2230 Gänserndorf", address: "2230 Gänserndorf", precision: "town",
       status: "Inquired", listing: "active", unread: 0, verdict: "none", priceFailing: "3 Dec",
       facts: { living: 146, plot: 1150, rooms: 6, year: "1962", hwb: 210, heating: "Holz/Öl" },
       prices: [["2026-11-30", 389000]],
@@ -410,7 +414,7 @@ const state = {
       timeline: [{ t: "mail-in", who: "willhaben", title: "Deine Anfrage wurde gesendet", body: "Anfrage zu „Landhaus mit Nebengebäude“ an Weinviertel Real.", when: "30 Nov, 22:15" }]
     },
     {
-      id: "h5", title: "Reihenhaus mit Terrasse", town: "2500 Baden", address: "Wiener Straße 112, 2500 Baden", precision: "exact",
+      id: "h5", art: { kind: "row", wall: "#d9c7b0", roof: "#5a4a44" }, title: "Reihenhaus mit Terrasse", town: "2500 Baden", address: "Wiener Straße 112, 2500 Baden", precision: "exact",
       status: "Rejected", rejectedFrom: "Viewed", listing: "offline", unread: 0, verdict: "minus",
       facts: { living: 96, plot: 210, rooms: 4, year: "1995", hwb: 74, heating: "Gas" },
       prices: [["2026-09-20", 469000], ["2026-10-20", 459000]],
@@ -459,12 +463,36 @@ const ICONS = {
   home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-  back: '<path d="m15 6-6 6 6 6"/>'
+  back: '<path d="m15 6-6 6 6 6"/>',
+  activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  criteria: '<path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/>'
 };
 const icon = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 const TL_ICON = { "mail-in": "mail", "mail-out": "out", call: "call", viewing: "viewing", note: "note", status: "status", vote: "vote", price: "price" };
 const VERDICT = { plus: ["plus", "+"], tilde: ["tilde", "~"], minus: ["minus", "−"], none: ["none", "·"] };
 const verdictBadge = v => `<span class="verdict ${VERDICT[v][0]}" title="LLM verdict">${VERDICT[v][1]}</span>`;
+
+// Stand-in for the first listing photo (the real app shows the photo from the listing snapshot).
+let artSeq = 0;
+function houseArt(h, cls) {
+  const a = h.art || { kind: "single", wall: "#e4e7ea", roof: "#5d6670" }, id = "sky" + (++artSeq);
+  const W = a.wall, R = a.roof, door = "#6b4a3a";
+  const w = (x, y, ww = 10, hh = 9) => `<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="#5d7896" stroke="#fff" stroke-width="1.2"/>`;
+  const shapes = {
+    single: `<rect x="78" y="22" width="6" height="14" fill="${R}"/><polygon points="26,44 60,18 94,44" fill="${R}"/><rect x="31" y="42" width="58" height="30" fill="${W}"/>${w(37, 48)}${w(73, 48)}<rect x="55" y="54" width="10" height="18" fill="${door}"/>`,
+    semi: `<polygon points="14,42 60,20 106,42" fill="${R}"/><rect x="18" y="40" width="42" height="32" fill="${W}"/><rect x="60" y="40" width="42" height="32" fill="#c9d3c6"/>${w(24, 47)}${w(42, 47)}${w(66, 47)}${w(84, 47)}<rect x="34" y="58" width="9" height="14" fill="${door}"/><rect x="77" y="58" width="9" height="14" fill="${door}"/>`,
+    bungalow: `<polygon points="10,52 60,36 110,52" fill="${R}"/><rect x="16" y="50" width="88" height="22" fill="${W}"/>${w(22, 55, 14, 9)}${w(42, 55, 14, 9)}${w(82, 55, 14, 9)}<rect x="64" y="56" width="10" height="16" fill="${door}"/><rect x="72" y="76" width="36" height="8" rx="2" fill="#6cc0e0"/>`,
+    farm: `<polygon points="8,48 44,30 80,48" fill="${R}"/><rect x="12" y="46" width="64" height="26" fill="${W}"/>${w(18, 52)}${w(34, 52)}${w(58, 52)}<polygon points="78,50 96,36 114,50" fill="#7a6a5a"/><rect x="80" y="48" width="32" height="24" fill="#a38b6d"/><rect x="88" y="56" width="16" height="16" fill="#5a4a3c"/>`,
+    row: [0, 1, 2].map(i => `<polygon points="${8 + i * 36},40 ${26 + i * 36},24 ${44 + i * 36},40" fill="${R}"/><rect x="${10 + i * 36}" y="38" width="32" height="34" fill="${i === 1 ? W : i ? "#e6dccb" : "#cbb89e"}"/>${w(16 + i * 36, 44)}<rect x="${30 + i * 36}" y="56" width="8" height="16" fill="${door}"/>`).join("")
+  };
+  return `<svg class="${cls}" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Listing photo: ${esc(h.title)}">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d5ee"/><stop offset="1" stop-color="#e8f1f8"/></linearGradient></defs>
+    <rect width="120" height="90" fill="url(#${id})"/><rect y="70" width="120" height="20" fill="#86ad6f"/>
+    <circle cx="104" cy="58" r="10" fill="#5f8f55"/><rect x="102" y="62" width="4" height="10" fill="#6b4a3a"/>
+    ${shapes[a.kind] || shapes.single}
+  </svg>`;
+}
+const thumb = h => `<span class="thumb">${houseArt(h, "thumb-img")}${verdictBadge(h.verdict)}</span>`;
 const HWB = [["A++", 10, "--e1"], ["A+", 15, "--e2"], ["A", 25, "--e3"], ["B", 50, "--e4"], ["C", 100, "--e5"], ["D", 150, "--e6"], ["E", 200, "--e7"], ["F", 250, "--e8"], ["G", 1e9, "--e9"]];
 const hwbClass = v => HWB.findIndex(c => v <= c[1]);
 
@@ -487,16 +515,16 @@ function toast(msg) {
 // ---------- Navigation ----------
 function nav(active) {
   const n = state.inbox.length;
-  const items = [["start", "Houses", "home"], ["inbox", "Inbox", "inbox"], ["add", "Add house", "plus"], ["profile", "Search profile", "user"]];
+  const items = [["start", "Houses", "home"], ["activity", "Activity", "activity"], ["inbox", "Inbox", "inbox"], ["add", "Add house", "plus"], ["criteria", "Criteria", "criteria"]];
   $("#topnav").innerHTML = items.map(([r, l]) => `<a href="#${r}" class="${active === r ? "active" : ""}">${l}${r === "inbox" && n ? ` <span class="count">${n}</span>` : ""}</a>`).join("");
-  $("#tabbar").innerHTML = items.map(([r, l, i]) => `<a href="#${r}" class="${active === r ? "active" : ""}">${icon(i, 22)}<span>${l.replace("Search ", "")}</span>${r === "inbox" && n ? `<span class="count">${n}</span>` : ""}</a>`).join("");
+  $("#tabbar").innerHTML = items.map(([r, l, i]) => `<a href="#${r}" class="${active === r ? "active" : ""}">${icon(i, 22)}<span>${l.replace("Add house", "Add")}</span>${r === "inbox" && n ? `<span class="count">${n}</span>` : ""}</a>`).join("");
 }
 
 // ---------- Start ----------
 function houseRow(h) {
   const c = cur(h), o = orig(h);
   return `<a class="house-row ${h.status === "Rejected" ? "rejected" : ""}" href="#house-${h.id}">
-    ${verdictBadge(h.verdict)}
+    ${thumb(h)}
     <div style="min-width:0">
       <h3>${h.unread ? '<span class="unread-dot" title="Unread mail"></span>' : ""}${esc(h.title)}</h3>
       <div class="facts"><span>${esc(h.town)}</span><span class="num">${h.facts.living} m²</span><span class="num">${h.facts.plot} m² plot</span><span>${h.facts.rooms} rooms</span></div>
@@ -514,7 +542,7 @@ function boardView() {
   return `<div class="board-scroll"><div class="board">${cols.map(s => {
     const hs = state.houses.filter(h => h.status === s);
     return `<section class="column"><h3><span>${s}</span><span>${hs.length}</span></h3>${hs.map(h => `
-      <a class="card" href="#house-${h.id}"><span class="t">${esc(h.title)}</span><span class="small muted">${esc(h.town)}</span>
+      <a class="card" href="#house-${h.id}">${houseArt(h, "card-img")}<span class="t">${esc(h.title)}</span><span class="small muted">${esc(h.town)}</span>
       <span class="b"><span class="num">${eur(cur(h))}</span>${verdictBadge(h.verdict)}</span></a>`).join("")}</section>`;
   }).join("")}</div></div>`;
 }
@@ -522,8 +550,7 @@ function renderStart() {
   const active = state.houses.filter(h => h.status !== "Rejected");
   const rejected = state.houses.filter(h => h.status === "Rejected");
   return `<div class="page-head"><div><h1>Houses</h1><p class="muted">${active.length} active · ${rejected.length} rejected</p></div></div>
-  <div class="start">
-    <section>
+  <section>
       <div class="toolbar">
         <div class="seg" role="group" aria-label="View">
           <button id="v-list" aria-pressed="${state.view === "list"}">List</button>
@@ -535,16 +562,19 @@ function renderStart() {
         ? `<div class="houses">${active.map(houseRow).join("")}</div>
            <details class="more" style="margin-top:14px"><summary>Rejected (${rejected.length})</summary><div class="houses">${rejected.map(houseRow).join("")}</div></details>`
         : boardView()}
-    </section>
-    <aside class="feed-col panel">
-      <div class="panel-head"><h2>Activity</h2><span class="small muted">last 14 days</span></div>
-      <div class="feed">${state.feed.map(f => `
-        <a class="feed-item" href="${f.h ? "#house-" + f.h : "#inbox"}">
-          <span class="ico ${f.cls || ""}">${icon(f.icon)}</span>
-          <span><span class="what">${esc(f.text)}</span><br><span class="when">${esc(f.sub)} · ${esc(f.when)}</span></span>
-        </a>`).join("")}</div>
-    </aside>
-  </div>`;
+  </section>`;
+}
+
+// ---------- Activity ----------
+function renderActivity() {
+  return `<div class="page-head"><div><h1>Activity</h1><p class="muted">Everything that happened across all houses, newest first.</p></div></div>
+  <section class="panel narrow">
+    <div class="feed">${state.feed.map(f => `
+      <a class="feed-item" href="${f.h ? "#house-" + f.h : "#inbox"}">
+        <span class="ico ${f.cls || ""}">${icon(f.icon)}</span>
+        <span><span class="what">${esc(f.text)}</span><br><span class="when">${esc(f.sub)} · ${esc(f.when)}</span></span>
+      </a>`).join("")}</div>
+  </section>`;
 }
 
 // ---------- House ----------
@@ -702,7 +732,7 @@ function renderHouse(id) {
         ${spark(h.prices)}
       </section>
       ${h.verdict !== "none" ? `<section class="panel">
-        <div class="panel-head"><h2>Verdict</h2><a class="small" href="#profile">against your search profile</a></div>
+        <div class="panel-head"><h2>Verdict</h2><a class="small" href="#criteria">against your search criteria</a></div>
         <div class="verdict-box">${verdictBadge(h.verdict)}<div class="prose"><p>${esc(h.verdictText)}</p>
         ${h.verdictLong.length ? `<details class="more"><summary>Full explanation</summary><div class="prose">${h.verdictLong.map(p => `<p>${esc(p)}</p>`).join("")}</div></details>` : ""}</div></div>
       </section>` : ""}
@@ -811,7 +841,7 @@ function renderEntry(hid) {
 function renderProfile() {
   const p = state.profile;
   const ta = (id, label, v, hint) => `<label class="field"><span>${label}</span><textarea class="input" id="${id}" style="min-height:64px">${esc(v)}</textarea>${hint ? `<span class="hint">${hint}</span>` : ""}</label>`;
-  return `<div class="page-head"><div><h1>Search profile</h1><p class="muted">Shared by both of you. Every verdict is judged against this.</p></div></div>
+  return `<div class="page-head"><div><h1>Search criteria</h1><p class="muted">One set of criteria for both of you: a change by either of you applies to both. Every verdict is judged against it.</p><p class="small muted" style="margin-top:4px">Last changed by ${PARTNER}, 2 Dec, 21:14</p></div></div>
   <form class="narrow form-grid" id="profile-form">
     <section class="panel form-grid">
       <h2>Budget</h2>
@@ -832,7 +862,7 @@ function renderProfile() {
       ${ta("p-nice", "Nice-to-haves", p.nice)}
       ${ta("p-break", "Deal-breakers", p.breakers, "A deal-breaker makes the verdict − unless the analysis finds a way around it.")}
     </section>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit">Save profile</button><span class="hint">Saving regenerates the verdicts of all active houses.</span></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit">Save criteria</button><span class="hint">Saving regenerates the verdicts of all active houses.</span></div>
   </form>`;
 }
 
@@ -844,7 +874,8 @@ function render() {
   else if (r.startsWith("entry")) html = renderEntry(r.slice(6) || null);
   else if (r === "inbox") { html = renderInbox(); active = "inbox"; }
   else if (r === "add") { html = renderAdd(); active = "add"; }
-  else if (r === "profile") { html = renderProfile(); active = "profile"; }
+  else if (r === "activity") { html = renderActivity(); active = "activity"; }
+  else if (r === "criteria") { html = renderProfile(); active = "criteria"; }
   else html = renderStart();
   nav(active);
   $("#app").innerHTML = html;
@@ -946,7 +977,7 @@ function bind(r) {
   });
 
   // Profile
-  $("#profile-form")?.addEventListener("submit", e => { e.preventDefault(); toast("Profile saved. Verdicts will be regenerated."); });
+  $("#profile-form")?.addEventListener("submit", e => { e.preventDefault(); toast("Criteria saved for both of you. Verdicts will be regenerated."); });
 }
 
 function assign(mid, hid) {
