@@ -1,0 +1,20 @@
+# Personal data: never commit real mails or documents
+samples/
+*.eml
+*.msg
+!tests/fixtures/**/*.eml
+
+# Runtime data
+data/
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local configuration
+.env
+.DS_Store
