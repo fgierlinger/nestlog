@@ -15,24 +15,26 @@ automatic fetching of document download links.
 
 ## Principles
 
-nestlog runs in a homelab that follows these rules, so the design does too:
-
 * Free software (AGPL-3.0), open data formats (SQLite, `.eml`, plain files).
 * Few moving parts: one image, one database file, no broker.
-* Everything as code: deployment lives in the homelab repository.
-* No lock-in: the LLM provider is swappable.
+* Self-hosted: everything runs on the operator's machine; the only outside
+  services are the mailbox, the listing pages and the LLM provider.
+* No lock-in: the mail source is any IMAP folder and the LLM provider is
+  swappable.
+* All installation-specific values (addresses, credentials, hostnames) are
+  configuration, never code.
 * Personal data never enters this public repository (see `CONTRIBUTING.md`).
 
 ## Architecture
 
 ```
-willhaben / makler ──mail──▶ Proton (catch-all domain)
-                                │ filter: to willhaben@… → folder "nestlog"
+willhaben / makler ──mail──▶ your mailbox
+                                │ a mail rule files inquiry mails into one folder
                                 ▼
-                     Proton Mail Bridge (container, IMAP on internal network)
+                      IMAP server (the provider's, or a local bridge)
                                 │ IMAP poll, read-only
                                 ▼
- ┌──────────────── nestlog stack (Docker host in the lab) ────────────────┐
+ ┌──────────────────────────── nestlog stack ─────────────────────────────┐
  │ web: Django + HTMX (gunicorn)      scheduler: same image               │
  │   UI, auth, admin                    • IMAP poll (every few minutes)   │
  │                                      • listing fetch (daily)           │
@@ -43,8 +45,10 @@ willhaben / makler ──mail──▶ Proton (catch-all domain)
  └────────────────────────────────────────────────────────────────────────┘
                                 │ HTTP
                                 ▼
-         reverse proxy (TLS) ──▶ browsers / phones at home, or via WireGuard
+              your reverse proxy (TLS) ──▶ browsers and phones
 ```
+
+How to run it is described in [`deployment.md`](deployment.md).
 
 * **Stack:** Python, Django, HTMX, server-rendered, mobile-first. The Django
   admin is the fallback UI.
@@ -56,16 +60,16 @@ willhaben / makler ──mail──▶ Proton (catch-all domain)
 
 ## Mail intake
 
-1. All willhaben inquiries use one of the two shared inquiry addresses on the
-   catch-all domain (configured, not in code). A Proton filter moves every mail
-   to those addresses into the folder `nestlog`.
-2. Outgoing mails to a makler are BCC'd to the same address, so both
+1. All willhaben inquiries use one or more dedicated inquiry addresses
+   (configured, not in code). A rule in the mailbox files every mail to those
+   addresses into one IMAP folder.
+2. Outgoing mails to a makler are BCC'd to an inquiry address, so both
    directions are logged.
-3. Proton Mail Bridge runs as a container in the stack; its IMAP port is only
-   on the stack's internal network. Its login is done once by hand.
-4. nestlog polls that folder, stores each new message as a raw `.eml` file and
-   records its Message-ID. It never deletes or moves mail; Proton stays the
-   source of truth and a backup.
+3. nestlog connects to that folder over IMAP: the mail provider's server, or a
+   local bridge for providers without direct IMAP (see `deployment.md`).
+4. nestlog polls the folder, stores each new message as a raw `.eml` file and
+   records its Message-ID. It never deletes or moves mail; the mailbox stays
+   the source of truth and a backup.
 5. Attachments are extracted into documents. Download links (WeTransfer,
    makler portals, Maklervertrag confirmation links) are listed on the house,
    not fetched.
@@ -192,23 +196,8 @@ estimate       = land value + building value      (shown as a low-high range)
 ## Backup
 
 A nightly job writes a consistent snapshot (SQLite `.backup` plus the file
-directories) to `backups/` in the data volume and keeps the last 14. Copying it
-off the host is the homelab's job and is a known gap until a backup target
-exists.
-
-## Deployment (homelab checklist)
-
-Done in the homelab repository, not here:
-
-- [ ] Service entry for `nestlog` on the Docker host, open to all home clients
-      (not workstation-only), published through the reverse proxy.
-- [ ] Stack deployed by Ansible: `nestlog` web, scheduler, Proton Mail Bridge;
-      image pinned to a released version.
-- [ ] Secrets (Bridge credentials, LLM API key, Django secret key) in SOPS.
-- [ ] One-time Bridge login documented in the wiki.
-- [ ] Exception table: Anthropic API (non-European LLM provider), with Mistral
-      as the way out.
-- [ ] Known gaps: nestlog backups not yet copied off the host.
+directories) to `backups/` in the data volume and keeps the last 14. Copying
+the snapshots off the host is the operator's job.
 
 ## Repository and release process
 
