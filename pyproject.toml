@@ -1,0 +1,14 @@
+[project]
+name = "nestlog"
+version = "0.0.0"
+description = "Your house-hunting logbook."
+license = "AGPL-3.0-only"
+requires-python = ">=3.13"
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "pep621"
+tag_format = "v$version"
+update_changelog_on_bump = true
+changelog_incremental = true
+major_version_zero = true

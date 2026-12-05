@@ -1,0 +1,48 @@
+name: pr
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install
+        run: |
+          pip install ruff pytest
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Ruff
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Pytest
+        # Exit code 5 means "no tests collected"; allowed until the app exists.
+        run: pytest || [ $? -eq 5 ]
+
+      - name: Migrations are up to date
+        if: hashFiles('manage.py') != ''
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Docker build
+        if: hashFiles('Dockerfile') != ''
+        run: docker build .

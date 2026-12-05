@@ -1,0 +1,77 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    # The bump commit itself must not trigger another release.
+    if: ${{ !startsWith(github.event.head_commit.message, 'bump:') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: App token (bypasses the main ruleset)
+        id: app-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Bump version and changelog
+        id: bump
+        run: |
+          pip install "commitizen>=4,<5"
+          git config user.name "nestlog-release[bot]"
+          git config user.email "nestlog-release[bot]@users.noreply.github.com"
+          # 21 = no commits that warrant a release (docs, ci, chore, ...).
+          cz --no-raise 21 bump --yes --changelog-to-stdout > release-notes.md
+          version=$(cz version --project)
+          if git rev-parse "v$version" >/dev/null 2>&1 && [ "$(git rev-list -n1 "v$version")" = "$(git rev-parse HEAD)" ]; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+            git push --follow-tags
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing to release."
+          fi
+
+      - name: GitHub Release
+        if: steps.bump.outputs.released == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: gh release create "v${{ steps.bump.outputs.version }}" --title "v${{ steps.bump.outputs.version }}" --notes-file release-notes.md
+
+      - name: Log in to the container registry
+        if: steps.bump.outputs.released == 'true' && hashFiles('Dockerfile') != ''
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        if: steps.bump.outputs.released == 'true' && hashFiles('Dockerfile') != ''
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ steps.bump.outputs.version }}
+            ghcr.io/${{ github.repository }}:latest

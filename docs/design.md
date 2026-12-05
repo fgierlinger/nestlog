@@ -1,0 +1,207 @@
+# nestlog design
+
+Status: **agreed**, 2026-12-05. Next phase: clickable mockup (`mockup/`), then
+implementation.
+
+## Purpose and scope
+
+A private logbook for one household (two people) hunting for a house. Every
+house we inquire about on willhaben becomes an entry that collects the listing,
+its price history, the mails with the makler, documents, our own notes and
+the decision we reached together, with the reasons.
+
+Out of scope: multiple households, sign-up, billing, sending mail from the app,
+automatic fetching of document download links.
+
+## Principles
+
+* Free software (AGPL-3.0), open data formats (SQLite, `.eml`, plain files).
+* Few moving parts: one image, one database file, no broker.
+* Self-hosted: everything runs on the operator's machine; the only outside
+  services are the mailbox, the listing pages and the LLM provider.
+* No lock-in: the mail source is any IMAP folder and the LLM provider is
+  swappable.
+* All installation-specific values (addresses, credentials, hostnames) are
+  configuration, never code.
+* Personal data never enters this public repository (see `CONTRIBUTING.md`).
+
+## Architecture
+
+```
+willhaben / makler ──mail──▶ your mailbox
+                                │ a mail rule files inquiry mails into one folder
+                                ▼
+                      IMAP server (the provider's, or a local bridge)
+                                │ IMAP poll, read-only
+                                ▼
+ ┌──────────────────────────── nestlog stack ─────────────────────────────┐
+ │ web: Django + HTMX (gunicorn)      scheduler: same image               │
+ │   UI, auth, admin                    • IMAP poll (every few minutes)   │
+ │                                      • listing fetch (daily)           │
+ │                                      • LLM jobs (summary, verdict,     │
+ │                                        valuation, address suggestion)  │
+ │                                      • nightly snapshot                │
+ │ data volume: db.sqlite3, mails/*.eml, documents/, photos/, backups/    │
+ └────────────────────────────────────────────────────────────────────────┘
+                                │ HTTP
+                                ▼
+              your reverse proxy (TLS) ──▶ browsers and phones
+```
+
+How to run it is described in [`deployment.md`](deployment.md).
+
+* **Stack:** Python, Django, HTMX, server-rendered, mobile-first. The Django
+  admin is the fallback UI.
+* **Background work:** a scheduler process in the same image (no Celery, no
+  Redis). Jobs are idempotent and record their last success.
+* **Storage:** SQLite plus files on disk in one volume.
+* **UI language:** English. **LLM output language:** the language of the
+  source material (German for Austrian listings).
+
+## Mail intake
+
+1. All willhaben inquiries use one or more dedicated inquiry addresses
+   (configured, not in code). A rule in the mailbox files every mail to those
+   addresses into one IMAP folder.
+2. Outgoing mails to a makler are BCC'd to an inquiry address, so both
+   directions are logged.
+3. nestlog connects to that folder over IMAP: the mail provider's server, or a
+   local bridge for providers without direct IMAP (see `deployment.md`).
+4. nestlog polls the folder, stores each new message as a raw `.eml` file and
+   records its Message-ID. It never deletes or moves mail; the mailbox stays
+   the source of truth and a backup.
+5. Attachments are extracted into documents. Download links (WeTransfer,
+   makler portals, Maklervertrag confirmation links) are listed on the house,
+   not fetched.
+
+### Matching a mail to a house
+
+Tried in order; the first confident match wins:
+
+1. A willhaben listing ID or URL in subject or body.
+2. `In-Reply-To` / `References` pointing to a mail already assigned.
+3. The sender is a known makler with exactly one active house.
+4. An LLM suggestion. It is never applied automatically.
+
+Everything that is not matched by 1-3 lands in the **Unassigned inbox**, where
+a suggestion (if any) is offered and assigned with one click.
+
+A new house is created only from a mail containing a willhaben listing link, or
+by hand ("add house from URL", or fully manual for houses from other sources).
+
+## Data model
+
+| Entity | Fields (essentials) |
+| --- | --- |
+| **House** | title; address (free text, always editable by hand); address precision (town only / exact); listing IDs and URLs (several, after a merge); decision status; listing state (active / offline); original price; current price; `price_check_failing_since` |
+| **ListingSnapshot** | house; fetched at; description; key fields (price, living area, plot size, rooms, year built, HWB/fGEE, location); photos. Stored on first fetch and on every change |
+| **PricePoint** | house; date; price; source (fetcher / mail / manual) |
+| **Mail** | raw `.eml` path; Message-ID; direction (in / out); from; to; subject; date; house (empty = unassigned); suggested house |
+| **Document** | house; file; kind (exposé, floor plan, energy certificate, other); source (attachment of mail X / upload) |
+| **Link** | house; URL; found in mail |
+| **TimelineEntry** | house; kind (call / viewing / note); author; date; text; photos |
+| **StatusChange** | house; from; to; user; note; at |
+| **Vote** | house; user; value (👍 / 🤔 / 👎); reason; at; status at the time |
+| **Analysis** | house; generated at; model; source list; summary; questions for the makler; advice and what to look for; verdict (+ / ~ / −) with explanation; valuation assumptions and result; suggested address |
+| **ValuationOverride** | house; assumption; value; user; at |
+| **SearchProfile** | one per household: budget (max, comfortable), financing notes, region and commute anchors, must-haves, nice-to-haves, deal-breakers |
+| **User** | the two accounts |
+
+The house page shows one **timeline** merged from mails, timeline entries,
+status changes, votes and price changes, newest first.
+
+## Decision workflow
+
+Statuses: **Inquired → Documents received → Viewing scheduled → Viewed →
+Shortlisted → Offer made → Bought**, and **Rejected** from any status.
+
+* Each person can vote at any time; a newer vote replaces the older one,
+  history is kept.
+* Either person can **reject** alone, but must give a reason.
+* Moving to **Offer made** requires 👍 from both.
+* A rejected house can be **reopened**, with a reason.
+* The listing state (offline / sold) is a separate flag set by the fetcher and
+  never changes the decision status.
+
+## Listing fetcher
+
+* Daily, for every house not Rejected or Bought.
+* Reads the structured data embedded in the listing page, not the visible
+  HTML.
+* Stores a PricePoint only when the price changed; stores a ListingSnapshot
+  when description, key fields or photos changed.
+* A 404 or "no longer available" page sets the listing state to offline.
+* On a parse failure: one attempt per day, no retry storm, and the house shows
+  "price check failing since <date>". Prices can always be entered by hand.
+* Automated fetching may conflict with willhaben's terms of use; one request per
+  house per day for personal use keeps the footprint minimal.
+
+The house list shows the original price struck through next to the current
+price; the full history is on the house page and in the timeline.
+
+## LLM analysis
+
+* Provider behind a small interface; Claude by default, Mistral configurable.
+  Configured by API key, never in code.
+* Inputs: listing snapshots, mails, documents (PDFs are passed directly, which
+  covers scanned ones), timeline entries and the search profile.
+* Regenerated automatically when a mail, document or timeline entry is added
+  to the house. Every version is kept with its source list.
+* Output, in the source language:
+  * **Summary** of the house.
+  * **Questions for the makler.**
+  * **Advice for us and what to look for** (for example at the viewing).
+  * **Verdict** +, ~ or − with a long explanation, judged against the search
+    profile.
+  * **Address suggestion** from mails or documents. It never overwrites an
+    address entered by hand; it is offered for confirmation.
+* The Google Maps link is built from the best known address. It is only a
+  link: no Maps API, no embedded map. The page shows the address precision.
+
+### Valuation (simplified Sachwert)
+
+```
+land value     = plot m² × land price €/m²
+building value = living area m² × construction cost €/m² × age/condition factor
+estimate       = land value + building value      (shown as a low-high range)
+```
+
+* The LLM proposes each assumption with an explanation. Anchor for land prices:
+  the average real estate prices per district that Statistik Austria publishes
+  as open data (exact dataset to be verified during implementation).
+* Every assumption can be overridden by hand; the page shows the calculation,
+  the range and the difference from the asking price.
+
+## Users and access
+
+* Two accounts, created with a management command; no sign-up.
+* Username and password. The session is long-lived and renews on activity
+  (sliding expiry), so phones stay logged in. Passkeys may follow.
+* Votes, status changes and entries record who made them.
+* Notifications: in-app only (unread markers and an activity feed on the start
+  page). A push channel can be added later.
+
+## Screens
+
+1. **Start**: activity feed and house list (list / pipeline board toggle) with
+   price, original price struck through, m², plot, rooms, location, verdict,
+   status.
+2. **House detail**: summary, verdict, valuation, key facts, Maps link, price
+   history, timeline, documents and links, status and votes.
+3. **Unassigned inbox.**
+4. **Add house**: from a URL, or manual.
+5. **Quick entry**: call, viewing or note, one-handed on a phone, with photos.
+6. **Search profile.**
+
+## Backup
+
+A nightly job writes a consistent snapshot (SQLite `.backup` plus the file
+directories) to `backups/` in the data volume and keeps the last 14. Copying
+the snapshots off the host is the operator's job.
+
+## Repository and release process
+
+See `CONTRIBUTING.md` for the rules. In short: conventional commits, work on
+branches, squash merge only, `main` holds only approved code, and every merge
+to `main` produces a release through commitizen (version bump,
+`CHANGELOG.md`, tag, GitHub Release, container image).
