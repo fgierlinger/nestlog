@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.4.0 (2026-12-06)
+
+### Feat
+
+- add a house by pasting a willhaben link and watch it (#9)
+
 ## v0.3.0 (2026-12-06)
 
 ### Feat
