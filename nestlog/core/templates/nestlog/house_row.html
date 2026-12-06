@@ -1,0 +1,14 @@
+{% load nestlog %}<a class="house-row" href="{% url 'house' house.pk %}">
+  {% include "nestlog/thumb.html" %}
+  <div class="row-main">
+    <h3>{{ house.title }}</h3>
+    <div class="facts">
+      {% if house.address %}<span>{{ house.address }}</span>{% endif %}
+      {% if house.living_area is not None %}<span class="num">{{ house.living_area|num }} m²</span>{% endif %}
+      {% if house.plot_area is not None %}<span class="num">{{ house.plot_area|num }} m² plot</span>{% endif %}
+      {% if house.rooms is not None %}<span>{{ house.rooms|num }} rooms</span>{% endif %}
+    </div>
+    <div class="row-meta"><span class="pill {% if house.status == 'rejected' %}bad{% endif %}">{{ house.get_status_display }}</span>{% with listing=house.willhaben_listing %}{% if listing.offline_since %}<span class="pill warn">offline</span>{% endif %}{% endwith %}</div>
+  </div>
+  <div class="price">{% include "nestlog/price.html" %}</div>
+</a>

@@ -2,6 +2,7 @@ import uuid
 from pathlib import PurePath
 from urllib.parse import urlsplit
 
+from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -16,6 +17,13 @@ class House(models.Model):
     class Status(models.TextChoices):
         WATCHING = "watching", "Watching"
         INQUIRED = "inquired", "Inquired"
+        DOCUMENTS_RECEIVED = "documents_received", "Documents received"
+        VIEWING_SCHEDULED = "viewing_scheduled", "Viewing scheduled"
+        VIEWED = "viewed", "Viewed"
+        SHORTLISTED = "shortlisted", "Shortlisted"
+        OFFER_MADE = "offer_made", "Offer made"
+        BOUGHT = "bought", "Bought"
+        REJECTED = "rejected", "Rejected"
 
     title = models.CharField(max_length=200)
     address = models.CharField(max_length=300, blank=True)
@@ -172,3 +180,39 @@ class JobRun(models.Model):
 
     def __str__(self):
         return f"{self.name}: {self.last_success}"
+
+
+class StatusChange(models.Model):
+    house = models.ForeignKey(House, on_delete=models.CASCADE, related_name="status_changes")
+    from_status = models.CharField(max_length=20, choices=House.Status)
+    to_status = models.CharField(max_length=20, choices=House.Status)
+    # Empty for changes nestlog made by itself.
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    note = models.TextField(blank=True)
+    at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-at", "-id"]
+
+    def __str__(self):
+        return f"{self.house}: {self.from_status} → {self.to_status}"
+
+
+class Vote(models.Model):
+    class Value(models.TextChoices):
+        UP = "up", "👍"
+        MAYBE = "maybe", "🤔"
+        DOWN = "down", "👎"
+
+    house = models.ForeignKey(House, on_delete=models.CASCADE, related_name="votes")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    value = models.CharField(max_length=5, choices=Value)
+    reason = models.TextField(blank=True)
+    status = models.CharField("status at the time", max_length=20, choices=House.Status)
+    at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-at", "-id"]
+
+    def __str__(self):
+        return f"{self.user} {self.get_value_display()} {self.house}"

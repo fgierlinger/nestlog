@@ -12,6 +12,9 @@ urlpatterns = [
     path("houses/<int:pk>/edit/", views.edit_house, name="edit_house"),
     path("houses/<int:pk>/prices/", views.add_price, name="add_price"),
     path("houses/<int:pk>/photo/", views.house_photo, name="house_photo"),
+    path("houses/<int:pk>/status/", views.change_status, name="change_status"),
+    path("houses/<int:pk>/reopen/", views.reopen, name="reopen"),
+    path("houses/<int:pk>/vote/", views.vote, name="vote"),
     path(
         "houses/<int:pk>/listing-photos/<int:position>/",
         views.listing_photo,

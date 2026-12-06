@@ -3,29 +3,43 @@
 {% block title %}Houses · nestlog{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Houses</h1>{% if houses %}<p class="muted">{{ houses|length }} active</p>{% endif %}</div>
+  <div><h1>Houses</h1>{% if active or rejected %}<p class="muted">{{ active|length }} active · {{ rejected|length }} rejected</p>{% endif %}</div>
+</div>
+{% if active or rejected %}
+<div class="toolbar">
+  <div class="seg" role="group" aria-label="View">
+    <a href="?view=list" aria-current="{% if view == 'list' %}true{% else %}false{% endif %}">List</a>
+    <a href="?view=board" aria-current="{% if view == 'board' %}true{% else %}false{% endif %}">Pipeline</a>
+  </div>
   <a class="btn primary" href="{% url 'add_house' %}">+ Add house</a>
 </div>
-{% if houses %}
-<div class="houses">
-  {% for house in houses %}
-  <a class="house-row" href="{% url 'house' house.pk %}">
-    {% include "nestlog/thumb.html" %}
-    <div class="row-main">
-      <h3>{{ house.title }}</h3>
-      <div class="facts">
-        {% if house.address %}<span>{{ house.address }}</span>{% endif %}
-        {% if house.living_area is not None %}<span class="num">{{ house.living_area|num }} m²</span>{% endif %}
-        {% if house.plot_area is not None %}<span class="num">{{ house.plot_area|num }} m² plot</span>{% endif %}
-        {% if house.rooms is not None %}<span>{{ house.rooms|num }} rooms</span>{% endif %}
-      </div>
-      <div class="row-meta"><span class="pill">{{ house.get_status_display }}</span>{% with listing=house.willhaben_listing %}{% if listing.offline_since %}<span class="pill warn">offline</span>{% endif %}{% endwith %}</div>
-    </div>
-    <div class="price">{% include "nestlog/price.html" %}</div>
-  </a>
+{% if view == 'board' %}
+<div class="board-scroll"><div class="board">
+  {% for status, column in columns %}
+  <section class="column"><h3><span>{{ status.label }}</span><span class="muted">{{ column|length }}</span></h3>
+    {% for house in column %}
+    <a class="card" href="{% url 'house' house.pk %}">
+      {% include "nestlog/thumb.html" %}
+      <span class="t">{{ house.title }}</span>
+      {% if house.address %}<span class="small muted">{{ house.address }}</span>{% endif %}
+      {% if house.current_price %}<span class="num small">{{ house.current_price|eur }}</span>{% endif %}
+    </a>
+    {% endfor %}
+  </section>
   {% endfor %}
-</div>
+</div></div>
 {% else %}
+<div class="houses">
+  {% for house in active %}{% include "nestlog/house_row.html" %}{% endfor %}
+</div>
+{% if rejected %}
+<details class="more rejected-list"><summary>Rejected ({{ rejected|length }})</summary>
+  <div class="houses">{% for house in rejected %}{% include "nestlog/house_row.html" %}{% endfor %}</div>
+</details>
+{% endif %}
+{% endif %}
+{% else %}
+<div class="toolbar"><span></span><a class="btn primary" href="{% url 'add_house' %}">+ Add house</a></div>
 <div class="empty">
   <strong>No houses yet</strong>
   <span>Houses appear here as soon as the first willhaben inquiry arrives, or <a href="{% url 'add_house' %}">add one by hand</a>.</span>

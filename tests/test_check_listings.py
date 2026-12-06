@@ -222,3 +222,31 @@ def test_houses_without_a_willhaben_link_are_not_checked(alex, willhaben):
     check_listings(DAY1)
 
     assert willhaben.requests == []
+
+
+@pytest.mark.parametrize("status", ["rejected", "bought"])
+def test_rejected_and_bought_houses_are_not_checked(alex, sam, listing, status):
+    from tests.test_status import set_status, vote
+
+    house = watched_house(alex)
+    if status == "bought":
+        vote(alex, house, "up")
+        vote(sam, house, "up")
+        set_status(alex, house, "offer_made")
+    set_status(alex, house, status, "Nein")
+
+    check_listings(DAY1)
+
+    assert listing.requests == []
+
+
+def test_a_reopened_house_is_checked_again(alex, listing):
+    from tests.test_status import set_status
+
+    house = watched_house(alex)
+    set_status(alex, house, "rejected", "Nein")
+    alex.post(f"{house}reopen/", {"note": "Doch"})
+
+    check_listings(DAY1)
+
+    assert listing.requests[0] == URL

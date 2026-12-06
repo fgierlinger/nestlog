@@ -1,0 +1,82 @@
+<section class="panel" id="decision">
+  <div class="panel-head"><h2>Decision</h2><span class="pill {% if house.status == 'rejected' %}bad{% endif %}" id="current-status">{{ house.get_status_display }}</span></div>
+  <ol class="steps">{% for step in pipeline %}<li class="{% if forloop.counter0 < step_index %}done{% elif forloop.counter0 == step_index and house.status != 'rejected' %}current{% endif %}">{{ step.label }}</li>{% endfor %}{% if house.status == 'rejected' %}<li class="rej">Rejected</li>{% endif %}</ol>
+
+  <div class="votes">
+    {% for person, v in votes.items %}
+    <div class="voter">
+      <span class="avatar" aria-hidden="true">{{ person.username|first|upper }}</span>
+      <div class="voter-main">
+        <div><b>{{ person.username }}</b>{% if person == request.user %} <span class="small muted">(you)</span>{% endif %}</div>
+        {% if person == request.user %}
+        <form class="vote-form" method="post" action="{% url 'vote' house.pk %}">
+          {% csrf_token %}
+          <div class="vote-btns" role="group" aria-label="Your vote">
+            {% for value, label in vote_values %}<button name="value" value="{{ value }}" aria-pressed="{% if v.value == value %}true{% else %}false{% endif %}" title="Vote {{ label }}">{{ label }}</button>{% endfor %}
+          </div>
+          <input class="input" name="reason" placeholder="Why? (optional)" aria-label="Reason for your vote" value="">
+        </form>
+        {% else %}
+        <div class="vote-value">{% if v %}{{ v.get_value_display }}{% else %}<span class="muted small">Not voted yet</span>{% endif %}</div>
+        {% endif %}
+        {% if v %}<div class="reason small muted">{% if v.reason %}{{ v.reason }}{% else %}<i>no reason given</i>{% endif %} · {{ v.at|date:"d.m.Y" }}</div>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if house.status == 'offer_made' or house.status == 'bought' %}{% for person, v in votes.items %}{% if not v or v.value != 'up' %}
+  <p class="notice warn">{{ person.username }}’s vote is no longer 👍.</p>
+  {% endif %}{% endfor %}{% endif %}
+
+  <div class="status-actions">
+    {% if house.status == 'rejected' %}
+    <details class="more"><summary>Reopen…</summary>
+      <form class="form-grid" method="post" action="{% url 'reopen' house.pk %}">
+        {% csrf_token %}
+        <label class="field"><span>Reason (required)</span><textarea class="input" name="note" rows="2" required></textarea></label>
+        <div><button class="btn primary" type="submit">Reopen</button></div>
+      </form>
+    </details>
+    {% else %}
+    <div class="actions">
+      {% if next_status %}
+      <form method="post" action="{% url 'change_status' house.pk %}">
+        {% csrf_token %}<input type="hidden" name="status" value="{{ next_status.value }}">
+        <button class="btn primary" type="submit" {% if next_status == 'offer_made' and not everyone_agrees %}disabled{% endif %}>Move to {{ next_status.label }}</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if next_status == 'offer_made' and not everyone_agrees %}<p class="small muted">Both of you need to vote 👍 before making an offer.</p>{% endif %}
+    <details class="more"><summary>Reject…</summary>
+      <form class="form-grid" method="post" action="{% url 'change_status' house.pk %}">
+        {% csrf_token %}<input type="hidden" name="status" value="rejected">
+        <label class="field"><span>Reason (required)</span><textarea class="input" name="note" rows="2" required></textarea></label>
+        <div><button class="btn danger" type="submit">Reject</button></div>
+      </form>
+    </details>
+    <details class="more"><summary>Change status…</summary>
+      <form class="form-grid" method="post" action="{% url 'change_status' house.pk %}">
+        {% csrf_token %}
+        <label class="field"><span>Status</span><select class="input" name="status">{% for step in pipeline %}<option value="{{ step.value }}" {% if step == house.status %}selected{% endif %}>{{ step.label }}</option>{% endfor %}</select></label>
+        <label class="field"><span>Note (optional)</span><input class="input" name="note"></label>
+        <div><button class="btn" type="submit">Change status</button></div>
+      </form>
+    </details>
+    {% endif %}
+  </div>
+
+  {% if history %}
+  <details class="more" open><summary>History</summary>
+    <ul class="history-list">
+      {% for e in history %}<li>
+        <span class="small muted num">{{ e.at|date:"d.m.Y, H:i" }}</span>
+        {% if e.to_status %}<span>{{ e.user.username|default:"nestlog" }}: {{ e.get_from_status_display }} → {{ e.get_to_status_display }}</span>
+        {% if e.note %}<span class="small">{{ e.note }}</span>{% endif %}
+        {% else %}<span>{{ e.user.username }} voted {{ e.get_value_display }} <span class="small muted">(while {{ e.get_status_display }})</span></span>
+        {% if e.reason %}<span class="small">{{ e.reason }}</span>{% endif %}{% endif %}
+      </li>{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</section>
