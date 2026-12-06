@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.3.0 (2026-12-06)
+
+### Feat
+
+- check willhaben listings daily (#8)
+
 ## v0.2.1 (2026-12-06)
 
 ### Fix
