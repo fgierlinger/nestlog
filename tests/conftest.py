@@ -54,3 +54,49 @@ def willhaben(monkeypatch):
     fake = FakeWillhaben()
     monkeypatch.setattr("nestlog.core.willhaben.http_get", fake.http_get)
     return fake
+
+
+REPLY = {
+    "summary": "Gepflegtes Einfamilienhaus mit Garten in ruhiger Lage.",
+    "questions_for_makler": [
+        "Wann wurde das Dach zuletzt saniert?",
+        "Gibt es Feuchtigkeit im Keller?",
+    ],
+    "advice": ["Keller bei der Besichtigung auf Feuchtigkeit prüfen."],
+    "verdict": "+",
+    "verdict_reason": "Passt zu Budget und Region.",
+    "verdict_explanation": "Der Preis liegt unter dem komfortablen Budget, der Garten ist groß.",
+}
+
+
+class FakeAnalyst:
+    """Stands in for the LLM: records each input and answers with `reply`."""
+
+    model = "claude-opus-5-5"
+
+    def __init__(self):
+        self.inputs = []
+        self.reply = dict(REPLY)
+        self.usage = {"input_tokens": 40000, "output_tokens": 3000}
+        self.error = None
+
+    def analyse(self, analysis_input):
+        from nestlog.core.llm import AnalystReply
+
+        self.inputs.append(analysis_input)
+        if self.error:
+            raise self.error
+        return AnalystReply(data=self.reply, model=self.model, usage=self.usage)
+
+
+@pytest.fixture(autouse=True)
+def llm_key(settings):
+    settings.LLM_API_KEY = "test-key"
+    settings.LLM_MODEL = "claude-opus-5-5"
+
+
+@pytest.fixture
+def analyst(monkeypatch):
+    fake = FakeAnalyst()
+    monkeypatch.setattr("nestlog.core.analysis.get_analyst", lambda: fake)
+    return fake

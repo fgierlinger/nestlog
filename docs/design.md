@@ -165,12 +165,23 @@ price; the full history is on the house page and in the timeline.
 
 ## LLM analysis
 
-* Provider behind a small interface; Claude by default, Mistral configurable.
-  Configured by API key, never in code.
-* Inputs: listing snapshots, mails, documents (PDFs are passed directly, which
-  covers scanned ones), timeline entries and the search profile.
-* Regenerated automatically when a mail, document or timeline entry is added
-  to the house. Every version is kept with its source list.
+* Provider behind a small interface; Anthropic (Claude Opus 5.5 by default,
+  configurable), others when needed. Configured by API key, never in code.
+  Structured outputs give a fixed JSON shape; server-side fallbacks cover a
+  refusal on models that offer one.
+* Inputs: the latest listing snapshot with up to 20 photos (scaled to 1024 px;
+  floor plans and energy certificates are often photos), the house's facts,
+  notes and price history, and the search profile. Later also mails,
+  documents (PDFs passed directly) and timeline entries.
+* Runs in the scheduler, never in a web request: automatically when the
+  listing brings new data (at most one automatic analysis per house and day,
+  for cost), and on demand ("Analyse again"). The house page shows progress
+  and updates itself (HTMX polling every 3 s). A failure is shown with its
+  reason and can be retried.
+* Every version is kept with its inputs, model, tokens and cost (USD, at the
+  prices of the time). The house shows its total; an admin page lists all
+  costs. A search profile changed after the analysis is pointed out; it does
+  not re-run analyses.
 * Output, in the source language:
   * **Summary** of the house.
   * **Questions for the makler.**

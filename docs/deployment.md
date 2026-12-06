@@ -3,8 +3,8 @@
 Status: **in progress**. The web app (login, adding and editing houses by
 hand or from a willhaben link, price history, photos, the decision workflow
 with votes and the pipeline board, admin, health check) and the
-scheduler with the daily willhaben check exist; mail intake and the LLM
-analysis follow. Variables marked *planned* do nothing yet.
+scheduler with the daily willhaben check and the LLM analysis exist; mail
+intake follows. Variables marked *planned* do nothing yet.
 
 ## What you need
 
@@ -14,7 +14,9 @@ analysis follow. Variables marked *planned* do nothing yet.
   or behind a VPN rather than on the public internet.
 * A mailbox reachable over IMAP, with a rule that files inquiry mails into one
   folder (see below).
-* An API key for the LLM provider (Anthropic by default, Mistral optional).
+* An API key for the LLM provider: an Anthropic API key from the Console
+  (console.anthropic.com), billed separately from any Claude subscription.
+  Without a key nestlog works, but makes no analyses.
 
 ## Stack
 
@@ -66,9 +68,9 @@ read.
 | `NESTLOG_IMAP_FOLDER` | *Planned.* Folder the mail rule files inquiry mails into |
 | `NESTLOG_IMAP_TLS` | *Planned.* `ssl`, `starttls` or `none` (only for a bridge on a private network) |
 | `NESTLOG_INQUIRY_ADDRESSES` | *Planned.* Comma-separated inquiry addresses, used to tell incoming from outgoing mail |
-| `NESTLOG_LLM_PROVIDER` | *Planned.* `anthropic` (default) or `mistral` |
-| `NESTLOG_LLM_API_KEY` | *Planned.* API key for that provider |
-| `NESTLOG_LLM_MODEL` | *Planned.* Optional model override |
+| `NESTLOG_LLM_PROVIDER` | `anthropic` (default; the only provider so far) |
+| `NESTLOG_LLM_API_KEY` | API key for that provider; without it, no analyses |
+| `NESTLOG_LLM_MODEL` | Model, default `claude-opus-5-5`; also `claude-sonnet-5-5` or `claude-haiku-5-5` |
 
 Keep `.env` out of version control, or encrypt it (for example with SOPS).
 
@@ -105,6 +107,19 @@ stack's internal network only, and set `NESTLOG_IMAP_HOST` to the Bridge
 service, `NESTLOG_IMAP_TLS` to match the Bridge's settings, and the
 credentials to the ones the Bridge shows. The Bridge login is interactive and
 done once; its session persists in its own volume.
+
+## LLM analysis and privacy
+
+The scheduler runs analyses: automatically when a house's listing brings new
+data (at most once per house and day), and whenever someone presses "Analyse
+again". Each house shows what its analyses cost; prices are kept in the code
+(`nestlog/core/pricing.py`) and each analysis stores its cost at the time.
+
+What is sent to the provider: the listing (text and up to 20 photos, scaled
+down to 1024 px), the facts, notes and price history of the house, and the
+search criteria **including the financing notes**. Under Anthropic's commercial
+API terms, API data is not used to train models. Leave out of the notes and
+criteria what you do not want to send.
 
 ## Backups
 
