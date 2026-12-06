@@ -34,3 +34,24 @@ def pct(value):
     """A signed percentage with one decimal: −1,2 %, +3,0 %."""
     sign = "−" if value < 0 else "+"
     return f"{sign}{abs(value):.1f} %".replace(".", ",")
+
+
+MODEL_NAMES = {
+    "claude-opus-5-5": "Opus 5.5",
+    "claude-sonnet-5-5": "Sonnet 5.5",
+    "claude-haiku-5-5": "Haiku 5.5",
+}
+
+
+@register.filter
+def model_name(model_id):
+    return MODEL_NAMES.get(model_id, model_id)
+
+
+@register.filter
+def usd(value):
+    """API costs in dollars, as Anthropic bills them: $0.22, $0.006."""
+    if value in (None, ""):
+        return "–"
+    value = Decimal(value)
+    return f"${value:.2f}" if value >= Decimal("0.1") or value == 0 else f"${value:.3f}"

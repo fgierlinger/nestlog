@@ -158,3 +158,21 @@ details.more[open] summary { margin-bottom: 10px; }
 .topnav a { padding: 6px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; }
 .topnav a[aria-current="page"] { color: var(--ink); background: var(--surface); border: 1px solid var(--line); }
 @media (max-width: 520px) { .topbar .who { display: none; } .topbar .wrap { gap: 8px; } }
+
+/* Analysis */
+.verdict { width: 26px; height: 26px; border-radius: 7px; display: inline-grid; place-items: center; font-family: var(--font-mono); font-weight: 600; font-size: 1.05rem; flex: none; vertical-align: middle; }
+.house-row h3 .verdict, .card .verdict { width: 22px; height: 22px; font-size: .95rem; margin-right: 4px; }
+.verdict.plus { background: var(--good-soft); color: var(--good); }
+.verdict.tilde { background: var(--warn-soft); color: var(--warn); }
+.verdict.minus { background: var(--bad-soft); color: var(--bad); }
+.verdict-box { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
+.verdict-box > .verdict { width: 34px; height: 34px; font-size: 1.3rem; }
+#analysis h3 { font-size: .95rem; margin-top: 4px; }
+#analysis ul.prose { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.analysing { display: flex; align-items: center; gap: 10px; color: var(--blueprint); font-weight: 500; }
+.dots { display: inline-flex; gap: 4px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--blueprint); animation: pulse 1.2s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: .2s; }
+.dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes pulse { 0%, 80%, 100% { opacity: .25; transform: scale(.8); } 40% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .dots i { animation: none; opacity: .7; } }

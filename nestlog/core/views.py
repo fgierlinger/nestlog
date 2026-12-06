@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
+from nestlog.core import analysis as analyses
 from nestlog.core import decisions
 from nestlog.core.forms import (
     AddHouseForm,
@@ -104,6 +105,7 @@ def _house_page(request, house, price_form=None, photo_form=None):
         "everyone_agrees": decisions.everyone_agrees(house),
         "vote_values": Vote.Value.choices,
         "history": decisions.history(house),
+        **_analysis_context(house),
         **decisions.steps(house),
         "price_form": price_form or PriceForm(initial={"date": timezone.localdate()}),
         "photo_form": photo_form or PhotoForm(),
@@ -201,6 +203,41 @@ def vote(request, pk):
             house, request.user, request.POST.get("value", ""), request.POST.get("reason", "")
         ),
     )
+
+
+def _analysis_context(house):
+    latest = house.analyses.first()
+    done = house.analyses.filter(state="done").first()
+    profile = SearchProfile.load()
+    return {
+        "analysis": latest,
+        "analysis_done": done,
+        "analyses_enabled": analyses.analyses_enabled(),
+        "analysis_total": sum(a.cost_usd or 0 for a in house.analyses.all()),
+        "criteria_changed": bool(
+            done
+            and profile.changed_at
+            and (not done.criteria_as_of or profile.changed_at > done.criteria_as_of)
+        ),
+    }
+
+
+@login_required
+def request_analysis(request, pk):
+    house = get_object_or_404(House, pk=pk)
+    if request.method == "POST":
+        if not analyses.analyses_enabled():
+            messages.error(request, "Analyses need an API key (NESTLOG_LLM_API_KEY).")
+        else:
+            analyses.request_analysis(house, "manual", timezone.localdate(), user=request.user)
+    return redirect(f"{reverse('house', args=[pk])}#analysis")
+
+
+@login_required
+def analysis_panel(request, pk):
+    """The analysis panel alone; the house page polls it while an analysis runs."""
+    house = get_object_or_404(House, pk=pk)
+    return render(request, "nestlog/analysis.html", {"house": house, **_analysis_context(house)})
 
 
 def _decide(request, pk, action):

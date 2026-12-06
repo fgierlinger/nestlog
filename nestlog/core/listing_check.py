@@ -14,7 +14,15 @@ from django.core.files.base import ContentFile
 from django.db import transaction
 
 from nestlog.core import willhaben
-from nestlog.core.models import House, Listing, ListingPhoto, ListingSnapshot, PricePoint
+from nestlog.core.analysis import request_analysis
+from nestlog.core.models import (
+    Analysis,
+    House,
+    Listing,
+    ListingPhoto,
+    ListingSnapshot,
+    PricePoint,
+)
 
 log = logging.getLogger(__name__)
 
@@ -61,8 +69,11 @@ def update_from_listing(listing: Listing, today: dt.date) -> None:
     listing.offline_since = None
     with transaction.atomic():
         listing.save()
+        known = listing.latest_snapshot
         snapshot = _snapshot(listing, data, today)
         _apply(listing.house, data, snapshot, today)
+    if snapshot != known:
+        request_analysis(listing.house, Analysis.Trigger.AUTO, today)
 
 
 def _read_failed(listing, today):

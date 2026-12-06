@@ -6,13 +6,14 @@ from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
+from nestlog.core.analysis import run_pending_analyses
 from nestlog.core.scheduler import run_due_jobs
 
 TICK = 60
 
 
 class Command(BaseCommand):
-    help = "Run the background jobs (daily listing check) forever."
+    help = "Run the background jobs (daily listing check, waiting analyses) forever."
 
     def handle(self, *args, **options):
         logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -20,6 +21,10 @@ class Command(BaseCommand):
         self.stdout.write("Scheduler started.")
         while True:
             run_due_jobs(timezone.now())
+            try:
+                run_pending_analyses()
+            except Exception:
+                logging.getLogger(__name__).exception("Running analyses failed")
             time.sleep(TICK)
 
     def _wait_for_migrations(self):

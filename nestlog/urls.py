@@ -16,6 +16,8 @@ urlpatterns = [
     path("houses/<int:pk>/status/", views.change_status, name="change_status"),
     path("houses/<int:pk>/reopen/", views.reopen, name="reopen"),
     path("houses/<int:pk>/vote/", views.vote, name="vote"),
+    path("houses/<int:pk>/analyse/", views.request_analysis, name="request_analysis"),
+    path("houses/<int:pk>/analysis/", views.analysis_panel, name="analysis_panel"),
     path(
         "houses/<int:pk>/listing-photos/<int:position>/",
         views.listing_photo,

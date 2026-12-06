@@ -30,6 +30,11 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 DATA_DIR = Path(env("DATA_DIR", str(BASE_DIR / "data")))
+
+# LLM analysis. Without an API key, nestlog works but makes no analyses.
+LLM_PROVIDER = env("LLM_PROVIDER", "anthropic")
+LLM_API_KEY = env("LLM_API_KEY", "")
+LLM_MODEL = env("LLM_MODEL", "") or "claude-opus-5-5"
 # Uploads live in the data volume and are only served through views that need login.
 MEDIA_ROOT = DATA_DIR
 

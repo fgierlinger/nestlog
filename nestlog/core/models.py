@@ -63,6 +63,12 @@ class House(models.Model):
         return self.title
 
     @property
+    def verdict(self):
+        """The verdict of the newest finished analysis, or ""."""
+        done = self.analyses.filter(state="done").first()
+        return done.verdict if done else ""
+
+    @property
     def willhaben_listing(self):
         return self.listings.exclude(willhaben_id=None).first()
 
@@ -245,3 +251,49 @@ class SearchProfile(models.Model):
     def load(cls):
         profile, _ = cls.objects.get_or_create(pk=1)
         return profile
+
+
+class Analysis(models.Model):
+    """One LLM analysis of a house. Every version is kept."""
+
+    class State(models.TextChoices):
+        PENDING = "pending", "Waiting"
+        RUNNING = "running", "In progress"
+        DONE = "done", "Done"
+        FAILED = "failed", "Failed"
+
+    class Trigger(models.TextChoices):
+        AUTO = "auto", "New listing data"
+        MANUAL = "manual", "Requested"
+
+    house = models.ForeignKey(House, on_delete=models.CASCADE, related_name="analyses")
+    state = models.CharField(max_length=10, choices=State, default=State.PENDING)
+    trigger = models.CharField(max_length=10, choices=Trigger)
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    version = models.PositiveIntegerField(null=True, blank=True)
+    model = models.CharField(max_length=100, blank=True)
+    inputs = models.JSONField(default=dict)
+    criteria_as_of = models.DateTimeField(null=True, blank=True)
+    summary = models.TextField(blank=True)
+    questions = models.JSONField(default=list)
+    advice = models.JSONField(default=list)
+    verdict = models.CharField(max_length=1, blank=True)
+    verdict_reason = models.TextField(blank=True)
+    verdict_explanation = models.TextField(blank=True)
+    input_tokens = models.PositiveIntegerField(default=0)
+    output_tokens = models.PositiveIntegerField(default=0)
+    cache_read_tokens = models.PositiveIntegerField(default=0)
+    cache_write_tokens = models.PositiveIntegerField(default=0)
+    cost_usd = models.DecimalField(max_digits=10, decimal_places=4, null=True, blank=True)
+    error = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name_plural = "analyses"
+
+    def __str__(self):
+        return f"{self.house}: analysis {self.version or self.get_state_display()}"

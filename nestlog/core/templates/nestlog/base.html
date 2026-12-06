@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}nestlog{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'nestlog/app.css' %}">
+  <script src="{% static 'nestlog/htmx.min.js' %}" defer></script>
 </head>
-<body>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <header class="topbar">
     <div class="wrap">
       <a class="brand" href="{% url 'houses' %}">

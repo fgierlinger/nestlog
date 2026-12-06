@@ -1,0 +1,141 @@
+"""The LLM behind the analysis. Anthropic for now; another provider gets its own Analyst."""
+
+import base64
+import json
+from dataclasses import dataclass, field
+
+import anthropic
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "summary": {"type": "string"},
+        "questions_for_makler": {"type": "array", "items": {"type": "string"}},
+        "advice": {"type": "array", "items": {"type": "string"}},
+        "verdict": {"type": "string", "enum": ["+", "~", "-"]},
+        "verdict_reason": {"type": "string"},
+        "verdict_explanation": {"type": "string"},
+    },
+    "required": [
+        "summary",
+        "questions_for_makler",
+        "advice",
+        "verdict",
+        "verdict_reason",
+        "verdict_explanation",
+    ],
+    "additionalProperties": False,
+}
+
+SYSTEM = """\
+You help a couple who are looking for a house to buy in Austria. You receive what is \
+known about one house: the listing (text and photos, which may include floor plans and \
+the energy certificate), facts and notes the couple entered, the price history, and \
+their search criteria.
+
+Write every text field in the same language as the listing (usually German).
+
+- summary: what this house is, in a few sentences, including anything notable from the \
+photos or floor plans.
+- questions_for_makler: concrete questions the couple should ask the agent; things the \
+listing leaves open or that look doubtful.
+- advice: advice for the couple and what to look for, for example at a viewing.
+- verdict: "+" if the house fits the search criteria well, "~" if it is mixed or too \
+much is unknown, "-" if it does not fit. A deal-breaker makes the verdict "-" unless \
+the information shows a way around it.
+- verdict_reason: one sentence.
+- verdict_explanation: the reasoning against each relevant criterion.
+
+Base everything on the information given. Say when something is unknown rather than \
+assuming it.
+"""
+
+# Models with a server-side refusal fallback (Haiku has none).
+FALLBACK_MODELS = {"claude-opus-5-5", "claude-sonnet-5-5"}
+MAX_TOKENS = 16000
+
+
+@dataclass
+class AnalysisInput:
+    text: str
+    images: list[bytes] = field(default_factory=list)
+
+
+@dataclass
+class AnalystReply:
+    data: dict
+    model: str
+    usage: dict
+
+
+class AnalysisError(Exception):
+    """The analysis could not be made; the message is shown on the house."""
+
+
+def build_request(analysis_input: AnalysisInput, model: str) -> dict:
+    images = [
+        {
+            "type": "image",
+            "source": {
+                "type": "base64",
+                "media_type": "image/jpeg",
+                "data": base64.standard_b64encode(image).decode("ascii"),
+            },
+        }
+        for image in analysis_input.images
+    ]
+    request = {
+        "model": model,
+        "max_tokens": MAX_TOKENS,
+        "system": SYSTEM,
+        "output_config": {"effort": "high", "format": {"type": "json_schema", "schema": SCHEMA}},
+        "messages": [
+            {"role": "user", "content": [*images, {"type": "text", "text": analysis_input.text}]}
+        ],
+    }
+    if model in FALLBACK_MODELS:
+        request["betas"] = ["server-side-fallback-2026-07-01"]
+        request["fallbacks"] = "default"
+    return request
+
+
+class AnthropicAnalyst:
+    def __init__(self, api_key: str, model: str):
+        self.client = anthropic.Anthropic(api_key=api_key)
+        self.model = model
+
+    def analyse(self, analysis_input: AnalysisInput) -> AnalystReply:
+        request = build_request(analysis_input, self.model)
+        try:
+            response = self.client.beta.messages.create(**request)
+        except anthropic.AuthenticationError as error:
+            raise AnalysisError("The API key was not accepted.") from error
+        except anthropic.RateLimitError as error:
+            raise AnalysisError("Rate limited by the provider; try again later.") from error
+        except anthropic.APIStatusError as error:
+            raise AnalysisError(
+                f"The provider answered with an error ({error.status_code})."
+            ) from error
+        except anthropic.APIConnectionError as error:
+            raise AnalysisError("Could not reach the provider.") from error
+        if response.stop_reason == "refusal":
+            raise AnalysisError("The model declined to analyse this house.")
+        if response.stop_reason == "max_tokens":
+            raise AnalysisError("The answer was too long and got cut off.")
+        text = next((b.text for b in response.content if b.type == "text"), "")
+        try:
+            data = json.loads(text)
+        except ValueError as error:
+            raise AnalysisError("The answer was not valid JSON.") from error
+        usage = response.usage
+        return AnalystReply(
+            data=data,
+            model=response.model,
+            usage={
+                "input_tokens": usage.input_tokens or 0,
+                "output_tokens": usage.output_tokens or 0,
+                "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", 0) or 0,
+                "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", 0)
+                or 0,
+            },
+        )
