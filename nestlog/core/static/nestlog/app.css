@@ -1,0 +1,45 @@
+/* Tokens and base layout, taken from the agreed mockup (mockup/index.html). */
+:root {
+  --paper: #f4f6f8; --surface: #ffffff; --ink: #18212b; --muted: #5b6878; --line: #d9e0e8;
+  --blueprint: #2a5599; --blueprint-soft: #e3ebf7; --bad: #b23a3a; --bad-soft: #f8e1e1;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --radius: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f141a; --surface: #171e26; --ink: #e6ebf1; --muted: #98a5b5; --line: #2a3441;
+    --blueprint: #86aef0; --blueprint-soft: #1c2a40; --bad: #ef8585; --bad-soft: #3a1a1c;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper); color: var(--ink); font: 15px/1.5 var(--font-body);
+  padding: 0 max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left));
+}
+h1, h2 { font-family: var(--font-display); font-weight: 700; margin: 0; letter-spacing: -.01em; }
+h1 { font-size: 1.6rem; }
+a { color: var(--blueprint); }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--blueprint); outline-offset: 2px; }
+.wrap { max-width: 1120px; margin: 0 auto; }
+.topbar { border-bottom: 1px solid var(--line); margin: 0 calc(-1 * max(16px, env(safe-area-inset-right))) 0 calc(-1 * max(16px, env(safe-area-inset-left))); }
+.topbar .wrap { display: flex; align-items: center; gap: 16px; padding: 12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)); }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; text-decoration: none; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.brand svg { color: var(--blueprint); }
+.topbar form { margin-left: auto; }
+main { padding-top: 20px; }
+.muted { color: var(--muted); }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 14px; font-weight: 500; cursor: pointer; }
+.btn.primary { background: var(--blueprint); border-color: var(--blueprint); color: var(--surface); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 12px; }
+.empty { text-align: center; padding: 48px 16px; color: var(--muted); display: grid; gap: 6px; justify-items: center; }
+.login { max-width: 360px; margin: 10vh auto 0; }
+.field { display: grid; gap: 6px; }
+.field span { font-size: .85rem; font-weight: 500; }
+.input { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 11px; }
+.error { background: var(--bad-soft); color: var(--bad); border-radius: 8px; padding: 8px 12px; font-size: .9rem; }

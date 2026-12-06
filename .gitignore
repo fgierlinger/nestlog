@@ -18,3 +18,4 @@ __pycache__/
 # Local configuration
 .env
 .DS_Store
+staticfiles/

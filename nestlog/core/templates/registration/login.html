@@ -1,0 +1,13 @@
+{% extends "nestlog/base.html" %}
+{% block title %}Log in · nestlog{% endblock %}
+{% block content %}
+<form class="panel login" method="post" action="{% url 'login' %}">
+  {% csrf_token %}
+  <h1>Log in</h1>
+  {% if form.errors %}<p class="error" role="alert">Name or password is wrong. Please try again.</p>{% endif %}
+  <label class="field"><span>Name</span><input class="input" id="id_username" name="username" autocomplete="username" autocapitalize="none" required autofocus></label>
+  <label class="field"><span>Password</span><input class="input" id="id_password" name="password" type="password" autocomplete="current-password" required></label>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn primary" type="submit">Log in</button>
+</form>
+{% endblock %}

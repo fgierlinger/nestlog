@@ -1,0 +1,15 @@
+# Example stack. Pin the image to a released version in production.
+services:
+  web:
+    image: ghcr.io/fgierlinger/nestlog:latest
+    build: .
+    command: web
+    env_file: .env
+    volumes:
+      - data:/data
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+volumes:
+  data:

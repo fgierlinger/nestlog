@@ -37,7 +37,7 @@ jobs:
       - name: Bump version and changelog
         id: bump
         run: |
-          pip install "commitizen>=4,<5"
+          pip install "commitizen>=4.20,<5" "uv==0.13.13"
           git config user.name "nestlog-release[bot]"
           git config user.email "nestlog-release[bot]@users.noreply.github.com"
           # 21 = no commits that warrant a release (docs, ci, chore, ...).
