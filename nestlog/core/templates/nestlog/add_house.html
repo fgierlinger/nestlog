@@ -2,8 +2,16 @@
 {% block title %}Add a house · nestlog{% endblock %}
 {% block content %}
 <a class="back" href="{% url 'houses' %}">← Houses</a>
-<div class="page-head"><div><h1>Add a house</h1><p class="muted">Houses from willhaben inquiries are added automatically. Use this for anything else.</p></div></div>
-<form class="panel narrow form-grid" method="post" novalidate>
+<div class="page-head"><div><h1>Add a house</h1><p class="muted">Houses from willhaben inquiries are added automatically. Use this to watch a house before you inquire, or for houses from elsewhere.</p></div></div>
+<div class="narrow form-grid">
+<form class="panel form-grid" method="post" action="{% url 'add_from_link' %}" novalidate>
+  {% csrf_token %}
+  <h2>From a willhaben link</h2>
+  {% include "nestlog/field.html" with field=link_form.url %}
+  <div><button class="btn primary" type="submit">Add and read listing</button></div>
+</form>
+<form class="panel form-grid" method="post" novalidate>
+  <h2>Enter by hand</h2>
   {% csrf_token %}
   {% if form.non_field_errors %}<p class="error" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
   {% include "nestlog/field.html" with field=form.title %}
@@ -16,6 +24,7 @@
     {% include "nestlog/field.html" with field=form.rooms %}
   </div>
   {% include "nestlog/field.html" with field=form.notes %}
-  <div><button class="btn primary" type="submit">Create house</button></div>
+  <div><button class="btn" type="submit">Create house</button></div>
 </form>
+</div>
 {% endblock %}

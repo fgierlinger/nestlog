@@ -1,5 +1,6 @@
 from django import forms
 
+from nestlog.core.listings import willhaben_listing_id
 from nestlog.core.models import House, PricePoint
 
 
@@ -67,3 +68,15 @@ class PhotoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["photo"].required = True
+
+
+class PasteLinkForm(StyledForm, forms.Form):
+    url = forms.URLField(label="willhaben link", max_length=500, assume_scheme="https")
+
+    def clean_url(self):
+        url = self.cleaned_data["url"]
+        if not willhaben_listing_id(url):
+            raise forms.ValidationError(
+                "Only willhaben links can be read. Enter other houses by hand below."
+            )
+        return url

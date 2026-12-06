@@ -7,6 +7,7 @@ from nestlog.core import views
 urlpatterns = [
     path("", views.houses, name="houses"),
     path("houses/new/", views.add_house, name="add_house"),
+    path("houses/new/link/", views.add_from_link, name="add_from_link"),
     path("houses/<int:pk>/", views.house_detail, name="house"),
     path("houses/<int:pk>/edit/", views.edit_house, name="edit_house"),
     path("houses/<int:pk>/prices/", views.add_price, name="add_price"),
