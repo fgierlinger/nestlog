@@ -56,8 +56,9 @@ On every merge to `main`, the release workflow runs commitizen:
    `pyproject.toml` and `CHANGELOG.md`, commits `bump: version X → Y` and tags
    `vX.Y.Z`.
 2. A GitHub Release is created with that version's changelog section.
-3. The container image is built and pushed as
-   `ghcr.io/fgierlinger/nestlog:X.Y.Z`.
+3. Publishing the release starts the image workflow, which builds and pushes
+   `ghcr.io/fgierlinger/nestlog:X.Y.Z` and `:latest`. A release created by
+   hand gets its image the same way.
 
 Merges that contain only non-releasing types (`docs`, `ci`, `chore`, ...) do not
 create a release.

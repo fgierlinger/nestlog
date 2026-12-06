@@ -10,7 +10,6 @@ concurrency:
 
 permissions:
   contents: write
-  packages: write
 
 jobs:
   release:
@@ -46,7 +45,8 @@ jobs:
           if git rev-parse "v$version" >/dev/null 2>&1 && [ "$(git rev-list -n1 "v$version")" = "$(git rev-parse HEAD)" ]; then
             echo "released=true" >> "$GITHUB_OUTPUT"
             echo "version=$version" >> "$GITHUB_OUTPUT"
-            git push --follow-tags
+            # cz creates a lightweight tag, which --follow-tags would skip.
+            git push --atomic origin HEAD:main "v$version"
           else
             echo "released=false" >> "$GITHUB_OUTPUT"
             echo "Nothing to release."
@@ -56,22 +56,6 @@ jobs:
         if: steps.bump.outputs.released == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        # Publishing the release triggers image.yml (the App token, unlike
+        # GITHUB_TOKEN, starts other workflows).
         run: gh release create "v${{ steps.bump.outputs.version }}" --title "v${{ steps.bump.outputs.version }}" --notes-file release-notes.md
-
-      - name: Log in to the container registry
-        if: steps.bump.outputs.released == 'true' && hashFiles('Dockerfile') != ''
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push image
-        if: steps.bump.outputs.released == 'true' && hashFiles('Dockerfile') != ''
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository }}:${{ steps.bump.outputs.version }}
-            ghcr.io/${{ github.repository }}:latest
