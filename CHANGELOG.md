@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.2.0 (2026-12-06)
+
+### Feat
+
+- add houses by hand with price history, photo and listing links (#6)
+
 ## v0.1.0 (2026-12-06)
 
 ### Feat

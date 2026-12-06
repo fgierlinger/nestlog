@@ -1,0 +1,21 @@
+{% extends "nestlog/base.html" %}
+{% block title %}Edit {{ house.title }} · nestlog{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'house' house.pk %}">← {{ house.title }}</a>
+<div class="page-head"><div><h1>Edit house</h1><p class="muted">The price changes through “Enter price” on the house page, so its history stays complete.</p></div></div>
+<form class="panel narrow form-grid" method="post" novalidate>
+  {% csrf_token %}
+  {% include "nestlog/field.html" with field=form.title %}
+  {% include "nestlog/field.html" with field=form.address %}
+  <div class="form-grid two">
+    {% include "nestlog/field.html" with field=form.living_area %}
+    {% include "nestlog/field.html" with field=form.plot_area %}
+    {% include "nestlog/field.html" with field=form.rooms %}
+    {% include "nestlog/field.html" with field=form.year_built %}
+    {% include "nestlog/field.html" with field=form.hwb %}
+    {% include "nestlog/field.html" with field=form.heating %}
+  </div>
+  {% include "nestlog/field.html" with field=form.notes %}
+  <div class="actions"><button class="btn primary" type="submit">Save</button><a class="btn" href="{% url 'house' house.pk %}">Cancel</a></div>
+</form>
+{% endblock %}

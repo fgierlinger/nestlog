@@ -1,0 +1,21 @@
+{% extends "nestlog/base.html" %}
+{% block title %}Add a house · nestlog{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'houses' %}">← Houses</a>
+<div class="page-head"><div><h1>Add a house</h1><p class="muted">Houses from willhaben inquiries are added automatically. Use this for anything else.</p></div></div>
+<form class="panel narrow form-grid" method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="error" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+  {% include "nestlog/field.html" with field=form.title %}
+  {% include "nestlog/field.html" with field=form.address %}
+  {% include "nestlog/field.html" with field=form.listing_url %}
+  <div class="form-grid two">
+    {% include "nestlog/field.html" with field=form.price %}
+    {% include "nestlog/field.html" with field=form.living_area %}
+    {% include "nestlog/field.html" with field=form.plot_area %}
+    {% include "nestlog/field.html" with field=form.rooms %}
+  </div>
+  {% include "nestlog/field.html" with field=form.notes %}
+  <div><button class="btn primary" type="submit">Create house</button></div>
+</form>
+{% endblock %}

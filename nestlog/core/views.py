@@ -1,12 +1,100 @@
+import mimetypes
+
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import connection
-from django.http import JsonResponse
-from django.shortcuts import render
+from django.http import FileResponse, Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+
+from nestlog.core.forms import AddHouseForm, EditHouseForm, PhotoForm, PriceForm
+from nestlog.core.listings import willhaben_listing_id
+from nestlog.core.models import House, Listing, PricePoint
 
 
 @login_required
 def houses(request):
-    return render(request, "nestlog/houses.html")
+    return render(request, "nestlog/houses.html", {"houses": House.objects.all()})
+
+
+@login_required
+def add_house(request):
+    form = AddHouseForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        url = form.cleaned_data["listing_url"]
+        listing_id = willhaben_listing_id(url) if url else None
+        known = Listing.objects.filter(willhaben_id=listing_id).first() if listing_id else None
+        if known:
+            messages.info(request, "This listing is already in nestlog.")
+            return redirect("house", pk=known.house_id)
+        house = form.save()
+        if url:
+            house.listings.create(url=url, willhaben_id=listing_id)
+        if form.cleaned_data["price"] is not None:
+            house.prices.create(
+                date=timezone.localdate(),
+                price=form.cleaned_data["price"],
+                source=PricePoint.Source.MANUAL,
+            )
+        return redirect("house", pk=house.pk)
+    return render(request, "nestlog/add_house.html", {"form": form})
+
+
+def _house_page(request, house, price_form=None, photo_form=None):
+    context = {
+        "house": house,
+        "price_form": price_form or PriceForm(initial={"date": timezone.localdate()}),
+        "photo_form": photo_form or PhotoForm(),
+    }
+    return render(request, "nestlog/house.html", context)
+
+
+@login_required
+def house_detail(request, pk):
+    return _house_page(request, get_object_or_404(House, pk=pk))
+
+
+@login_required
+def edit_house(request, pk):
+    house = get_object_or_404(House, pk=pk)
+    form = EditHouseForm(request.POST or None, instance=house)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("house", pk=pk)
+    return render(request, "nestlog/edit_house.html", {"house": house, "form": form})
+
+
+@login_required
+def add_price(request, pk):
+    house = get_object_or_404(House, pk=pk)
+    if request.method != "POST":
+        return redirect("house", pk=pk)
+    form = PriceForm(request.POST)
+    if not form.is_valid():
+        return _house_page(request, house, price_form=form)
+    form.instance.house = house
+    form.instance.source = PricePoint.Source.MANUAL
+    form.save()
+    return redirect("house", pk=pk)
+
+
+@login_required
+def house_photo(request, pk):
+    house = get_object_or_404(House, pk=pk)
+    if request.method == "POST":
+        old = house.photo.name
+        form = PhotoForm(request.POST, request.FILES, instance=house)
+        if not form.is_valid():
+            house.photo.name = old
+            return _house_page(request, house, photo_form=form)
+        form.save()
+        if old:
+            house.photo.storage.delete(old)
+        return redirect("house", pk=pk)
+    if not house.photo:
+        raise Http404
+    content_type = mimetypes.guess_type(house.photo.name)[0] or "application/octet-stream"
+    return FileResponse(house.photo.open("rb"), content_type=content_type)
 
 
 def healthz(request):

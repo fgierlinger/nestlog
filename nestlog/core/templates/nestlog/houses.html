@@ -1,9 +1,34 @@
 {% extends "nestlog/base.html" %}
+{% load nestlog %}
 {% block title %}Houses · nestlog{% endblock %}
 {% block content %}
-<h1>Houses</h1>
+<div class="page-head">
+  <div><h1>Houses</h1>{% if houses %}<p class="muted">{{ houses|length }} active</p>{% endif %}</div>
+  <a class="btn primary" href="{% url 'add_house' %}">+ Add house</a>
+</div>
+{% if houses %}
+<div class="houses">
+  {% for house in houses %}
+  <a class="house-row" href="{% url 'house' house.pk %}">
+    {% include "nestlog/thumb.html" %}
+    <div class="row-main">
+      <h3>{{ house.title }}</h3>
+      <div class="facts">
+        {% if house.address %}<span>{{ house.address }}</span>{% endif %}
+        {% if house.living_area is not None %}<span class="num">{{ house.living_area|num }} m²</span>{% endif %}
+        {% if house.plot_area is not None %}<span class="num">{{ house.plot_area|num }} m² plot</span>{% endif %}
+        {% if house.rooms is not None %}<span>{{ house.rooms|num }} rooms</span>{% endif %}
+      </div>
+      <div class="row-meta"><span class="pill">{{ house.get_status_display }}</span></div>
+    </div>
+    <div class="price">{% include "nestlog/price.html" %}</div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
 <div class="empty">
   <strong>No houses yet</strong>
-  <span>Houses appear here as soon as the first willhaben inquiry arrives.</span>
+  <span>Houses appear here as soon as the first willhaben inquiry arrives, or <a href="{% url 'add_house' %}">add one by hand</a>.</span>
 </div>
+{% endif %}
 {% endblock %}
