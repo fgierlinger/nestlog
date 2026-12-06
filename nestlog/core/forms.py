@@ -1,7 +1,7 @@
 from django import forms
 
 from nestlog.core.listings import willhaben_listing_id
-from nestlog.core.models import House, PricePoint
+from nestlog.core.models import House, PricePoint, SearchProfile
 
 
 class StyledForm:
@@ -80,3 +80,32 @@ class PasteLinkForm(StyledForm, forms.Form):
                 "Only willhaben links can be read. Enter other houses by hand below."
             )
         return url
+
+
+class SearchProfileForm(StyledForm, forms.ModelForm):
+    class Meta:
+        model = SearchProfile
+        fields = [
+            "max_price",
+            "comfortable_price",
+            "financing",
+            "region",
+            "commute",
+            "must_haves",
+            "nice_to_haves",
+            "deal_breakers",
+        ]
+        widgets = {
+            name: forms.Textarea(attrs={"rows": 2})
+            for name in fields
+            if name not in ("max_price", "comfortable_price")
+        }
+
+    def clean(self):
+        data = super().clean()
+        top, comfortable = data.get("max_price"), data.get("comfortable_price")
+        if top is not None and comfortable is not None and comfortable > top:
+            self.add_error(
+                "comfortable_price", "The comfortable price cannot be above the maximum."
+            )
+        return data

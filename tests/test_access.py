@@ -7,6 +7,7 @@ pytestmark = pytest.mark.django_db
     "url",
     [
         "/",
+        "/criteria/",
         "/houses/new/",
         "/houses/new/link/",
         "/houses/1/",

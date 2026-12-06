@@ -107,7 +107,7 @@ daily check) or fully manual for houses from other sources.
 | **Vote** | house; user; value (👍 / 🤔 / 👎); reason; at; status at the time |
 | **Analysis** | house; generated at; model; source list; summary; questions for the makler; advice and what to look for; verdict (+ / ~ / −) with explanation; valuation assumptions and result; suggested address |
 | **ValuationOverride** | house; assumption; value; user; at |
-| **SearchProfile** | one per household: budget (max, comfortable), financing notes, region and commute anchors, must-haves, nice-to-haves, deal-breakers |
+| **SearchProfile** | one per household: budget (max, comfortable), financing notes, region and commute anchors, must-haves, nice-to-haves, deal-breakers; last changed by and at. A change does not re-run analyses (cost); an analysis older than the last change says so |
 | **User** | the two accounts |
 
 The house page shows one **timeline** merged from mails, timeline entries,

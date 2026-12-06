@@ -152,3 +152,9 @@ details.more[open] summary { margin-bottom: 10px; }
 .card:hover { border-color: var(--blueprint); }
 .card .thumb { width: 100%; height: 84px; aspect-ratio: auto; }
 .card .t { font-weight: 600; font-size: .88rem; line-height: 1.3; }
+
+/* Navigation */
+.topnav { display: flex; gap: 4px; }
+.topnav a { padding: 6px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; }
+.topnav a[aria-current="page"] { color: var(--ink); background: var(--surface); border: 1px solid var(--line); }
+@media (max-width: 520px) { .topbar .who { display: none; } .topbar .wrap { gap: 8px; } }
