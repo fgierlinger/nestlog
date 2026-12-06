@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.2.1 (2026-12-06)
+
+### Fix
+
+- disable gunicorn's control socket, which cannot be created in the image (#7)
+
 ## v0.2.0 (2026-12-06)
 
 ### Feat
