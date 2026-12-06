@@ -127,14 +127,20 @@ Shortlisted → Offer made → Bought**, and **Rejected** from any status.
 
 ## Listing fetcher
 
-* Daily, for every house not Rejected or Bought.
-* Reads the structured data embedded in the listing page, not the visible
-  HTML.
+* Daily at 06:00, for every house with a willhaben listing (later: not
+  Rejected or Bought), at most once per listing and day.
+* Reads the structured data embedded in the listing page (`__NEXT_DATA__`),
+  not the visible HTML.
 * Stores a PricePoint only when the price changed; stores a ListingSnapshot
-  when description, key fields or photos changed.
-* A 404 or "no longer available" page sets the listing state to offline.
-* On a parse failure: one attempt per day, no retry storm, and the house shows
-  "price check failing since <date>". Prices can always be entered by hand.
+  when title, description, key fields or photos changed. Photos are downloaded
+  in full size once and reused by later snapshots.
+* Values entered by hand win: the listing fills only empty house fields, and
+  an address taken from the listing is marked *approximate*.
+* A 404 or a listing that is no longer active sets the listing offline (with
+  the date); it is checked again daily and comes back online by itself.
+* When a page cannot be read (changed format, server or network error): one
+  attempt per day, no retry storm, and the house shows "Could not read the
+  listing since <date>". Prices can always be entered by hand.
 * Automated fetching may conflict with willhaben's terms of use; one request per
   house per day for personal use keeps the footprint minimal.
 
@@ -209,3 +215,9 @@ See `CONTRIBUTING.md` for the rules. In short: conventional commits, work on
 branches, squash merge only, `main` holds only approved code, and every merge
 to `main` produces a release through commitizen (version bump,
 `CHANGELOG.md`, tag, GitHub Release, container image).
+
+## Later ideas
+
+* **Share to nestlog** from the willhaben app: on Android as a share target of
+  the installed web app (needs HTTPS), on iOS through a Shortcut that opens
+  nestlog with the link.

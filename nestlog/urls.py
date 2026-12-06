@@ -11,6 +11,11 @@ urlpatterns = [
     path("houses/<int:pk>/edit/", views.edit_house, name="edit_house"),
     path("houses/<int:pk>/prices/", views.add_price, name="add_price"),
     path("houses/<int:pk>/photo/", views.house_photo, name="house_photo"),
+    path(
+        "houses/<int:pk>/listing-photos/<int:position>/",
+        views.listing_photo,
+        name="listing_photo",
+    ),
     path("login/", auth_views.LoginView.as_view(), name="login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("admin/", admin.site.urls),

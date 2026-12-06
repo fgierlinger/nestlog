@@ -12,7 +12,16 @@ class StyledForm:
             field.widget.attrs.setdefault("class", "input")
 
 
-class AddHouseForm(StyledForm, forms.ModelForm):
+class TypedAddressMixin:
+    """An address typed by hand counts as exact."""
+
+    def save(self, commit=True):
+        if "address" in self.changed_data:
+            self.instance.address_precision = House.Precision.EXACT if self.instance.address else ""
+        return super().save(commit)
+
+
+class AddHouseForm(StyledForm, TypedAddressMixin, forms.ModelForm):
     listing_url = forms.URLField(label="Listing URL", required=False, assume_scheme="https")
     price = forms.IntegerField(label="Asking price (€)", required=False, min_value=0)
 
@@ -29,7 +38,7 @@ class PriceForm(StyledForm, forms.ModelForm):
         widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
 
 
-class EditHouseForm(StyledForm, forms.ModelForm):
+class EditHouseForm(StyledForm, TypedAddressMixin, forms.ModelForm):
     """Everything but the price, which only changes through PriceForm to keep its history."""
 
     class Meta:

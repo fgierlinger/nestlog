@@ -1,5 +1,5 @@
 #!/bin/sh
-# Usage: web | manage <command> [args...]
+# Usage: web | scheduler | manage <command> [args...]
 set -eu
 
 case "${1:-web}" in
@@ -9,6 +9,9 @@ case "${1:-web}" in
     # The control socket would go to $HOME (/app, read-only for nestlog); unused.
     exec gunicorn nestlog.wsgi --bind 0.0.0.0:8000 --workers 2 --access-logfile - \
       --no-control-socket
+    ;;
+  scheduler)
+    exec python manage.py scheduler
     ;;
   manage)
     shift
