@@ -1,10 +1,16 @@
 name: image
 
 # Builds the container image for every published release, whether the release
-# workflow or a person created it.
+# workflow or a person created it. GitHub reads this file from the tagged
+# commit, so a tag older than this file needs the manual trigger.
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build, e.g. v0.1.0
+        required: true
 
 permissions:
   contents: read
@@ -16,12 +22,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
 
       - name: Version from tag
         id: version
         run: |
-          tag="${{ github.event.release.tag_name }}"
+          tag="${{ github.event.release.tag_name || inputs.tag }}"
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/login-action@v3
