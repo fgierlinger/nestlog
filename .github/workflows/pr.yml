@@ -18,6 +18,9 @@ jobs:
 
   checks:
     runs-on: ubuntu-latest
+    env:
+      NESTLOG_SECRET_KEY: ci-only
+      NESTLOG_DATA_DIR: ${{ runner.temp }}/nestlog-data
     steps:
       - uses: actions/checkout@v4
 
@@ -27,22 +30,21 @@ jobs:
 
       - name: Install
         run: |
-          pip install ruff pytest
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install "uv==0.13.13"
+          uv sync --locked
 
       - name: Ruff
         run: |
-          ruff check .
-          ruff format --check .
+          uv run ruff check .
+          uv run ruff format --check .
 
       - name: Pytest
-        # Exit code 5 means "no tests collected"; allowed until the app exists.
-        run: pytest || [ $? -eq 5 ]
+        run: uv run pytest
 
       - name: Migrations are up to date
-        if: hashFiles('manage.py') != ''
-        run: python manage.py makemigrations --check --dry-run
+        run: |
+          mkdir -p "$NESTLOG_DATA_DIR"
+          uv run python manage.py makemigrations --check --dry-run
 
       - name: Docker build
-        if: hashFiles('Dockerfile') != ''
         run: docker build .
