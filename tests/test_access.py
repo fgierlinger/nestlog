@@ -1,0 +1,13 @@
+import pytest
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["/", "/houses/new/", "/houses/1/", "/houses/1/edit/", "/houses/1/prices/", "/houses/1/photo/"],
+)
+def test_every_page_needs_login(client, url):
+    for response in (client.get(url), client.post(url)):
+        assert response.status_code == 302
+        assert response["Location"].startswith("/login/?next=")

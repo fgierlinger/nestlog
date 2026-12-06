@@ -1,7 +1,7 @@
 # Deploying nestlog
 
-Status: **in progress**. The web app (login, empty house list, admin, health
-check) exists; mail intake, the listing fetcher, the LLM analysis and the
+Status: **in progress**. The web app (login, adding and editing houses by
+hand, price history, one photo per house, admin, health check) exists; mail intake, the listing fetcher, the LLM analysis and the
 scheduler follow. Variables marked *planned* do nothing yet.
 
 ## What you need

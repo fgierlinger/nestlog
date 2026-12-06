@@ -55,7 +55,8 @@ How to run it is described in [`deployment.md`](deployment.md).
 * **Background work:** a scheduler process in the same image (no Celery, no
   Redis). Jobs are idempotent and record their last success.
 * **Storage:** SQLite plus files on disk in one volume.
-* **UI language:** English. **LLM output language:** the language of the
+* **UI language:** English, with Austrian formats: dates `dd.mm.yyyy`,
+  `€ 549.000`, `128,5 m²`. **LLM output language:** the language of the
   source material (German for Austrian listings).
 
 ## Mail intake
@@ -93,9 +94,10 @@ by hand ("add house from URL", or fully manual for houses from other sources).
 
 | Entity | Fields (essentials) |
 | --- | --- |
-| **House** | title; address (free text, always editable by hand); address precision (town only / exact); listing IDs and URLs (several, after a merge); decision status; listing state (active / offline); original price; current price; `price_check_failing_since` |
+| **House** | title; address (free text, as precise as the source allows: street, neighbourhood or town; always editable by hand); address precision (approximate / exact, set automatically: approximate when taken from the listing's location, exact when found in mails or documents or entered by hand); key facts (living area, plot, rooms, year built, heating, HWB); one photo; notes; decision status; listing state (active / offline); `price_check_failing_since` |
+| **Listing** | house; URL; willhaben listing ID (unique, so one listing never becomes two houses) |
 | **ListingSnapshot** | house; fetched at; description; key fields (price, living area, plot size, rooms, year built, HWB/fGEE, location); photos. Stored on first fetch and on every change |
-| **PricePoint** | house; date; price; source (fetcher / mail / manual) |
+| **PricePoint** | house; date; price; source (fetcher / mail / manual). The earliest price is the original price, the latest the current price |
 | **Mail** | raw `.eml` path; Message-ID; direction (in / out); from; to; subject; date; house (empty = unassigned); suggested house |
 | **Document** | house; file; kind (exposé, floor plan, energy certificate, other); source (attachment of mail X / upload) |
 | **Link** | house; URL; found in mail |
