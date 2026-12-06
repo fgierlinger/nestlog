@@ -124,11 +124,20 @@ Viewed → Shortlisted → Offer made → Bought**, and **Rejected** from any st
 * The first mail about a Watching house moves it to **Inquired**
   automatically, recorded as a change by nestlog.
 
-* Each person can vote at any time; a newer vote replaces the older one,
-  history is kept.
+* "Move to <next>" advances one step; "Change status" jumps to any status,
+  forwards or backwards, to skip steps or correct a mistake.
+* Each person votes for themselves at any time (👍 / 🤔 / 👎, reason
+  optional); a newer vote replaces the older one, the history keeps both with
+  the status at the time. A 👎 never rejects by itself.
 * Either person can **reject** alone, but must give a reason.
-* Moving to **Offer made** requires 👍 from both.
-* A rejected house can be **reopened**, with a reason.
+* Moving to **Offer made** requires 👍 from all active accounts. If a 👍 is
+  withdrawn afterwards, nothing changes automatically; the house shows a
+  notice.
+* **Bought** only follows **Offer made**.
+* A rejected house changes status only by being **reopened**, with a reason;
+  it returns to the status it had before the rejection.
+* Every status change and vote is recorded with who, when and why; changes
+  nestlog makes by itself are shown as "nestlog".
 * The listing state (offline / sold) is a separate flag set by the fetcher and
   never changes the decision status.
 

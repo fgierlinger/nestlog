@@ -25,7 +25,11 @@ FACTS = [*FILLABLE, "hwb_class", "price"]
 
 def check_listings(today: dt.date) -> None:
     """Read every willhaben listing once per day."""
-    due = Listing.objects.exclude(willhaben_id=None).exclude(checked_on=today)
+    due = (
+        Listing.objects.exclude(willhaben_id=None)
+        .exclude(checked_on=today)
+        .exclude(house__status__in=[House.Status.REJECTED, House.Status.BOUGHT])
+    )
     for listing in due.select_related("house"):
         try:
             update_from_listing(listing, today)

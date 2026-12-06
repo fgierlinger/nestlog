@@ -5,17 +5,34 @@ from django.contrib.auth.decorators import login_required
 from django.db import connection
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 
+from nestlog.core import decisions
 from nestlog.core.forms import AddHouseForm, EditHouseForm, PasteLinkForm, PhotoForm, PriceForm
 from nestlog.core.listing_check import update_from_listing
 from nestlog.core.listings import title_from_url, willhaben_listing_id
-from nestlog.core.models import House, Listing, PricePoint
+from nestlog.core.models import House, Listing, PricePoint, Vote
+
+VIEW_COOKIE = "nestlog_view"
 
 
 @login_required
 def houses(request):
-    return render(request, "nestlog/houses.html", {"houses": House.objects.all()})
+    chosen = request.GET.get("view")
+    view = chosen if chosen in ("list", "board") else request.COOKIES.get(VIEW_COOKIE, "list")
+    all_houses = list(House.objects.all())
+    rejected = [h for h in all_houses if h.status == House.Status.REJECTED]
+    active = [h for h in all_houses if h.status != House.Status.REJECTED]
+    columns = [
+        (status, [h for h in all_houses if h.status == status])
+        for status in [*decisions.PIPELINE, House.Status.REJECTED]
+    ]
+    context = {"view": view, "active": active, "rejected": rejected, "columns": columns}
+    response = render(request, "nestlog/houses.html", context)
+    if chosen in ("list", "board"):
+        response.set_cookie(VIEW_COOKIE, chosen, max_age=365 * 24 * 3600, samesite="Lax")
+    return response
 
 
 @login_required
@@ -70,8 +87,17 @@ def add_from_link(request):
 
 
 def _house_page(request, house, price_form=None, photo_form=None):
+    votes = decisions.current_votes(house)
     context = {
         "house": house,
+        "pipeline": decisions.PIPELINE,
+        "statuses": House.Status,
+        "votes": votes,
+        "my_vote": votes.get(request.user),
+        "everyone_agrees": decisions.everyone_agrees(house),
+        "vote_values": Vote.Value.choices,
+        "history": decisions.history(house),
+        **decisions.steps(house),
         "price_form": price_form or PriceForm(initial={"date": timezone.localdate()}),
         "photo_form": photo_form or PhotoForm(),
     }
@@ -137,6 +163,47 @@ def listing_photo(request, pk, position):
 def _file_response(file):
     content_type = mimetypes.guess_type(file.name)[0] or "application/octet-stream"
     return FileResponse(file.open("rb"), content_type=content_type)
+
+
+@login_required
+def change_status(request, pk):
+    return _decide(
+        request,
+        pk,
+        lambda house: decisions.change_status(
+            house, request.POST.get("status", ""), request.user, request.POST.get("note", "")
+        ),
+    )
+
+
+@login_required
+def reopen(request, pk):
+    return _decide(
+        request,
+        pk,
+        lambda house: decisions.reopen(house, request.user, request.POST.get("note", "")),
+    )
+
+
+@login_required
+def vote(request, pk):
+    return _decide(
+        request,
+        pk,
+        lambda house: decisions.vote(
+            house, request.user, request.POST.get("value", ""), request.POST.get("reason", "")
+        ),
+    )
+
+
+def _decide(request, pk, action):
+    house = get_object_or_404(House, pk=pk)
+    if request.method == "POST":
+        try:
+            action(house)
+        except decisions.DecisionError as error:
+            messages.error(request, str(error))
+    return redirect(f"{reverse('house', args=[pk])}#decision")
 
 
 def healthz(request):

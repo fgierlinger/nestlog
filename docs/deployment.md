@@ -1,7 +1,8 @@
 # Deploying nestlog
 
 Status: **in progress**. The web app (login, adding and editing houses by
-hand, price history, one photo per house, admin, health check) and the
+hand or from a willhaben link, price history, photos, the decision workflow
+with votes and the pipeline board, admin, health check) and the
 scheduler with the daily willhaben check exist; mail intake and the LLM
 analysis follow. Variables marked *planned* do nothing yet.
 

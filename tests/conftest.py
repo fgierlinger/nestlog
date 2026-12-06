@@ -13,6 +13,16 @@ def alex(client, user):
     return client
 
 
+@pytest.fixture
+def sam(django_user_model, user):
+    """A second client, logged in as sam (alex exists too)."""
+    from django.test import Client
+
+    client = Client()
+    client.force_login(django_user_model.objects.create_user("sam", password="pw"))
+    return client
+
+
 @pytest.fixture(autouse=True)
 def data_dir(settings, tmp_path):
     """Uploaded files go to a fresh directory per test."""

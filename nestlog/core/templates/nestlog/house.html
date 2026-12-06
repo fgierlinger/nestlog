@@ -61,6 +61,7 @@
     {% if house.notes %}<section class="panel"><h2>Source and notes</h2><p class="prose">{{ house.notes|linebreaksbr }}</p></section>{% endif %}
   </div>
   <div class="col">
+    {% include "nestlog/decision.html" %}
     <section class="panel">
       <h2>Key facts</h2>
       <div class="kv">
