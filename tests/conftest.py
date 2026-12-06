@@ -18,3 +18,29 @@ def data_dir(settings, tmp_path):
     """Uploaded files go to a fresh directory per test."""
     settings.MEDIA_ROOT = tmp_path
     return tmp_path
+
+
+class FakeWillhaben(dict):
+    """Maps URL → (HTTP status, body); unknown URLs answer 404.
+
+    A body that is an Exception is raised instead, like a network error.
+    Every requested URL is recorded in `requests`.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.requests = []
+
+    def http_get(self, url):
+        self.requests.append(url)
+        status, body = self.get(url, (404, b"Not found"))
+        if isinstance(body, Exception):
+            raise body
+        return status, body
+
+
+@pytest.fixture
+def willhaben(monkeypatch):
+    fake = FakeWillhaben()
+    monkeypatch.setattr("nestlog.core.willhaben.http_get", fake.http_get)
+    return fake

@@ -5,7 +5,15 @@ pytestmark = pytest.mark.django_db
 
 @pytest.mark.parametrize(
     "url",
-    ["/", "/houses/new/", "/houses/1/", "/houses/1/edit/", "/houses/1/prices/", "/houses/1/photo/"],
+    [
+        "/",
+        "/houses/new/",
+        "/houses/1/",
+        "/houses/1/edit/",
+        "/houses/1/prices/",
+        "/houses/1/photo/",
+        "/houses/1/listing-photos/1/",
+    ],
 )
 def test_every_page_needs_login(client, url):
     for response in (client.get(url), client.post(url)):

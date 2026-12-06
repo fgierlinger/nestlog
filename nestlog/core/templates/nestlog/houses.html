@@ -19,7 +19,7 @@
         {% if house.plot_area is not None %}<span class="num">{{ house.plot_area|num }} m² plot</span>{% endif %}
         {% if house.rooms is not None %}<span>{{ house.rooms|num }} rooms</span>{% endif %}
       </div>
-      <div class="row-meta"><span class="pill">{{ house.get_status_display }}</span></div>
+      <div class="row-meta"><span class="pill">{{ house.get_status_display }}</span>{% with listing=house.willhaben_listing %}{% if listing.offline_since %}<span class="pill warn">offline</span>{% endif %}{% endwith %}</div>
     </div>
     <div class="price">{% include "nestlog/price.html" %}</div>
   </a>

@@ -7,15 +7,18 @@
   <h1>{{ house.title }}</h1>
   <div class="meta">
     <span class="pill">{{ house.get_status_display }}</span>
-    {% for listing in house.listings.all %}<a class="pill plain" href="{{ listing.url }}" target="_blank" rel="noopener">{{ listing }}</a>{% endfor %}
+    {% for listing in house.listings.all %}<a class="pill plain" href="{{ listing.url }}" target="_blank" rel="noopener">{{ listing }}</a>{% if listing.offline_since %}<span class="pill warn">offline since {{ listing.offline_since }}</span>{% endif %}{% endfor %}
   </div>
   <div class="address">
-    {% if house.address %}<span>{{ house.address }}</span>
+    {% if house.address %}<span>{{ house.address }}</span>{% if house.address_precision == "approximate" %}<span class="pill warn" title="Taken from the listing, which does not give the exact address">approximate</span>{% endif %}
     <a href="https://www.google.com/maps/search/?api=1&amp;query={{ house.address|urlencode:'' }}" target="_blank" rel="noopener">Open in Google Maps</a>
     {% else %}<span class="muted">No address yet</span>{% endif %}
     <a class="btn ghost" href="{% url 'edit_house' house.pk %}">Edit</a>
   </div>
 </div>
+{% with listing=house.willhaben_listing %}{% if listing.read_failing_since %}
+<p class="notice warn" role="status">Could not read the listing since {{ listing.read_failing_since }}; willhaben may have changed the page. The data below is from the last successful check, and the daily check keeps trying.</p>
+{% endif %}{% endwith %}
 <div class="house-grid">
   <div class="col">
     <section class="panel">
@@ -39,6 +42,13 @@
         </form>
       </details>
     </section>
+    {% with snapshot=house.listing_snapshot %}{% if snapshot %}
+    <section class="panel">
+      <div class="panel-head"><h2>From the listing</h2><span class="small muted">as of {{ snapshot.taken_on }} · checked {{ house.willhaben_listing.checked_on }}</span></div>
+      {% with photos=snapshot.photos.all %}{% if photos %}<div class="photo-strip">{% for photo in photos %}<a href="{% url 'listing_photo' house.pk photo.position %}" target="_blank"><img src="{% url 'listing_photo' house.pk photo.position %}?v={{ snapshot.pk }}" alt="Listing photo {{ photo.position }}" loading="lazy"></a>{% endfor %}</div>{% endif %}{% endwith %}
+      {% if snapshot.description %}<details class="more"><summary>Description</summary><p class="prose">{{ snapshot.description|linebreaksbr }}</p></details>{% endif %}
+    </section>
+    {% endif %}{% endwith %}
     <section class="panel">
       <h2>Photo</h2>
       {% if house.photo %}<img class="photo" src="{% url 'house_photo' house.pk %}?v={{ house.photo.name|slice:'-12:'|urlencode }}" alt="Photo of {{ house.title }}">{% endif %}

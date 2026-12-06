@@ -7,8 +7,23 @@ props.pageProps.advertDetails. nestlog reads that JSON, never the visible HTML.
 import html
 import json
 import re
+import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
+
+USER_AGENT = "Mozilla/5.0 (compatible; nestlog; +https://github.com/fgierlinger/nestlog)"
+TIMEOUT = 20
+
+
+def http_get(url: str) -> tuple[int, bytes]:
+    """GET a willhaben page or photo. HTTP errors are answers; network errors raise OSError."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return response.status, response.read()
+    except urllib.error.HTTPError as error:
+        return error.code, error.read()
 
 
 class ListingParseError(Exception):

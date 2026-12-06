@@ -18,6 +18,12 @@ class House(models.Model):
 
     title = models.CharField(max_length=200)
     address = models.CharField(max_length=300, blank=True)
+
+    class Precision(models.TextChoices):
+        APPROXIMATE = "approximate", "approximate"
+        EXACT = "exact", "exact"
+
+    address_precision = models.CharField(max_length=12, choices=Precision, blank=True)
     status = models.CharField(max_length=20, choices=Status, default=Status.INQUIRED)
     living_area = models.DecimalField("living area (m²)", null=True, blank=True, **AREA)
     plot_area = models.DecimalField("plot (m²)", null=True, blank=True, **AREA)
@@ -46,6 +52,15 @@ class House(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def willhaben_listing(self):
+        return self.listings.exclude(willhaben_id=None).first()
+
+    @property
+    def listing_snapshot(self):
+        listing = self.willhaben_listing
+        return listing.latest_snapshot if listing else None
 
     @property
     def current_price(self):
@@ -78,11 +93,55 @@ class Listing(models.Model):
     house = models.ForeignKey(House, on_delete=models.CASCADE, related_name="listings")
     url = models.URLField(max_length=500)
     willhaben_id = models.CharField(max_length=20, null=True, blank=True, unique=True)
+    checked_on = models.DateField(null=True, blank=True)
+    offline_since = models.DateField(null=True, blank=True)
+    read_failing_since = models.DateField(null=True, blank=True)
 
     def __str__(self):
         if self.willhaben_id:
             return f"willhaben {self.willhaben_id}"
         return urlsplit(self.url).hostname or self.url
+
+    @property
+    def latest_snapshot(self):
+        return self.snapshots.order_by("-taken_on", "-id").first()
+
+
+def listing_photo_path(photo, filename):
+    return (
+        f"listing-photos/listing-{photo.snapshot.listing_id}/"
+        f"{uuid.uuid4().hex[:12]}{PurePath(filename).suffix.lower()}"
+    )
+
+
+class ListingSnapshot(models.Model):
+    """The listing as read on one day; a new one only when something changed."""
+
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name="snapshots")
+    taken_on = models.DateField()
+    title = models.CharField(max_length=300)
+    description = models.TextField(blank=True)
+    facts = models.JSONField(default=dict)
+    photo_urls = models.JSONField(default=list)
+
+    class Meta:
+        ordering = ["-taken_on", "-id"]
+
+    def __str__(self):
+        return f"{self.listing} as of {self.taken_on}"
+
+
+class ListingPhoto(models.Model):
+    snapshot = models.ForeignKey(ListingSnapshot, on_delete=models.CASCADE, related_name="photos")
+    position = models.PositiveSmallIntegerField()
+    source_url = models.URLField(max_length=500)
+    file = models.ImageField(upload_to=listing_photo_path)
+
+    class Meta:
+        ordering = ["position"]
+
+    def __str__(self):
+        return f"{self.snapshot}, photo {self.position}"
 
 
 class PricePoint(models.Model):

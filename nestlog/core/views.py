@@ -93,8 +93,21 @@ def house_photo(request, pk):
         return redirect("house", pk=pk)
     if not house.photo:
         raise Http404
-    content_type = mimetypes.guess_type(house.photo.name)[0] or "application/octet-stream"
-    return FileResponse(house.photo.open("rb"), content_type=content_type)
+    return _file_response(house.photo)
+
+
+@login_required
+def listing_photo(request, pk, position):
+    snapshot = get_object_or_404(House, pk=pk).listing_snapshot
+    photo = snapshot and snapshot.photos.filter(position=position).first()
+    if not photo:
+        raise Http404
+    return _file_response(photo.file)
+
+
+def _file_response(file):
+    content_type = mimetypes.guess_type(file.name)[0] or "application/octet-stream"
+    return FileResponse(file.open("rb"), content_type=content_type)
 
 
 def healthz(request):

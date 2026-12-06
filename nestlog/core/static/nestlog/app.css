@@ -109,3 +109,7 @@ details.more[open] summary { margin-bottom: 10px; }
 .kv .v { font-family: var(--font-mono); font-weight: 500; }
 .kv .wide { grid-column: 1 / -1; }
 .photo { width: 100%; max-height: 360px; object-fit: cover; border-radius: 8px; }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.notice.warn { background: var(--warn-soft); }
+.photo-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.photo-strip img { height: 84px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; display: block; }
