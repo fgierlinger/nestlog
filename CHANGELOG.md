@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.5.0 (2026-12-06)
+
+### Feat
+
+- add the decision workflow with votes and the pipeline board (#10)
+
 ## v0.4.0 (2026-12-06)
 
 ### Feat
