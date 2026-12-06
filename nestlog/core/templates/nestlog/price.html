@@ -1,0 +1,6 @@
+{% load nestlog %}{% with now=house.current_price was=house.original_price %}
+{% if now is None %}<span class="muted small">Price unknown</span>{% else %}
+{% if was != now %}<span class="was">{{ was|eur }}</span>{% endif %}
+<span class="now">{{ now|eur }}</span>
+{% if house.price_change is not None %}<span class="delta {% if house.price_change > 0 %}up{% endif %}">{{ house.price_change|pct }}</span>{% endif %}
+{% endif %}{% endwith %}

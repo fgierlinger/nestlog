@@ -18,6 +18,9 @@
       {% endif %}
     </div>
   </header>
-  <main class="wrap">{% block content %}{% endblock %}</main>
+  <main class="wrap">
+    {% for message in messages %}<p class="notice info" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
 </body>
 </html>

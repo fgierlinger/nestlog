@@ -30,6 +30,8 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 DATA_DIR = Path(env("DATA_DIR", str(BASE_DIR / "data")))
+# Uploads live in the data volume and are only served through views that need login.
+MEDIA_ROOT = DATA_DIR
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -83,6 +85,7 @@ LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "Europe/Vienna"
 USE_I18N = True
 USE_TZ = True
+FORMAT_MODULE_PATH = ["nestlog.formats"]
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
