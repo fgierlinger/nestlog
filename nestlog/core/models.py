@@ -216,3 +216,32 @@ class Vote(models.Model):
 
     def __str__(self):
         return f"{self.user} {self.get_value_display()} {self.house}"
+
+
+class SearchProfile(models.Model):
+    """The household's one set of search criteria; every verdict is judged against it."""
+
+    max_price = models.PositiveIntegerField("maximum price (€)", null=True, blank=True)
+    comfortable_price = models.PositiveIntegerField("comfortable price (€)", null=True, blank=True)
+    financing = models.TextField("financing notes", blank=True)
+    region = models.TextField(blank=True)
+    commute = models.TextField("commute anchors", blank=True)
+    must_haves = models.TextField("must-haves", blank=True)
+    nice_to_haves = models.TextField("nice-to-haves", blank=True)
+    deal_breakers = models.TextField(
+        "deal-breakers",
+        blank=True,
+        help_text="A deal-breaker makes the verdict − unless the analysis finds a way around it.",
+    )
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )
+    changed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return "Search criteria"
+
+    @classmethod
+    def load(cls):
+        profile, _ = cls.objects.get_or_create(pk=1)
+        return profile

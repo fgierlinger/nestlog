@@ -14,7 +14,11 @@
         nestlog
       </a>
       {% if user.is_authenticated %}
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn ghost" type="submit">Log out {{ user.get_username }}</button></form>
+      <nav class="topnav" aria-label="Main">
+        <a href="{% url 'houses' %}" {% if request.resolver_match.url_name == 'houses' %}aria-current="page"{% endif %}>Houses</a>
+        <a href="{% url 'criteria' %}" {% if request.resolver_match.url_name == 'criteria' %}aria-current="page"{% endif %}>Criteria</a>
+      </nav>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn ghost" type="submit" title="Log out {{ user.get_username }}">Log out<span class="who"> {{ user.get_username }}</span></button></form>
       {% endif %}
     </div>
   </header>

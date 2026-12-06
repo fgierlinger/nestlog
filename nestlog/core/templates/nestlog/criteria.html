@@ -1,0 +1,33 @@
+{% extends "nestlog/base.html" %}
+{% block title %}Search criteria · nestlog{% endblock %}
+{% block content %}
+<div class="page-head"><div>
+  <h1>Search criteria</h1>
+  <p class="muted">One set of criteria for both of you: a change by either of you applies to both. Every verdict is judged against it.</p>
+  <p class="small muted">{% if profile.changed_at %}Last changed by {{ profile.changed_by.username|default:"someone" }}, {{ profile.changed_at|date:"d.m.Y, H:i" }}{% else %}Not set yet{% endif %}</p>
+</div></div>
+<form class="narrow form-grid" method="post" novalidate>
+  {% csrf_token %}
+  <section class="panel form-grid">
+    <h2>Budget</h2>
+    <div class="form-grid two">
+      {% include "nestlog/field.html" with field=form.max_price %}
+      {% include "nestlog/field.html" with field=form.comfortable_price %}
+    </div>
+    {% include "nestlog/field.html" with field=form.financing %}
+  </section>
+  <section class="panel form-grid">
+    <h2>Where</h2>
+    {% include "nestlog/field.html" with field=form.region %}
+    {% include "nestlog/field.html" with field=form.commute %}
+  </section>
+  <section class="panel form-grid">
+    <h2>What</h2>
+    {% include "nestlog/field.html" with field=form.must_haves %}
+    {% include "nestlog/field.html" with field=form.nice_to_haves %}
+    {% include "nestlog/field.html" with field=form.deal_breakers %}
+    <span class="small muted">{{ form.deal_breakers.help_text }}</span>
+  </section>
+  <div class="actions"><button class="btn primary" type="submit">Save criteria</button><span class="small muted">Existing analyses keep their verdict and show that the criteria changed since.</span></div>
+</form>
+{% endblock %}

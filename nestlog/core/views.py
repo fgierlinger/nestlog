@@ -9,10 +9,17 @@ from django.urls import reverse
 from django.utils import timezone
 
 from nestlog.core import decisions
-from nestlog.core.forms import AddHouseForm, EditHouseForm, PasteLinkForm, PhotoForm, PriceForm
+from nestlog.core.forms import (
+    AddHouseForm,
+    EditHouseForm,
+    PasteLinkForm,
+    PhotoForm,
+    PriceForm,
+    SearchProfileForm,
+)
 from nestlog.core.listing_check import update_from_listing
 from nestlog.core.listings import title_from_url, willhaben_listing_id
-from nestlog.core.models import House, Listing, PricePoint, Vote
+from nestlog.core.models import House, Listing, PricePoint, SearchProfile, Vote
 
 VIEW_COOKIE = "nestlog_view"
 
@@ -204,6 +211,20 @@ def _decide(request, pk, action):
         except decisions.DecisionError as error:
             messages.error(request, str(error))
     return redirect(f"{reverse('house', args=[pk])}#decision")
+
+
+@login_required
+def criteria(request):
+    profile = SearchProfile.load()
+    form = SearchProfileForm(request.POST or None, instance=profile)
+    if request.method == "POST" and form.is_valid():
+        profile = form.save(commit=False)
+        profile.changed_by = request.user
+        profile.changed_at = timezone.now()
+        profile.save()
+        messages.info(request, "Search criteria saved.")
+        return redirect("criteria")
+    return render(request, "nestlog/criteria.html", {"form": form, "profile": profile})
 
 
 def healthz(request):
