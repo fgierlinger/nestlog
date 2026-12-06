@@ -1,8 +1,9 @@
 # Deploying nestlog
 
 Status: **in progress**. The web app (login, adding and editing houses by
-hand, price history, one photo per house, admin, health check) exists; mail intake, the listing fetcher, the LLM analysis and the
-scheduler follow. Variables marked *planned* do nothing yet.
+hand, price history, one photo per house, admin, health check) and the
+scheduler with the daily willhaben check exist; mail intake and the LLM
+analysis follow. Variables marked *planned* do nothing yet.
 
 ## What you need
 
@@ -29,12 +30,26 @@ services:
     command: scheduler
     env_file: .env
     volumes: [data:/data]
+    healthcheck:
+      disable: true                            # it runs no web server
 volumes:
   data:
 ```
 
 Both services run the same image and share one data volume:
-`db.sqlite3`, `mails/`, `documents/`, `photos/`, `backups/`.
+`db.sqlite3`, `photos/`, `listing-photos/`, later `mails/`, `documents/` and
+`backups/`. The web service applies database migrations on start; the
+scheduler waits for them.
+
+The scheduler runs the background jobs:
+
+| Job | When |
+| --- | --- |
+| Listing check: reads every house's willhaben listing, records price changes, keeps a snapshot with photos when the listing changed, marks offline listings | daily at 06:00 (Europe/Vienna) |
+
+A job that missed its time (container stopped) runs once as soon as the
+scheduler is back. Its log shows each run and every listing that could not be
+read.
 
 ## Configuration
 

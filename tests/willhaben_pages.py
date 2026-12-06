@@ -29,9 +29,10 @@ ATTRIBUTES = {
     "CONTACT/NAME": "Erika Musterfrau",
 }
 
+# Full-size photos (referenceImageUrl); mainImageUrl is a small "_hoved" preview.
 PHOTOS = [
-    "https://cache.willhaben.at/mmo/0/123/456/7890_1_hoved.jpg",
-    "https://cache.willhaben.at/mmo/0/123/456/7890_2_hoved.jpg",
+    "https://cache.willhaben.at/mmo/0/123/456/7890_1.jpg",
+    "https://cache.willhaben.at/mmo/0/123/456/7890_2.jpg",
 ]
 
 
@@ -60,7 +61,12 @@ def listing_page(
         },
         "advertImageList": {
             "advertImage": [
-                {"id": i, "description": "Bild", "mainImageUrl": url, "referenceImageUrl": url}
+                {
+                    "id": i,
+                    "description": "Bild",
+                    "mainImageUrl": url.replace(".jpg", "_hoved.jpg"),
+                    "referenceImageUrl": url,
+                }
                 for i, url in enumerate(photos)
             ]
         },

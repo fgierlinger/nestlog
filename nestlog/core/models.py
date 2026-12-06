@@ -161,3 +161,13 @@ class PricePoint(models.Model):
 
     def __str__(self):
         return f"{self.house}: {self.price} on {self.date}"
+
+
+class JobRun(models.Model):
+    """When a background job last succeeded."""
+
+    name = models.CharField(max_length=50, unique=True)
+    last_success = models.DateTimeField()
+
+    def __str__(self):
+        return f"{self.name}: {self.last_success}"

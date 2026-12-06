@@ -10,6 +10,16 @@ services:
     ports:
       - "8000:8000"
     restart: unless-stopped
+  scheduler:
+    image: ghcr.io/fgierlinger/nestlog:latest
+    command: scheduler
+    env_file: .env
+    volumes:
+      - data:/data
+    # The image's healthcheck asks the web server, which this container does not run.
+    healthcheck:
+      disable: true
+    restart: unless-stopped
 
 volumes:
   data:

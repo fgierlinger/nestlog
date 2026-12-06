@@ -81,7 +81,11 @@ def parse_listing(page: str) -> ListingData:
         hwb=_decimal(attrs.get("ENERGY_HWB")),
         hwb_class=(attrs.get("ENERGY_HWB_CLASS") or "").strip(),
         description=_text(attrs.get("DESCRIPTION") or ""),
-        photo_urls=[url for img in images if (url := img.get("mainImageUrl"))],
+        photo_urls=[
+            url
+            for img in images
+            if (url := img.get("referenceImageUrl") or img.get("mainImageUrl"))
+        ],
     )
 
 

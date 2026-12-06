@@ -1,0 +1,51 @@
+"""Daily background jobs, run by `manage.py scheduler` in its own container.
+
+A job is due when its time of day (in TIME_ZONE) has passed since its last
+successful run. After downtime, a job runs once, not once per missed day. A
+failed run is not recorded, so the next tick retries it; jobs keep their own
+per-item state (e.g. Listing.checked_on) so a retry does not repeat work.
+"""
+
+import datetime as dt
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from django.utils import timezone
+
+from nestlog.core.listing_check import check_listings
+from nestlog.core.models import JobRun
+
+log = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class Job:
+    name: str
+    at: dt.time
+    run: Callable[[dt.date], object]
+
+
+JOBS = [Job("check_listings", dt.time(6, 0), check_listings)]
+
+
+def run_due_jobs(now: dt.datetime, jobs: list[Job] = JOBS) -> None:
+    local = timezone.localtime(now)
+    for job in jobs:
+        due = _last_due(local, job.at)
+        last = JobRun.objects.filter(name=job.name).values_list("last_success", flat=True).first()
+        if last and last >= due:
+            continue
+        log.info("Running %s", job.name)
+        try:
+            job.run(local.date())
+        except Exception:
+            log.exception("Job %s failed", job.name)
+            continue
+        JobRun.objects.update_or_create(name=job.name, defaults={"last_success": now})
+
+
+def _last_due(local: dt.datetime, at: dt.time) -> dt.datetime:
+    """The latest moment at or before `local` when the job's time of day was reached."""
+    today = local.replace(hour=at.hour, minute=at.minute, second=0, microsecond=0)
+    return today if today <= local else today - dt.timedelta(days=1)
