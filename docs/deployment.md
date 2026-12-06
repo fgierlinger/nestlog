@@ -1,7 +1,8 @@
 # Deploying nestlog
 
-Status: **planned**. The image does not exist yet; this describes how it will
-be run. Names of variables may still change during implementation.
+Status: **in progress**. The web app (login, empty house list, admin, health
+check) exists; mail intake, the listing fetcher, the LLM analysis and the
+scheduler follow. Variables marked *planned* do nothing yet.
 
 ## What you need
 
@@ -39,26 +40,36 @@ Both services run the same image and share one data volume:
 
 | Variable | Purpose |
 | --- | --- |
-| `NESTLOG_SECRET_KEY` | Django secret key |
-| `NESTLOG_ALLOWED_HOSTS` | Host name(s) the app is served under |
-| `NESTLOG_IMAP_HOST`, `NESTLOG_IMAP_PORT` | IMAP server |
-| `NESTLOG_IMAP_USER`, `NESTLOG_IMAP_PASSWORD` | IMAP credentials (an app password where possible) |
-| `NESTLOG_IMAP_FOLDER` | Folder the mail rule files inquiry mails into |
-| `NESTLOG_IMAP_TLS` | `ssl`, `starttls` or `none` (only for a bridge on a private network) |
-| `NESTLOG_INQUIRY_ADDRESSES` | Comma-separated inquiry addresses, used to tell incoming from outgoing mail |
-| `NESTLOG_LLM_PROVIDER` | `anthropic` (default) or `mistral` |
-| `NESTLOG_LLM_API_KEY` | API key for that provider |
-| `NESTLOG_LLM_MODEL` | Optional model override |
+| `NESTLOG_SECRET_KEY` | Django secret key (required) |
+| `NESTLOG_ALLOWED_HOSTS` | Host name(s) the app is served under, comma-separated; `localhost` is always allowed for the healthcheck |
+| `NESTLOG_CSRF_TRUSTED_ORIGINS` | Full origins behind a TLS proxy, e.g. `https://nestlog.example.org`; needed for logins |
+| `NESTLOG_DATA_DIR` | Data directory; `/data` in the image |
+| `NESTLOG_DEBUG` | `true` only for local development |
+| `NESTLOG_IMAP_HOST`, `NESTLOG_IMAP_PORT` | *Planned.* IMAP server |
+| `NESTLOG_IMAP_USER`, `NESTLOG_IMAP_PASSWORD` | *Planned.* IMAP credentials (an app password where possible) |
+| `NESTLOG_IMAP_FOLDER` | *Planned.* Folder the mail rule files inquiry mails into |
+| `NESTLOG_IMAP_TLS` | *Planned.* `ssl`, `starttls` or `none` (only for a bridge on a private network) |
+| `NESTLOG_INQUIRY_ADDRESSES` | *Planned.* Comma-separated inquiry addresses, used to tell incoming from outgoing mail |
+| `NESTLOG_LLM_PROVIDER` | *Planned.* `anthropic` (default) or `mistral` |
+| `NESTLOG_LLM_API_KEY` | *Planned.* API key for that provider |
+| `NESTLOG_LLM_MODEL` | *Planned.* Optional model override |
 
 Keep `.env` out of version control, or encrypt it (for example with SOPS).
 
 ## Users
 
-There is no sign-up. Create the accounts once:
+There is no sign-up. Create the accounts once; both get admin rights, so the
+Django admin at `/admin/` works as a fallback UI:
 
 ```sh
-docker compose run --rm web createuser <name>
+docker compose run --rm web manage createuser <name>
 ```
+
+The password is prompted, or read from `NESTLOG_PASSWORD` for scripted setups.
+Sessions last 180 days and renew on every visit, so phones stay logged in.
+
+The container answers `GET /healthz` without login; the image's healthcheck
+uses it.
 
 ## Mail source
 
