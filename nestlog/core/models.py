@@ -14,6 +14,7 @@ def photo_path(house, filename):
 
 class House(models.Model):
     class Status(models.TextChoices):
+        WATCHING = "watching", "Watching"
         INQUIRED = "inquired", "Inquired"
 
     title = models.CharField(max_length=200)
@@ -24,7 +25,7 @@ class House(models.Model):
         EXACT = "exact", "exact"
 
     address_precision = models.CharField(max_length=12, choices=Precision, blank=True)
-    status = models.CharField(max_length=20, choices=Status, default=Status.INQUIRED)
+    status = models.CharField(max_length=20, choices=Status, default=Status.WATCHING)
     living_area = models.DecimalField("living area (m²)", null=True, blank=True, **AREA)
     plot_area = models.DecimalField("plot (m²)", null=True, blank=True, **AREA)
     rooms = models.DecimalField(

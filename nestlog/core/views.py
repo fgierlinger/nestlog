@@ -7,8 +7,9 @@ from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from nestlog.core.forms import AddHouseForm, EditHouseForm, PhotoForm, PriceForm
-from nestlog.core.listings import willhaben_listing_id
+from nestlog.core.forms import AddHouseForm, EditHouseForm, PasteLinkForm, PhotoForm, PriceForm
+from nestlog.core.listing_check import update_from_listing
+from nestlog.core.listings import title_from_url, willhaben_listing_id
 from nestlog.core.models import House, Listing, PricePoint
 
 
@@ -37,7 +38,35 @@ def add_house(request):
                 source=PricePoint.Source.MANUAL,
             )
         return redirect("house", pk=house.pk)
-    return render(request, "nestlog/add_house.html", {"form": form})
+    return _add_page(request, form=form)
+
+
+def _add_page(request, form=None, link_form=None):
+    context = {"form": form or AddHouseForm(), "link_form": link_form or PasteLinkForm()}
+    return render(request, "nestlog/add_house.html", context)
+
+
+@login_required
+def add_from_link(request):
+    if request.method != "POST":
+        return redirect("add_house")
+    form = PasteLinkForm(request.POST)
+    if not form.is_valid():
+        return _add_page(request, link_form=form)
+    url = form.cleaned_data["url"]
+    listing_id = willhaben_listing_id(url)
+    known = Listing.objects.filter(willhaben_id=listing_id).first()
+    if known:
+        messages.info(request, "This listing is already in nestlog.")
+        return redirect("house", pk=known.house_id)
+    house = House.objects.create(title=title_from_url(url))
+    listing = house.listings.create(url=url, willhaben_id=listing_id)
+    update_from_listing(listing, timezone.localdate())
+    snapshot = listing.latest_snapshot
+    if snapshot and snapshot.title:
+        house.title = snapshot.title[: House._meta.get_field("title").max_length]
+        house.save(update_fields=["title"])
+    return redirect("house", pk=house.pk)
 
 
 def _house_page(request, house, price_form=None, photo_form=None):

@@ -29,7 +29,7 @@ def test_added_house_has_its_own_page(alex):
     assert "128,5 m²" in page
     assert "780 m²" in page
     assert "Tipp von Bekannten" in page
-    assert "Inquired" in page
+    assert "Watching" in page
 
 
 def test_added_house_is_listed(alex):

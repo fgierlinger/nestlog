@@ -88,7 +88,8 @@ Everything that is not matched by 1-3 lands in the **Unassigned inbox**, where
 a suggestion (if any) is offered and assigned with one click.
 
 A new house is created only from a mail containing a willhaben listing link, or
-by hand ("add house from URL", or fully manual for houses from other sources).
+by hand: by pasting a willhaben link (the listing is read at once, as by the
+daily check) or fully manual for houses from other sources.
 
 ## Data model
 
@@ -114,8 +115,14 @@ status changes, votes and price changes, newest first.
 
 ## Decision workflow
 
-Statuses: **Inquired → Documents received → Viewing scheduled → Viewed →
-Shortlisted → Offer made → Bought**, and **Rejected** from any status.
+Statuses: **Watching → Inquired → Documents received → Viewing scheduled →
+Viewed → Shortlisted → Offer made → Bought**, and **Rejected** from any status.
+
+* Houses added by hand (pasted link or manual) start as **Watching**: we keep
+  an eye on them but have not contacted the makler. Houses created from an
+  inquiry mail start as **Inquired**.
+* The first mail about a Watching house moves it to **Inquired**
+  automatically, recorded as a change by nestlog.
 
 * Each person can vote at any time; a newer vote replaces the older one,
   history is kept.
@@ -198,7 +205,7 @@ estimate       = land value + building value      (shown as a low-high range)
 3. **House detail**: summary, verdict, valuation, key facts, Maps link, price
    history, timeline, documents and links, status and votes.
 4. **Unassigned inbox.**
-5. **Add house**: from a URL, or manual.
+5. **Add house**: paste a willhaben link, or enter by hand.
 6. **Quick entry**: call, viewing or note, one-handed on a phone, with photos.
 7. **Search criteria**: one shared set for the household; either person can
    change it and the change applies to both.
