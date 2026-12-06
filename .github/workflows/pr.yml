@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NESTLOG_SECRET_KEY: ci-only
-      NESTLOG_DATA_DIR: ${{ runner.temp }}/nestlog-data
+      NESTLOG_DATA_DIR: /tmp/nestlog-data
     steps:
       - uses: actions/checkout@v4
 
