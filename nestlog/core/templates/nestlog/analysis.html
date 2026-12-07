@@ -16,9 +16,9 @@
     {% if analysis.state == 'failed' %}<p class="notice warn" role="status">The last analysis failed: {{ analysis.error }}</p>{% endif %}
     {% if analysis_done %}
     <div class="tabs" role="tablist" aria-label="Analysis">
-      <button type="button" role="tab" id="tab-summary-{{ house.pk }}" aria-controls="panel-summary-{{ house.pk }}" aria-selected="true">Zusammenfassung</button>
-      <button type="button" role="tab" id="tab-questions-{{ house.pk }}" aria-controls="panel-questions-{{ house.pk }}" aria-selected="false" tabindex="-1">Fragen an den Makler</button>
-      <button type="button" role="tab" id="tab-advice-{{ house.pk }}" aria-controls="panel-advice-{{ house.pk }}" aria-selected="false" tabindex="-1">Tipps &amp; worauf achten</button>
+      <button type="button" role="tab" id="tab-summary-{{ house.pk }}" aria-controls="panel-summary-{{ house.pk }}" aria-selected="true">Summary</button>
+      <button type="button" role="tab" id="tab-questions-{{ house.pk }}" aria-controls="panel-questions-{{ house.pk }}" aria-selected="false" tabindex="-1">Questions for the makler</button>
+      <button type="button" role="tab" id="tab-advice-{{ house.pk }}" aria-controls="panel-advice-{{ house.pk }}" aria-selected="false" tabindex="-1">Advice and what to look for</button>
     </div>
     <div role="tabpanel" id="panel-summary-{{ house.pk }}" aria-labelledby="tab-summary-{{ house.pk }}" class="prose"><p>{{ analysis_done.summary|linebreaksbr }}</p></div>
     <div role="tabpanel" id="panel-questions-{{ house.pk }}" aria-labelledby="tab-questions-{{ house.pk }}" class="prose" hidden><ul>{% for q in analysis_done.questions %}<li>{{ q }}</li>{% empty %}<li class="muted">No questions.</li>{% endfor %}</ul></div>

@@ -41,9 +41,9 @@ def test_the_analysis_has_three_tabs_with_the_first_one_open(page):
 
     tabs = re.findall(r'role="tab"[^>]*aria-selected="(true|false)"[^>]*>([^<]+)<', analysis)
     assert tabs == [
-        ("true", "Zusammenfassung"),
-        ("false", "Fragen an den Makler"),
-        ("false", "Tipps &amp; worauf achten"),
+        ("true", "Summary"),
+        ("false", "Questions for the makler"),
+        ("false", "Advice and what to look for"),
     ]
     panels = re.findall(r'<div role="tabpanel"[^>]*?( hidden)?>', analysis)
     assert panels == ["", " hidden", " hidden"]

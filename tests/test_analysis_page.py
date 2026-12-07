@@ -45,9 +45,9 @@ def test_the_result_shows_verdict_sections_and_cost(alex, house, analyst):
         "Passt zu Budget und Region.",
         "Der Preis liegt unter dem komfortablen Budget",
         "Gepflegtes Einfamilienhaus",
-        "Fragen an den Makler",
+        "Questions for the makler",
         "Wann wurde das Dach zuletzt saniert?",
-        "Tipps &amp; worauf achten",
+        "Advice and what to look for",
         "Keller bei der Besichtigung auf Feuchtigkeit prüfen.",
         "Analyse again",
     ]:
