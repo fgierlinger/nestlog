@@ -53,7 +53,9 @@ How to run it is described in [`deployment.md`](deployment.md).
 * **Stack:** Python, Django, HTMX, server-rendered, mobile-first. The Django
   admin is the fallback UI.
 * **Background work:** a scheduler process in the same image (no Celery, no
-  Redis). Jobs are idempotent and record their last success.
+  Redis). Jobs are idempotent and record their last success. The scheduler
+  reports every minute that it is alive and which version it runs; the Admin
+  page shows this and warns when web and scheduler run different versions.
 * **Storage:** SQLite plus files on disk in one volume.
 * **UI language:** English, with Austrian formats: dates `dd.mm.yyyy`,
   `€ 549.000`, `128,5 m²`. **LLM output language:** the language of the

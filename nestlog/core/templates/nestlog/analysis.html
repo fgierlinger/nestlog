@@ -1,7 +1,8 @@
 {% load nestlog %}
 <section class="panel" id="analysis"{% if analysis.state == 'pending' or analysis.state == 'running' %} hx-get="{% url 'analysis_panel' house.pk %}" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
   <div class="panel-head"><h2>Analysis</h2>{% if analysis_done %}<span class="small muted">v{{ analysis_done.version }} · {{ analysis_done.finished_at|date:"d.m.Y" }} · {{ analysis_done.model|model_name }} · {{ analysis_done.cost_usd|usd }}</span>{% endif %}</div>
-  {% if analysis.state == 'pending' or analysis.state == 'running' %}<p class="analysing" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Analysis in progress…</p>{% endif %}
+  {% if analysis.state == 'pending' or analysis.state == 'running' %}<p class="analysing" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Analysis in progress…</p>
+  {% if waiting_long %}<p class="notice warn">Waiting for the scheduler, which {% if scheduler %}was last seen {{ scheduler.last_seen|timesince }} ago{% else %}has never been seen{% endif %}. Is the scheduler service running, with the same version as the web app? See Admin.</p>{% endif %}{% endif %}
   {% if analysis.state == 'failed' %}<p class="notice warn" role="status">The last analysis failed: {{ analysis.error }}</p>{% endif %}
   {% if analysis_done %}
     {% if criteria_changed %}<p class="notice info">Criteria changed since this analysis. <a href="#analysis-again">Analyse again</a> to judge against the new criteria.</p>{% endif %}

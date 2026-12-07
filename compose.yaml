@@ -1,25 +1,25 @@
-# Example stack. Pin the image to a released version in production.
+# Example stack. Pin the image to a released version in production, and give both
+# services the same one: the shared block below keeps them in step.
+x-nestlog: &nestlog
+  image: ghcr.io/fgierlinger/nestlog:latest
+  env_file: .env
+  volumes:
+    - data:/data
+  restart: unless-stopped
+
 services:
   web:
-    image: ghcr.io/fgierlinger/nestlog:latest
+    <<: *nestlog
     build: .
     command: web
-    env_file: .env
-    volumes:
-      - data:/data
     ports:
       - "8000:8000"
-    restart: unless-stopped
   scheduler:
-    image: ghcr.io/fgierlinger/nestlog:latest
+    <<: *nestlog
     command: scheduler
-    env_file: .env
-    volumes:
-      - data:/data
     # The image's healthcheck asks the web server, which this container does not run.
     healthcheck:
       disable: true
-    restart: unless-stopped
 
 volumes:
   data:

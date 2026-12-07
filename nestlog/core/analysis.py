@@ -94,11 +94,11 @@ def request_analysis(house: House, trigger: str, today, user=None) -> Analysis |
         return None
     if trigger == Analysis.Trigger.AUTO:
         auto_today = house.analyses.filter(
-            trigger=Analysis.Trigger.AUTO, created_at__date=today
+            trigger=Analysis.Trigger.AUTO, requested_on=today
         ).exists()
         if auto_today:
             return None
-    return house.analyses.create(trigger=trigger, requested_by=user)
+    return house.analyses.create(trigger=trigger, requested_by=user, requested_on=today)
 
 
 def run_pending_analyses() -> None:

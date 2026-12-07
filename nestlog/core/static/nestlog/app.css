@@ -157,7 +157,13 @@ details.more[open] summary { margin-bottom: 10px; }
 .topnav { display: flex; gap: 4px; }
 .topnav a { padding: 6px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 500; }
 .topnav a[aria-current="page"] { color: var(--ink); background: var(--surface); border: 1px solid var(--line); }
-@media (max-width: 520px) { .topbar .who { display: none; } .topbar .wrap { gap: 8px; } }
+@media (max-width: 520px) {
+  .topbar .who { display: none; }
+  .topbar .wrap { gap: 6px; }
+  .topnav { gap: 2px; }
+  .topnav a { padding: 6px 7px; }
+  .topbar .btn.ghost { padding-inline: 4px; }
+}
 
 /* Analysis */
 .verdict { width: 26px; height: 26px; border-radius: 7px; display: inline-grid; place-items: center; font-family: var(--font-mono); font-weight: 600; font-size: 1.05rem; flex: none; vertical-align: middle; }
@@ -176,3 +182,8 @@ details.more[open] summary { margin-bottom: 10px; }
 .dots i:nth-child(3) { animation-delay: .4s; }
 @keyframes pulse { 0%, 80%, 100% { opacity: .25; transform: scale(.8); } 40% { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .dots i { animation: none; opacity: .7; } }
+.table-scroll { overflow-x: auto; min-width: 0; }
+.table-scroll table { min-width: 640px; }
+@media (max-width: 380px) { .topbar .brand-name { display: none; } }
+.topbar a, .topbar .btn { white-space: nowrap; }
+.totals { display: grid; gap: 4px; font-family: var(--font-mono); font-weight: 500; }

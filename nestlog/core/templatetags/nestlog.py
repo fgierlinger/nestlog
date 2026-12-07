@@ -1,8 +1,11 @@
 """Austrian number formats: € 549.000, 128,5 m², −1,2 %."""
 
+import datetime as dt
 from decimal import Decimal
 
 from django import template
+from django.utils import timezone
+from django.utils.timesince import timesince
 
 register = template.Library()
 
@@ -55,3 +58,17 @@ def usd(value):
         return "–"
     value = Decimal(value)
     return f"${value:.2f}" if value >= Decimal("0.1") or value == 0 else f"${value:.3f}"
+
+
+@register.filter
+def usd0(value):
+    """Like usd, but nothing counts as $0.00 (sums over no or failed analyses)."""
+    return usd(value or 0)
+
+
+@register.filter
+def ago(moment):
+    """ "just now" for the last minute, else "12 minutes ago"."""
+    if timezone.now() - moment < dt.timedelta(minutes=1):
+        return "just now"
+    return f"{timesince(moment)} ago"

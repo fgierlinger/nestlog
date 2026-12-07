@@ -1,15 +1,18 @@
 import mimetypes
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import connection
+from django.db.models import Count, Sum
+from django.db.models.functions import TruncMonth
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
 from nestlog.core import analysis as analyses
-from nestlog.core import decisions
+from nestlog.core import decisions, health
 from nestlog.core.forms import (
     AddHouseForm,
     EditHouseForm,
@@ -20,7 +23,7 @@ from nestlog.core.forms import (
 )
 from nestlog.core.listing_check import update_from_listing
 from nestlog.core.listings import title_from_url, willhaben_listing_id
-from nestlog.core.models import House, Listing, PricePoint, SearchProfile, Vote
+from nestlog.core.models import Analysis, House, Listing, PricePoint, SearchProfile, Vote
 
 VIEW_COOKIE = "nestlog_view"
 
@@ -209,7 +212,12 @@ def _analysis_context(house):
     latest = house.analyses.first()
     done = house.analyses.filter(state="done").first()
     profile = SearchProfile.load()
+    waiting = latest and latest.state in ("pending", "running")
     return {
+        "waiting_long": bool(
+            waiting and timezone.now() - latest.created_at > health.WAIT_BEFORE_EXPLAINING
+        ),
+        "scheduler": health.scheduler(),
         "analysis": latest,
         "analysis_done": done,
         "analyses_enabled": analyses.analyses_enabled(),
@@ -262,6 +270,34 @@ def criteria(request):
         messages.info(request, "Search criteria saved.")
         return redirect("criteria")
     return render(request, "nestlog/criteria.html", {"form": form, "profile": profile})
+
+
+@login_required
+def manage(request):
+    done = Analysis.objects.filter(state=Analysis.State.DONE)
+    now = timezone.localtime()
+    this_month = done.filter(created_at__year=now.year, created_at__month=now.month)
+    per_month = (
+        done.annotate(month=TruncMonth("created_at"))
+        .values("month")
+        .annotate(count=Count("id"), cost=Sum("cost_usd"))
+        .order_by("-month")
+    )
+    per_house = (
+        House.objects.filter(analyses__state=Analysis.State.DONE)
+        .annotate(count=Count("analyses"), cost=Sum("analyses__cost_usd"))
+        .order_by("-cost", "title")
+    )
+    context = {
+        "this_month": this_month.aggregate(count=Count("id"), cost=Sum("cost_usd")),
+        "overall": done.aggregate(count=Count("id"), cost=Sum("cost_usd")),
+        "per_month": per_month,
+        "per_house": per_house,
+        "analyses": Analysis.objects.select_related("house")[:200],
+        "scheduler": health.scheduler(),
+        "version": settings.NESTLOG_VERSION,
+    }
+    return render(request, "nestlog/manage.html", context)
 
 
 def healthz(request):

@@ -21,23 +21,32 @@ intake follows. Variables marked *planned* do nothing yet.
 ## Stack
 
 ```yaml
+x-nestlog: &nestlog
+  image: ghcr.io/fgierlinger/nestlog:X.Y.Z     # pin a released version; change only here
+  env_file: .env
+  volumes: [data:/data]
+  restart: unless-stopped
+
 services:
   web:
-    image: ghcr.io/fgierlinger/nestlog:X.Y.Z   # pin a released version
+    <<: *nestlog
     command: web
-    env_file: .env
-    volumes: [data:/data]
     ports: ["8000:8000"]                       # or attach to the proxy network
   scheduler:
-    image: ghcr.io/fgierlinger/nestlog:X.Y.Z
+    <<: *nestlog
     command: scheduler
-    env_file: .env
-    volumes: [data:/data]
     healthcheck:
       disable: true                            # it runs no web server
 volumes:
   data:
 ```
+
+**Both services must run the same version.** Avoid `:latest`: Docker keeps
+whichever `latest` it pulled first, so the two services can drift apart
+silently. The shared block above sets the image once. **Admin** in the app
+shows the scheduler's version and warns when it differs from the web app's, and
+a house whose analysis waits more than two minutes says that the scheduler has
+not picked it up.
 
 Both services run the same image and share one data volume:
 `db.sqlite3`, `photos/`, `listing-photos/`, later `mails/`, `documents/` and

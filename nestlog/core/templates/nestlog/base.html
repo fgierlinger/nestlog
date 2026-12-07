@@ -12,12 +12,13 @@
     <div class="wrap">
       <a class="brand" href="{% url 'houses' %}">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M9.5 19.5v-5h5v5"/></svg>
-        nestlog
+        <span class="brand-name">nestlog</span>
       </a>
       {% if user.is_authenticated %}
       <nav class="topnav" aria-label="Main">
         <a href="{% url 'houses' %}" {% if request.resolver_match.url_name == 'houses' %}aria-current="page"{% endif %}>Houses</a>
         <a href="{% url 'criteria' %}" {% if request.resolver_match.url_name == 'criteria' %}aria-current="page"{% endif %}>Criteria</a>
+        <a href="{% url 'manage' %}" {% if request.resolver_match.url_name == 'manage' %}aria-current="page"{% endif %}>Admin</a>
       </nav>
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn ghost" type="submit" title="Log out {{ user.get_username }}">Log out<span class="who"> {{ user.get_username }}</span></button></form>
       {% endif %}
