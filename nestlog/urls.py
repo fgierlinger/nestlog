@@ -19,6 +19,7 @@ urlpatterns = [
     path("houses/<int:pk>/vote/", views.vote, name="vote"),
     path("houses/<int:pk>/analyse/", views.request_analysis, name="request_analysis"),
     path("houses/<int:pk>/analysis/", views.analysis_panel, name="analysis_panel"),
+    path("houses/<int:pk>/valuation/", views.valuation_override, name="valuation_override"),
     path(
         "houses/<int:pk>/listing-photos/<int:position>/",
         views.listing_photo,

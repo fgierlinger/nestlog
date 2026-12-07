@@ -53,6 +53,8 @@ class House(models.Model):
         help_text="Heizwärmebedarf from the Energieausweis.",
     )
     notes = models.TextField("source and notes", blank=True)
+    # Picked by hand when no listing says where the house is (Statistik Austria code).
+    municipality_code = models.CharField(max_length=6, blank=True)
     photo = models.ImageField(upload_to=photo_path, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -111,6 +113,11 @@ class Listing(models.Model):
     checked_on = models.DateField(null=True, blank=True)
     offline_since = models.DateField(null=True, blank=True)
     read_failing_since = models.DateField(null=True, blank=True)
+    # Where the listing says the house is; used to find the land price.
+    province = models.CharField(max_length=50, blank=True)
+    district = models.CharField(max_length=100, blank=True)
+    municipality = models.CharField(max_length=100, blank=True)
+    post_code = models.CharField(max_length=10, blank=True)
 
     def __str__(self):
         if self.willhaben_id:
@@ -285,6 +292,7 @@ class Analysis(models.Model):
     verdict = models.CharField(max_length=1, blank=True)
     verdict_reason = models.TextField(blank=True)
     verdict_explanation = models.TextField(blank=True)
+    valuation = models.JSONField(default=dict, blank=True)
     input_tokens = models.PositiveIntegerField(default=0)
     output_tokens = models.PositiveIntegerField(default=0)
     cache_read_tokens = models.PositiveIntegerField(default=0)
@@ -310,3 +318,55 @@ class Heartbeat(models.Model):
 
     def __str__(self):
         return f"{self.name} {self.version}, last seen {self.last_seen}"
+
+
+class LandPrice(models.Model):
+    """Average building-plot price of a municipality or district (Statistik Austria)."""
+
+    year = models.PositiveSmallIntegerField()
+    province = models.CharField(max_length=50)
+    district_code = models.CharField(max_length=5)
+    district = models.CharField(max_length=100)
+    municipality_code = models.CharField(max_length=6, blank=True)  # empty: district average
+    municipality = models.CharField(max_length=100, blank=True)
+    eur_per_m2 = models.DecimalField(max_digits=8, decimal_places=1)
+
+    class Meta:
+        indexes = [models.Index(fields=["municipality"]), models.Index(fields=["district"])]
+
+    def __str__(self):
+        return f"{self.municipality or self.district + ' (district)'}: {self.eur_per_m2} €/m²"
+
+
+class LandPriceImport(models.Model):
+    year = models.PositiveSmallIntegerField()
+    at = models.DateTimeField(auto_now_add=True)
+    rows = models.PositiveIntegerField(default=0)
+    error = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-at", "-id"]
+
+    def __str__(self):
+        return f"{self.year}: {self.error or self.rows}"
+
+
+class ValuationOverride(models.Model):
+    """A valuation assumption set by hand; the newest per key wins, empty means reset."""
+
+    class Key(models.TextChoices):
+        LAND_PRICE = "land_price", "land price"
+        CONSTRUCTION_COST = "construction_cost", "construction cost"
+        CONDITION_FACTOR = "condition_factor", "condition factor"
+
+    house = models.ForeignKey(House, on_delete=models.CASCADE, related_name="valuation_overrides")
+    key = models.CharField(max_length=20, choices=Key)
+    value = models.DecimalField(max_digits=10, decimal_places=3, null=True, blank=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-at", "-id"]
+
+    def __str__(self):
+        return f"{self.house}: {self.key} = {self.value}"

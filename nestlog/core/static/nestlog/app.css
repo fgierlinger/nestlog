@@ -187,3 +187,20 @@ details.more[open] summary { margin-bottom: 10px; }
 @media (max-width: 380px) { .topbar .brand-name { display: none; } }
 .topbar a, .topbar .btn { white-space: nowrap; }
 .totals { display: grid; gap: 4px; font-family: var(--font-mono); font-weight: 500; }
+
+/* Estimated value */
+.calc { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.calc td { padding: 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.calc td:last-child { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 8px; }
+.calc tr.total td { border-bottom: 0; font-weight: 600; }
+.calc input { width: 84px; border: 1px solid var(--line); background: var(--paper); border-radius: 6px; padding: 3px 6px; font-family: var(--font-mono); text-align: right; }
+.calc input.overridden { border-color: var(--blueprint); background: var(--blueprint-soft); }
+.calc .why { display: block; font-size: .76rem; color: var(--muted); }
+.linklike { border: 0; background: none; padding: 0; color: var(--blueprint); cursor: pointer; font: inherit; text-decoration: underline; }
+.range { position: relative; height: 36px; margin: 8px 6px 4px; }
+.range .bar { position: absolute; top: 14px; height: 8px; border-radius: 4px; background: var(--good-soft); border: 1px solid var(--good); }
+.range .ask { position: absolute; top: 6px; width: 2px; height: 24px; background: var(--ink); }
+.range .ask span { position: absolute; top: -18px; transform: translateX(-50%); font-size: .7rem; font-weight: 600; white-space: nowrap; }
+.range-scale { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); text-align: center; }
+.pill.good { background: var(--good-soft); color: var(--good); }
+.warn-text { color: var(--warn); }

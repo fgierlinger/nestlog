@@ -46,6 +46,10 @@ class ListingData:
     hwb_class: str = ""
     description: str = ""
     photo_urls: list[str] = field(default_factory=list)
+    province: str = ""
+    district: str = ""
+    municipality: str = ""
+    post_code: str = ""
 
 
 _THOUSANDS = re.compile(r"\d{1,3}(\.\d{3})+")
@@ -67,7 +71,12 @@ def parse_listing(page: str) -> ListingData:
         for a in (advert.get("attributes") or {}).get("attribute", [])
     }
     images = (advert.get("advertImageList") or {}).get("advertImage") or []
+    location = advert.get("advertAddressDetails") or {}
     return ListingData(
+        province=(location.get("province") or "").strip(),
+        district=(location.get("district") or "").strip(),
+        municipality=(location.get("municipality") or location.get("postalName") or "").strip(),
+        post_code=(location.get("postCode") or "").strip(),
         listing_id=listing_id,
         title=(advert.get("description") or "").strip(),
         active=(advert.get("advertStatus") or {}).get("id") == "active",

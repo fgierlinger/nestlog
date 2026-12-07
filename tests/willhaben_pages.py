@@ -45,6 +45,8 @@ def listing_page(
     photos=PHOTOS,
     post_code="2511",
     town="Beispielsdorf",
+    district="Baden",
+    province="Niederösterreich",
 ):
     """A listing page; `attributes` overrides ATTRIBUTES, None as a value removes one."""
     merged = {**ATTRIBUTES, **(attributes or {})}
@@ -71,11 +73,12 @@ def listing_page(
             ]
         },
         "advertAddressDetails": {
-            "addressLines": {"value": [town, "Baden", "Niederösterreich"]},
+            "addressLines": {"value": [town, district, province]},
             "postCode": post_code,
             "postalName": town,
-            "district": "Baden",
-            "province": "Niederösterreich",
+            "municipality": town,
+            "district": district,
+            "province": province,
         },
     }
     data = {"props": {"pageProps": {"advertDetails": advert}}, "page": "/iad/immobilien/d/[...seo]"}

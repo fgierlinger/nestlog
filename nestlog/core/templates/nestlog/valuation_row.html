@@ -1,0 +1,12 @@
+{% load nestlog %}<tr>
+  <td>
+    <form class="calc-form" method="post" action="{% url 'valuation_override' house.pk %}" hx-post="{% url 'valuation_override' house.pk %}" hx-trigger="change, submit" hx-target="#valuation" hx-swap="outerHTML">
+      {% csrf_token %}<input type="hidden" name="key" value="{{ a.key }}">
+      {{ label }}{% if area is not None %}: <span class="num">{{ area|num }} m²</span> ×{% endif %}
+      <input name="value" type="text" inputmode="decimal" value="{{ a.text }}" {% if a.override %}class="overridden"{% endif %} aria-label="{{ a.key }}" placeholder="–">{% if unit %} {{ unit }}{% endif %}
+      {% if a.override %}<span class="why">Your value ({{ a.override.user.username|default:"someone" }}, {{ a.override.at|date:"d.m.Y" }}) · <button class="linklike" name="value" value="" type="submit">reset</button></span>{% endif %}
+      {% if a.reason %}<span class="why">{{ a.reason }}</span>{% endif %}
+    </form>
+  </td>
+  <td>{% if amount is not None %}{{ amount|eur }}{% endif %}</td>
+</tr>

@@ -67,6 +67,8 @@ def update_from_listing(listing: Listing, today: dt.date) -> None:
     if not data.active:
         return _offline(listing, today)
     listing.offline_since = None
+    listing.province, listing.district = data.province, data.district
+    listing.municipality, listing.post_code = data.municipality, data.post_code
     with transaction.atomic():
         listing.save()
         known = listing.latest_snapshot

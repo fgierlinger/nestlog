@@ -92,3 +92,34 @@ def test_the_inputs_are_recorded(house, analyst):
     assert analysis.inputs["photos"] == len(PHOTOS)
     assert analysis.inputs["snapshot"] == "06.12.2026"
     assert analysis.inputs["criteria"] is True
+
+
+def test_the_valuation_assumptions_are_stored(house, analyst):
+    analysis = analyse_house(house)
+
+    assert analysis.valuation["construction_cost_eur_m2"] == 2900
+    assert analysis.valuation["condition_factor"] == 0.6
+
+
+def test_the_model_is_told_the_official_land_price(house, analyst, willhaben):
+    import datetime as dt
+
+    from nestlog.core.land_prices import update_land_prices
+    from tests.land_price_files import land_price_ods
+
+    ods = "https://www.statistik.at/fileadmin/pages/222/Baugrundstueckspreise{}.ods"
+    willhaben[ods.format(2026)] = (404, b"")
+    willhaben[ods.format(2025)] = (200, land_price_ods())
+    update_land_prices(dt.date(2026, 12, 7))
+
+    analyse_house(house)
+
+    text = analyst.inputs[0].text
+    assert "Official land price: 289.0 €/m² (district average Baden" in text
+    assert "land_price_eur_m2 null" in text
+
+
+def test_without_an_official_land_price_the_model_proposes_one(house, analyst):
+    analyse_house(house)
+
+    assert "No official land price is known" in analyst.inputs[0].text
