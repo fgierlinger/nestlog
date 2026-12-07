@@ -21,7 +21,6 @@
 {% endif %}{% endwith %}
 <div class="house-grid">
   <div class="col">
-    {% include "nestlog/analysis.html" %}
     <section class="panel">
       <div class="price-block">
         <div><div class="label">Asking price</div><div class="price">{% include "nestlog/price.html" %}</div></div>
@@ -43,6 +42,7 @@
         </form>
       </details>
     </section>
+    {% include "nestlog/analysis.html" %}
     {% with snapshot=house.listing_snapshot %}{% if snapshot %}
     <section class="panel">
       <div class="panel-head"><h2>From the listing</h2><span class="small muted">as of {{ snapshot.taken_on }} · checked {{ house.willhaben_listing.checked_on }}</span></div>

@@ -172,7 +172,7 @@ details.more[open] summary { margin-bottom: 10px; }
 .verdict.tilde { background: var(--warn-soft); color: var(--warn); }
 .verdict.minus { background: var(--bad-soft); color: var(--bad); }
 .verdict-box { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
-.verdict-box > .verdict { width: 34px; height: 34px; font-size: 1.3rem; }
+.verdict-box > .verdict { width: 44px; height: 44px; font-size: 1.5rem; border-radius: 10px; }
 #analysis h3 { font-size: .95rem; margin-top: 4px; }
 #analysis ul.prose { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
 .analysing { display: flex; align-items: center; gap: 10px; color: var(--blueprint); font-weight: 500; }
@@ -187,6 +187,11 @@ details.more[open] summary { margin-bottom: 10px; }
 @media (max-width: 380px) { .topbar .brand-name { display: none; } }
 .topbar a, .topbar .btn { white-space: nowrap; }
 .totals { display: grid; gap: 4px; font-family: var(--font-mono); font-weight: 500; }
+.analysis-area { display: grid; gap: 16px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0 4px; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; background: transparent; padding: 8px 10px; cursor: pointer; color: var(--muted); font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--blueprint); }
+[role="tabpanel"] ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 
 /* Estimated value */
 .calc { width: 100%; border-collapse: collapse; font-size: .88rem; }
