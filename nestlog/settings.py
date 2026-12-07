@@ -1,6 +1,7 @@
 """Settings, read from NESTLOG_* environment variables (see docs/deployment.md)."""
 
 import os
+import tomllib
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -17,6 +18,10 @@ def env_list(name: str, default: str = "") -> list[str]:
 
 
 DEBUG = env("DEBUG", "false").lower() == "true"
+
+# The release bumps the version in pyproject.toml; the image carries that file.
+with open(BASE_DIR / "pyproject.toml", "rb") as _pyproject:
+    NESTLOG_VERSION = tomllib.load(_pyproject)["project"]["version"]
 
 SECRET_KEY = env("SECRET_KEY")
 if not SECRET_KEY:

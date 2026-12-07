@@ -2,6 +2,7 @@ import datetime as dt
 import io
 
 import pytest
+from django.utils import timezone
 from PIL import Image
 
 from nestlog.core.listing_check import check_listings
@@ -95,7 +96,7 @@ def test_values_entered_by_hand_win(alex, listing):
         alex, address="Hauptstraße 5, 2511 Beispielsdorf", living_area="130", price="549000"
     )
 
-    check_listings(DAY1)
+    check_listings(timezone.localdate())
 
     page = alex.get(house).text
     assert "Haus am Bach" in page

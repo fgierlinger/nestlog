@@ -273,6 +273,7 @@ class Analysis(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    requested_on = models.DateField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
     version = models.PositiveIntegerField(null=True, blank=True)
     model = models.CharField(max_length=100, blank=True)
@@ -297,3 +298,15 @@ class Analysis(models.Model):
 
     def __str__(self):
         return f"{self.house}: analysis {self.version or self.get_state_display()}"
+
+
+class Heartbeat(models.Model):
+    """A background service reporting that it is alive, and which version it runs."""
+
+    name = models.CharField(max_length=50, unique=True)
+    last_seen = models.DateTimeField()
+    version = models.CharField(max_length=30)
+    api_key_set = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"{self.name} {self.version}, last seen {self.last_seen}"

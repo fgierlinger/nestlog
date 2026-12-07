@@ -7,6 +7,7 @@ from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
 from nestlog.core.analysis import run_pending_analyses
+from nestlog.core.health import beat
 from nestlog.core.scheduler import run_due_jobs
 
 TICK = 60
@@ -20,6 +21,7 @@ class Command(BaseCommand):
         self._wait_for_migrations()
         self.stdout.write("Scheduler started.")
         while True:
+            beat("scheduler")
             run_due_jobs(timezone.now())
             try:
                 run_pending_analyses()

@@ -1,0 +1,55 @@
+{% extends "nestlog/base.html" %}
+{% load nestlog %}
+{% block title %}Admin · nestlog{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Admin</h1><p class="muted">Version {{ version }} · <a href="/admin/">Django admin</a></p></div></div>
+
+<section class="panel" id="status">
+  <h2>Scheduler</h2>
+  {% if scheduler %}
+  <p>Scheduler: last seen {{ scheduler.last_seen|ago }} · version {{ scheduler.version }} · API key: {% if scheduler.api_key_set %}set{% else %}<b>not set</b>{% endif %}</p>
+  {% if scheduler.version != version %}<p class="notice warn">The scheduler runs version {{ scheduler.version }}, the web app {{ version }}. Give both services the same image and redeploy.</p>{% endif %}
+  {% else %}
+  <p class="notice warn">Scheduler: never seen. Without it there is no daily listing check and no analyses; add the scheduler service to the stack (see the deployment guide).</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Analysis costs</h2>
+  <div class="totals">
+    <p>This month: {{ this_month.cost|usd0 }} · {{ this_month.count }} analyses</p>
+    <p>Overall: {{ overall.cost|usd0 }} · {{ overall.count }} analyses</p>
+  </div>
+  <p class="small muted">In US dollars, as the provider bills them, at the prices of the time. Failed analyses cost nothing.</p>
+</section>
+
+<div class="house-grid">
+  <section class="panel">
+    <h2>Per month</h2>
+    <table class="history" id="per-month"><thead><tr><th>Month</th><th>Analyses</th><th>Cost</th></tr></thead>
+      <tbody>{% for m in per_month %}<tr><td>{{ m.month|date:"F Y" }}</td><td class="num">{{ m.count }}</td><td class="num">{{ m.cost|usd0 }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">No analyses yet.</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+  <section class="panel">
+    <h2>Per house</h2>
+    <table class="history" id="per-house"><thead><tr><th>House</th><th>Analyses</th><th>Cost</th></tr></thead>
+      <tbody>{% for h in per_house %}<tr><td><a href="{% url 'house' h.pk %}">{{ h.title }}</a></td><td class="num">{{ h.count }}</td><td class="num">{{ h.cost|usd0 }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">No analyses yet.</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>All analyses</h2>
+  <div class="table-scroll">
+  <table class="history" id="analyses"><thead><tr><th>Date</th><th>House</th><th>Version</th><th>Model</th><th>Trigger</th><th>Tokens in / out</th><th>Cost</th></tr></thead>
+    <tbody>{% for a in analyses %}<tr>
+      <td class="num">{{ a.created_at|date:"d.m.Y, H:i" }}</td>
+      <td><a href="{% url 'house' a.house_id %}">{{ a.house.title }}</a></td>
+      {% if a.state == 'done' %}<td>v{{ a.version }}</td><td>{{ a.model|model_name }}</td><td>{{ a.get_trigger_display }}</td><td class="num">{{ a.input_tokens|num }} / {{ a.output_tokens|num }}</td>
+      {% else %}<td colspan="4" class="muted">{{ a.get_state_display|lower }}</td>{% endif %}
+      <td class="num">{{ a.cost_usd|usd0 }}</td>
+    </tr>{% empty %}<tr><td colspan="7" class="muted">No analyses yet.</td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}
