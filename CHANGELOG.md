@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.8.1 (2026-12-07)
+
+### Fix
+
+- lay out verdict and analysis as in the mockup (#14)
+
 ## v0.8.0 (2026-12-07)
 
 ### Feat
