@@ -1,23 +1,36 @@
 {% load nestlog %}
-<section class="panel" id="analysis"{% if analysis.state == 'pending' or analysis.state == 'running' %} hx-get="{% url 'analysis_panel' house.pk %}" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
-  <div class="panel-head"><h2>Analysis</h2>{% if analysis_done %}<span class="small muted">v{{ analysis_done.version }} · {{ analysis_done.finished_at|date:"d.m.Y" }} · {{ analysis_done.model|model_name }} · {{ analysis_done.cost_usd|usd }}</span>{% endif %}</div>
-  {% if analysis.state == 'pending' or analysis.state == 'running' %}<p class="analysing" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Analysis in progress…</p>
-  {% if waiting_long %}<p class="notice warn">Waiting for the scheduler, which {% if scheduler %}was last seen {{ scheduler.last_seen|timesince }} ago{% else %}has never been seen{% endif %}. Is the scheduler service running, with the same version as the web app? See Admin.</p>{% endif %}{% endif %}
-  {% if analysis.state == 'failed' %}<p class="notice warn" role="status">The last analysis failed: {{ analysis.error }}</p>{% endif %}
+<div class="analysis-area" id="analysis-area"{% if analysis.state == 'pending' or analysis.state == 'running' %} hx-get="{% url 'analysis_panel' house.pk %}" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
   {% if analysis_done %}
-    {% if criteria_changed %}<p class="notice info">Criteria changed since this analysis. <a href="#analysis-again">Analyse again</a> to judge against the new criteria.</p>{% endif %}
+  <section class="panel" id="verdict">
+    <div class="panel-head"><h2>Verdict</h2><a class="small" href="{% url 'criteria' %}">against your search criteria</a></div>
     <div class="verdict-box">{% include "nestlog/verdict.html" with verdict=analysis_done.verdict %}<div class="prose"><p>{{ analysis_done.verdict_reason }}</p>
       <details class="more"><summary>Full explanation</summary><p class="prose">{{ analysis_done.verdict_explanation|linebreaksbr }}</p></details></div></div>
-    <p class="prose">{{ analysis_done.summary|linebreaksbr }}</p>
-    {% if analysis_done.questions %}<h3>Questions for the makler</h3><ul class="prose">{% for q in analysis_done.questions %}<li>{{ q }}</li>{% endfor %}</ul>{% endif %}
-    {% if analysis_done.advice %}<h3>Advice and what to look for</h3><ul class="prose">{% for a in analysis_done.advice %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
-  {% elif analysis.state != 'pending' and analysis.state != 'running' %}
+    {% if criteria_changed %}<p class="notice info">Criteria changed since this analysis. <a href="#analysis-again">Analyse again</a> to judge against the new criteria.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="panel" id="analysis">
+    <div class="panel-head"><h2>Analysis</h2>{% if analysis_done %}<span class="small muted">v{{ analysis_done.version }} · {{ analysis_done.finished_at|date:"d.m.Y" }} · {{ analysis_done.model|model_name }} · {{ analysis_done.cost_usd|usd }}</span>{% endif %}</div>
+    {% if analysis.state == 'pending' or analysis.state == 'running' %}<p class="analysing" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Analysis in progress…</p>
+    {% if waiting_long %}<p class="notice warn">Waiting for the scheduler, which {% if scheduler %}was last seen {{ scheduler.last_seen|timesince }} ago{% else %}has never been seen{% endif %}. Is the scheduler service running, with the same version as the web app? See Admin.</p>{% endif %}{% endif %}
+    {% if analysis.state == 'failed' %}<p class="notice warn" role="status">The last analysis failed: {{ analysis.error }}</p>{% endif %}
+    {% if analysis_done %}
+    <div class="tabs" role="tablist" aria-label="Analysis">
+      <button type="button" role="tab" id="tab-summary-{{ house.pk }}" aria-controls="panel-summary-{{ house.pk }}" aria-selected="true">Summary</button>
+      <button type="button" role="tab" id="tab-questions-{{ house.pk }}" aria-controls="panel-questions-{{ house.pk }}" aria-selected="false" tabindex="-1">Questions for the makler</button>
+      <button type="button" role="tab" id="tab-advice-{{ house.pk }}" aria-controls="panel-advice-{{ house.pk }}" aria-selected="false" tabindex="-1">Advice and what to look for</button>
+    </div>
+    <div role="tabpanel" id="panel-summary-{{ house.pk }}" aria-labelledby="tab-summary-{{ house.pk }}" class="prose"><p>{{ analysis_done.summary|linebreaksbr }}</p></div>
+    <div role="tabpanel" id="panel-questions-{{ house.pk }}" aria-labelledby="tab-questions-{{ house.pk }}" class="prose" hidden><ul>{% for q in analysis_done.questions %}<li>{{ q }}</li>{% empty %}<li class="muted">No questions.</li>{% endfor %}</ul></div>
+    <div role="tabpanel" id="panel-advice-{{ house.pk }}" aria-labelledby="tab-advice-{{ house.pk }}" class="prose" hidden><ul>{% for a in analysis_done.advice %}<li>{{ a }}</li>{% empty %}<li class="muted">No advice.</li>{% endfor %}</ul></div>
+    {% elif analysis.state != 'pending' and analysis.state != 'running' %}
     <p class="muted small">No analysis yet.</p>
-  {% endif %}
-  {% if not analyses_enabled %}
+    {% endif %}
+    {% if not analyses_enabled %}
     <p class="small muted">Analyses need an API key (NESTLOG_LLM_API_KEY); see the deployment guide.</p>
-  {% elif analysis.state != 'pending' and analysis.state != 'running' %}
+    {% elif analysis.state != 'pending' and analysis.state != 'running' %}
     <form method="post" action="{% url 'request_analysis' house.pk %}" id="analysis-again">{% csrf_token %}<button class="btn" type="submit">{% if analysis_done %}Analyse again{% else %}Analyse now{% endif %}</button></form>
-  {% endif %}
-  {% if analysis_total %}<p class="small muted">All analyses of this house: {{ analysis_total|usd }}</p>{% endif %}
-</section>
+    {% endif %}
+    {% if analysis_total %}<p class="small muted">All analyses of this house: {{ analysis_total|usd }}</p>{% endif %}
+  </section>
+</div>

@@ -6,6 +6,7 @@
   <title>{% block title %}nestlog{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'nestlog/app.css' %}">
   <script src="{% static 'nestlog/htmx.min.js' %}" defer></script>
+  <script src="{% static 'nestlog/tabs.js' %}" defer></script>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <header class="topbar">
