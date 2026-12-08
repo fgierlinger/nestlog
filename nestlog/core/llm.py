@@ -84,7 +84,9 @@ assuming it.
 
 # Models with a server-side refusal fallback (Haiku has none).
 FALLBACK_MODELS = {"claude-opus-5-5", "claude-sonnet-5-5"}
-MAX_TOKENS = 16000
+# Thinking counts against this limit, and mails and PDFs make the model think longer.
+# A limit this large needs streaming, or the HTTP request times out.
+MAX_TOKENS = 64000
 
 
 @dataclass
@@ -164,7 +166,8 @@ class AnthropicAnalyst:
     def analyse(self, analysis_input: AnalysisInput) -> AnalystReply:
         request = build_request(analysis_input, self.model)
         try:
-            response = self.client.beta.messages.create(**request)
+            with self.client.beta.messages.stream(**request) as stream:
+                response = stream.get_final_message()
         except anthropic.AuthenticationError as error:
             raise AnalysisError("The API key was not accepted.") from error
         except anthropic.RateLimitError as error:
