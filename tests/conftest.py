@@ -49,6 +49,16 @@ class FakeWillhaben(dict):
         return status, body
 
 
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    """Tests never reach the internet; the `willhaben` fixture answers instead."""
+
+    def refuse(url):
+        raise AssertionError(f"A test tried to fetch {url}; use the willhaben fixture.")
+
+    monkeypatch.setattr("nestlog.core.willhaben.http_get", refuse)
+
+
 @pytest.fixture
 def willhaben(monkeypatch):
     fake = FakeWillhaben()

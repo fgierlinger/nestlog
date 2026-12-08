@@ -252,3 +252,5 @@ details.more[open] summary { margin-bottom: 10px; }
   .mail-actions label { grid-column: 1 / -1; }
   .mail-actions .new-house { grid-column: 1 / -1; justify-self: start; }
 }
+.mail-match { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.mail-match form { display: inline; }

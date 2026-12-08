@@ -11,6 +11,7 @@ urlpatterns = [
     path("inbox/", views.inbox, name="inbox"),
     path("mails/<int:pk>/assign/", views.assign_mail, name="assign_mail"),
     path("mails/<int:pk>/house/", views.house_from_mail, name="house_from_mail"),
+    path("mails/<int:pk>/unassign/", views.unassign_mail, name="unassign_mail"),
     path("houses/new/", views.add_house, name="add_house"),
     path("houses/new/link/", views.add_from_link, name="add_from_link"),
     path("houses/<int:pk>/", views.house_detail, name="house"),

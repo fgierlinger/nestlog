@@ -78,6 +78,7 @@ read.
 | `NESTLOG_IMAP_USER`, `NESTLOG_IMAP_PASSWORD`, `NESTLOG_IMAP_FOLDER` | Sign-in (an app password where possible) and the folder to read |
 | `NESTLOG_IMAP_TLS_VERIFY`, `NESTLOG_IMAP_TLS_FINGERPRINT` | For a self-signed certificate (Proton Mail Bridge): accept any, or exactly this one |
 | `NESTLOG_INQUIRY_ADDRESSES` | Your inquiry addresses, comma-separated; mails from them count as sent |
+| `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` | Houses created from mails older than this (days, default 14) get no automatic analysis |
 | `NESTLOG_LLM_PROVIDER` | `anthropic` (default; the only provider so far) |
 | `NESTLOG_LLM_API_KEY` | API key for that provider; without it, no analyses |
 | `NESTLOG_LLM_MODEL` | Model, default `claude-opus-5-5`; also `claude-sonnet-5-5` or `claude-haiku-5-5` |

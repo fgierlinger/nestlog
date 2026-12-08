@@ -16,6 +16,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from nestlog.core.mail_text import mail_text
+from nestlog.core.matching import match_waiting
 from nestlog.core.models import Mail, MailboxState
 
 log = logging.getLogger(__name__)
@@ -55,8 +56,9 @@ def check_mail_if_due(now: dt.datetime) -> None:
         MailboxState.objects.filter(pk=state.pk).update(error=describe(error))
         return
     MailboxState.objects.filter(pk=state.pk).update(last_check=now, error="")
-    if new:
-        log.info("Stored %d new mails", new)
+    placed = match_waiting(now)
+    if new or placed:
+        log.info("Stored %d new mails, matched %d to houses", new, placed)
 
 
 def describe(error: Exception) -> str:

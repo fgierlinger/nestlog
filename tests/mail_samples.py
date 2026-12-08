@@ -39,6 +39,7 @@ def makler_reply(
     date=dt.datetime(2026, 11, 26, 7, 57, tzinfo=dt.UTC),
     attachments=(("Expose Beispielgasse.pdf", b"%PDF-1.4 invented"),),
     extra="",
+    in_reply_to="<never-seen@relay.example>",
 ) -> bytes:
     """A makler's answer with the exposé attached."""
     mail = EmailMessage()
@@ -47,7 +48,7 @@ def makler_reply(
     mail["Subject"] = subject
     mail["Date"] = format_datetime(date)
     mail["Message-ID"] = message_id
-    mail["In-Reply-To"] = "<never-seen@relay.example>"
+    mail["In-Reply-To"] = in_reply_to
     mail.set_content(
         "<p>Sehr geehrte Damen und Herren,</p>"
         "<p>vielen Dank f&uuml;r Ihr Interesse. Anbei erhalten Sie das Expos&eacute;.</p>"
