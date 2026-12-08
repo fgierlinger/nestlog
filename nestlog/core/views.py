@@ -214,18 +214,28 @@ def add_document(request, pk):
         elif upload.size > UPLOAD_LIMIT:
             messages.error(request, "The file is larger than 50 MB.")
         else:
-            documents.add(
+            document = documents.add(
                 upload.read(),
                 documents.clean_name(upload.name),
                 content_type,
                 house=house,
                 user=request.user,
             )
+            if document.read_by_analysis:
+                analyses.request_analysis(
+                    house, Analysis.Trigger.AUTO, timezone.localdate(), user=request.user
+                )
     return redirect(f"{reverse('house', args=[pk])}#documents")
 
 
 def _documents_context(house) -> dict:
-    return {"house": house, "documents": documents.for_house(house), "kinds": Document.Kind}
+    notes = {r.document.pk: r.note for r in documents.reading_plan(house)}
+    return {
+        "house": house,
+        "documents": documents.for_house(house),
+        "page_notes": notes,
+        "kinds": Document.Kind,
+    }
 
 
 @login_required
@@ -341,12 +351,37 @@ def _analysis_context(house):
         "analysis_done": done,
         "analyses_enabled": analyses.analyses_enabled(),
         "analysis_total": sum(a.cost_usd or 0 for a in house.analyses.all()),
+        "new_since": _new_since(house, done),
+        "read_summary": _read_summary(done),
         "criteria_changed": bool(
             done
             and profile.changed_at
             and (not done.criteria_as_of or profile.changed_at > done.criteria_as_of)
         ),
     }
+
+
+def _read_summary(done) -> str:
+    """ "listing, 3 mails, 2 documents": what an analysis read (empty for older ones)."""
+    inputs = (done.inputs or {}) if done else {}
+    if "mail_ids" not in inputs:
+        return ""
+    parts = ["listing"] if inputs.get("snapshot") else []
+    for count, word in [(inputs["mails"], "mail"), (len(inputs["documents"]), "document")]:
+        if count:
+            parts.append(f"{count} {word}{'s' if count != 1 else ''}")
+    return ", ".join(parts) or "facts and criteria only"
+
+
+def _new_since(house, done) -> str:
+    """ "1 mail, 1 document": what the analysis has not seen yet (empty when nothing)."""
+    if not done or not done.inputs or "mail_ids" not in done.inputs:
+        return ""
+    seen_mails, seen_docs = set(done.inputs["mail_ids"]), set(done.inputs["document_ids"])
+    mails = [m for m in analyses.analysable_mails(house) if m.pk not in seen_mails]
+    new_docs = [r for r in documents.reading_plan(house) if r.document.pk not in seen_docs]
+    counts = [(len(mails), "mail"), (len(new_docs), "document")]
+    return ", ".join(f"{n} {word}{'s' if n != 1 else ''}" for n, word in counts if n)
 
 
 @login_required

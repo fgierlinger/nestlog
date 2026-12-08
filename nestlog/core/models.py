@@ -458,6 +458,8 @@ class Document(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     added_at = models.DateTimeField(auto_now_add=True)
+    page_count = models.PositiveIntegerField(null=True, blank=True)  # PDFs; counted once
+    unreadable = models.BooleanField(default=False)  # a PDF that cannot be opened
 
     class Meta:
         ordering = ["added_at", "id"]

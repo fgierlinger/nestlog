@@ -212,8 +212,14 @@ price; the full history is on the house page and in the timeline.
   refusal on models that offer one.
 * Inputs: the latest listing snapshot with up to 20 photos (scaled to 1024 px;
   floor plans and energy certificates are often photos), the house's facts,
-  notes and price history, and the search profile. Later also mails,
-  documents (PDFs passed directly) and timeline entries.
+  notes and price history, and the search profile; the house's mails (20
+  newest, quoted history cut, willhaben's copies left out) and its ✦ documents
+  (exposé, floor plans, energy certificates as PDFs: first 15 pages each, 40 in
+  all, in that order; ✦ images count as photos). Later also timeline entries.
+  The analysis lists what it read ("Read: listing, 3 mails, 2 documents",
+  opening to the details), and the Documents panel notes a document that is
+  cut or skipped. A new ✦ document starts an automatic analysis; other new
+  mails only show "New since this analysis: …".
 * Runs in the scheduler, never in a web request: automatically when the
   listing brings new data (at most one automatic analysis per house and day,
   for cost), and on demand ("Analyse again"). The house page shows progress

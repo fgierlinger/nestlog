@@ -5,6 +5,7 @@
     <div class="panel-head"><h2>Verdict</h2><a class="small" href="{% url 'criteria' %}">against your search criteria</a></div>
     <div class="verdict-box">{% include "nestlog/verdict.html" with verdict=analysis_done.verdict %}<div class="prose"><p>{{ analysis_done.verdict_reason }}</p>
       <details class="more"><summary>Full explanation</summary><p class="prose">{{ analysis_done.verdict_explanation|linebreaksbr }}</p></details></div></div>
+    {% if new_since %}<p class="notice info">New since this analysis: {{ new_since }}. <a href="#analysis-again">Analyse again</a> to include it.</p>{% endif %}
     {% if criteria_changed %}<p class="notice info">Criteria changed since this analysis. <a href="#analysis-again">Analyse again</a> to judge against the new criteria.</p>{% endif %}
   </section>
   {% endif %}
@@ -31,6 +32,16 @@
     {% elif analysis.state != 'pending' and analysis.state != 'running' %}
     <form method="post" action="{% url 'request_analysis' house.pk %}" id="analysis-again">{% csrf_token %}<button class="btn" type="submit">{% if analysis_done %}Analyse again{% else %}Analyse now{% endif %}</button></form>
     {% endif %}
+    {% with i=analysis_done.inputs %}{% if read_summary %}
+    <details class="more sources"><summary>Read: {{ read_summary }}</summary>
+      <ul class="small">
+        {% if i.snapshot %}<li>Listing of {{ i.snapshot }} with {{ i.photos }} photo{{ i.photos|pluralize }}</li>{% else %}<li>No listing data</li>{% endif %}
+        {% if i.mails %}<li>{{ i.mails }} mail{{ i.mails|pluralize }}, newest {{ i.newest_mail }}</li>{% endif %}
+        {% for d in i.documents %}<li>{{ d }}</li>{% endfor %}
+        {% for d in i.not_read %}<li class="muted">Not read: {{ d }}</li>{% endfor %}
+      </ul>
+    </details>
+    {% endif %}{% endwith %}
     {% if analysis_total %}<p class="small muted">All analyses of this house: {{ analysis_total|usd }}</p>{% endif %}
   </section>
 </div>

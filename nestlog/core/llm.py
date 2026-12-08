@@ -52,8 +52,9 @@ SCHEMA = {
 SYSTEM = """\
 You help a couple who are looking for a house to buy in Austria. You receive what is \
 known about one house: the listing (text and photos, which may include floor plans and \
-the energy certificate), facts and notes the couple entered, the price history, and \
-their search criteria.
+the energy certificate), documents from the makler (exposé, floor plans, energy \
+certificate; long ones only in part), the mails with the makler, facts and notes the \
+couple entered, the price history, and their search criteria.
 
 Write every text field in the same language as the listing (usually German).
 
@@ -90,6 +91,7 @@ MAX_TOKENS = 16000
 class AnalysisInput:
     text: str
     images: list[bytes] = field(default_factory=list)
+    documents: list[tuple[str, bytes]] = field(default_factory=list)  # (name, PDF)
 
 
 @dataclass
@@ -115,13 +117,28 @@ def build_request(analysis_input: AnalysisInput, model: str) -> dict:
         }
         for image in analysis_input.images
     ]
+    pdfs = [
+        {
+            "type": "document",
+            "title": name,
+            "source": {
+                "type": "base64",
+                "media_type": "application/pdf",
+                "data": base64.standard_b64encode(data).decode("ascii"),
+            },
+        }
+        for name, data in analysis_input.documents
+    ]
     request = {
         "model": model,
         "max_tokens": MAX_TOKENS,
         "system": SYSTEM,
         "output_config": {"effort": "high", "format": {"type": "json_schema", "schema": SCHEMA}},
         "messages": [
-            {"role": "user", "content": [*images, {"type": "text", "text": analysis_input.text}]}
+            {
+                "role": "user",
+                "content": [*pdfs, *images, {"type": "text", "text": analysis_input.text}],
+            }
         ],
     }
     if model in FALLBACK_MODELS:
