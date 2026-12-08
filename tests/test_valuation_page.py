@@ -1,6 +1,7 @@
 import datetime as dt
 
 import pytest
+from django.utils import timezone
 
 from nestlog.core.analysis import analyse_house, run_pending_analyses
 from nestlog.core.land_prices import update_land_prices
@@ -178,7 +179,8 @@ def test_answer_syntax_leaking_into_a_reason_is_cut_off(alex, house, analyst):
 
 
 def test_an_asking_price_far_above_the_estimate_stays_inside_the_box(alex, house, analyst):
-    alex.post(f"/houses/{house.pk}/prices/", {"price": "1100000", "date": "08.12.2026"})
+    today = f"{timezone.localdate():%d.%m.%Y}"  # not older than the price the house began with
+    alex.post(f"/houses/{house.pk}/prices/", {"price": "1100000", "date": today})
     analyse_house(house)
 
     valuation = panel(alex, house)
