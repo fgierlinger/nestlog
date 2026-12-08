@@ -54,25 +54,33 @@ def update_land_prices(today: dt.date) -> None:
         try:
             status, body = willhaben.http_get(URL.format(year=year))
         except OSError as error:
-            log.warning("Land prices %s: %s", year, error)
+            _failed(year, f"could not be downloaded: {error}")
             return
         if status == 404:
             continue
         if status != 200:
-            log.warning("Land prices %s: HTTP %s", year, status)
+            _failed(year, f"could not be downloaded: HTTP {status}")
             return
         try:
             rows = parse_land_prices(body)
         except LandPriceFormatError as error:
-            log.warning("Land prices %s could not be read: %s", year, error)
-            LandPriceImport.objects.create(year=year, error=str(error))
+            _failed(year, f"could not be read: {error}")
             return
         with transaction.atomic():
             LandPrice.objects.all().delete()
             LandPrice.objects.bulk_create(LandPrice(year=year, **vars(r)) for r in rows)
             LandPriceImport.objects.create(year=year, rows=len(rows))
+            LandPriceImport.objects.exclude(error="").delete()
         log.info("Imported %d land prices for %s", len(rows), year)
         return
+    # Got through, nothing new published: earlier problems are over.
+    LandPriceImport.objects.exclude(error="").delete()
+
+
+def _failed(year: int, error: str) -> None:
+    """Shown on the Admin page until a later check gets through."""
+    log.warning("Land prices %s %s", year, error)
+    LandPriceImport.objects.create(year=year, error=error)
 
 
 def parse_land_prices(data: bytes) -> list[Row]:
