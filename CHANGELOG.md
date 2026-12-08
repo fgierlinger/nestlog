@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.19.0 (2026-12-08)
+
+### Feat
+
+- keep the makler's contact on each house (#32)
+
 ## v0.18.0 (2026-12-08)
 
 ### Feat
