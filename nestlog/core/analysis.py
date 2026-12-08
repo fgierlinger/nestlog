@@ -17,7 +17,7 @@ from nestlog.core.valuation import land_price_for
 
 log = logging.getLogger(__name__)
 
-MAX_PHOTOS = 20
+MAX_PHOTOS = 40  # our photos first, then ✦ document images, then the listing
 MAX_MAILS = 20
 MAIL_CHARACTERS = 4000
 WILLHABEN = "no-reply@willhaben.at"
@@ -204,8 +204,14 @@ def collect_input(house: House) -> tuple[AnalysisInput, dict]:
         listed = "\n".join(f"- {r.summary}" for r in read)
         parts.append("## Documents (attached as files)\n" + listed)
 
+    entries = list(house.entries.order_by("at", "id").prefetch_related("photos"))
+    if entries:
+        parts.append("## Our notes (oldest first)\n\n" + "\n\n".join(_entry(e) for e in entries))
+    ours = [shot for entry in reversed(entries) for shot in entry.photos.all()][:MAX_PHOTOS]
+    photos = [p for p in (_downscaled(shot.file) for shot in ours) if p]
+
     snapshot = house.listing_snapshot
-    photos = [image for image in starred_images if image]
+    photos += [image for image in starred_images if image][: MAX_PHOTOS - len(photos)]
     if snapshot:
         listing_facts = _lines(sorted(snapshot.facts.items()))
         parts.append(
@@ -232,6 +238,8 @@ def collect_input(house: House) -> tuple[AnalysisInput, dict]:
         "documents": [r.summary for r in read],
         "document_ids": [r.document.pk for r in plan],
         "not_read": not_read,
+        "entry_ids": [e.pk for e in entries],
+        "our_photos": len(ours),
     }
     analysis_input = AnalysisInput(text="\n\n".join(parts), images=photos, documents=pdfs)
     return analysis_input, inputs
@@ -249,6 +257,13 @@ def _mail(mail) -> str:
     text = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith(">"))
     text = text.strip()[:MAIL_CHARACTERS]
     return f"### {mail.date:%d.%m.%Y} ({who})\nSubject: {mail.subject}\n\n{text}"
+
+
+def _entry(entry) -> str:
+    who = entry.author.username if entry.author else "one of us"
+    photos = f" ({entry.photos.count()} photos attached)" if entry.photos.all() else ""
+    when = f"{timezone.localtime(entry.at):%d.%m.%Y %H:%M}"
+    return f"### {when} · {entry.title} ({who}){photos}\n\n{entry.text}"
 
 
 def _lines(pairs) -> str:

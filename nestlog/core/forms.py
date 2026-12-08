@@ -1,7 +1,7 @@
 from django import forms
 
 from nestlog.core.listings import willhaben_listing_id
-from nestlog.core.models import House, LandPrice, PricePoint, SearchProfile
+from nestlog.core.models import Entry, House, LandPrice, PricePoint, SearchProfile
 
 
 class StyledForm:
@@ -145,3 +145,27 @@ class SearchProfileForm(StyledForm, forms.ModelForm):
                 "comfortable_price", "The comfortable price cannot be above the maximum."
             )
         return data
+
+
+class EntryForm(StyledForm, forms.ModelForm):
+    """A call, viewing or note; photos come as files next to it."""
+
+    class Meta:
+        model = Entry
+        fields = ["kind", "house", "at", "with_whom", "text"]
+        widgets = {
+            "kind": forms.RadioSelect,
+            "at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+            "text": forms.Textarea(attrs={"rows": 6}),
+        }
+        labels = {"with_whom": "With / who was there"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current = self.instance.house_id or self.initial.get("house")
+        open_houses = House.objects.exclude(status__in=[House.Status.REJECTED, House.Status.BOUGHT])
+        self.fields["house"].queryset = (
+            open_houses | House.objects.filter(pk=current) if current else open_houses
+        ).order_by("title")
+        self.fields["house"].empty_label = "Choose a house…"
+        self.fields["kind"].widget.attrs["class"] = "seg-radio"

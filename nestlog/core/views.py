@@ -17,6 +17,7 @@ from nestlog.core import (
     backup,
     decisions,
     documents,
+    entries,
     facts,
     health,
     intake,
@@ -27,6 +28,7 @@ from nestlog.core import (
 from nestlog.core.forms import (
     AddHouseForm,
     EditHouseForm,
+    EntryForm,
     PasteLinkForm,
     PhotoForm,
     PriceForm,
@@ -36,6 +38,8 @@ from nestlog.core.listings import willhaben_listing_id
 from nestlog.core.models import (
     Analysis,
     Document,
+    Entry,
+    EntryPhoto,
     House,
     JobRun,
     LandPrice,
@@ -160,6 +164,71 @@ def house_address(request, pk):
             house.dismissed_address = found["address"]
             house.save(update_fields=["dismissed_address"])
     return redirect("house", pk=house.pk)
+
+
+@login_required
+def new_entry(request):
+    initial = {"at": timezone.localtime().replace(second=0, microsecond=0)}
+    if request.GET.get("house"):
+        initial["house"] = request.GET["house"]
+    if request.GET.get("kind") in Entry.Kind.values:
+        initial["kind"] = request.GET["kind"]
+    form = EntryForm(request.POST or None, initial=initial)
+    return _save_entry(request, form, created=True)
+
+
+@login_required
+def edit_entry(request, pk):
+    entry = get_object_or_404(Entry, pk=pk)
+    form = EntryForm(request.POST or None, instance=entry)
+    return _save_entry(request, form, created=False)
+
+
+def _save_entry(request, form, created):
+    photo_error = ""
+    if request.method == "POST" and form.is_valid():
+        uploads = request.FILES.getlist("photos")
+        removing = [int(pk) for pk in request.POST.getlist("remove") if pk.isdigit()]
+        keeping = 0 if created else form.instance.photos.exclude(pk__in=removing).count()
+        try:
+            entries.check_photos(uploads, keeping)
+        except entries.PhotoError as error:
+            photo_error = str(error)
+        else:
+            entry = form.save(commit=False)
+            if created:
+                entry.author = request.user
+            else:
+                entry.edited_by = request.user
+            entry.save()
+            if not created:
+                entries.remove_photos(entry, removing)
+            entries.add_photos(entry, uploads)
+            entries.move_status(entry)
+            return redirect(f"{reverse('house', args=[entry.house_id])}#timeline")
+    context = {
+        "form": form,
+        "entry": None if created else form.instance,
+        "photo_error": photo_error,
+    }
+    return render(request, "nestlog/entry_form.html", context)
+
+
+@login_required
+def delete_entry(request, pk):
+    entry = get_object_or_404(Entry, pk=pk)
+    house = entry.house_id
+    if request.method == "POST":
+        entries.delete(entry)
+        messages.info(request, "Entry deleted.")
+    return redirect(f"{reverse('house', args=[house])}#timeline")
+
+
+@login_required
+def entry_photo(request, pk):
+    shot = get_object_or_404(EntryPhoto, pk=pk)
+    file = shot.thumb if request.GET.get("thumb") else shot.file
+    return FileResponse(file.open("rb"), content_type="image/jpeg")
 
 
 @login_required
@@ -402,7 +471,12 @@ def _read_summary(done) -> str:
     if "mail_ids" not in inputs:
         return ""
     parts = ["listing"] if inputs.get("snapshot") else []
-    for count, word in [(inputs["mails"], "mail"), (len(inputs["documents"]), "document")]:
+    counted = [
+        (inputs["mails"], "mail"),
+        (len(inputs["documents"]), "document"),
+        (len(inputs.get("entry_ids", [])), "note"),
+    ]
+    for count, word in counted:
         if count:
             parts.append(f"{count} {word}{'s' if count != 1 else ''}")
     return ", ".join(parts) or "facts and criteria only"
@@ -415,7 +489,9 @@ def _new_since(house, done) -> str:
     seen_mails, seen_docs = set(done.inputs["mail_ids"]), set(done.inputs["document_ids"])
     mails = [m for m in analyses.analysable_mails(house) if m.pk not in seen_mails]
     new_docs = [r for r in documents.reading_plan(house) if r.document.pk not in seen_docs]
-    counts = [(len(mails), "mail"), (len(new_docs), "document")]
+    seen_entries = set(done.inputs.get("entry_ids", []))
+    new_entries = house.entries.exclude(pk__in=seen_entries).count()
+    counts = [(len(mails), "mail"), (len(new_docs), "document"), (new_entries, "note")]
     return ", ".join(f"{n} {word}{'s' if n != 1 else ''}" for n, word in counts if n)
 
 

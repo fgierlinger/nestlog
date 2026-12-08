@@ -102,8 +102,8 @@ def test_the_model_sees_the_listing_photos_downscaled(house, analyst, listing): 
     assert Image.open(io.BytesIO(images[0])).format == "JPEG"
 
 
-def test_at_most_20_photos_are_sent(alex, analyst, willhaben):
-    many = [f"https://cache.willhaben.at/mmo/0/1/{i}.jpg" for i in range(25)]
+def test_at_most_40_photos_are_sent(alex, analyst, willhaben):
+    many = [f"https://cache.willhaben.at/mmo/0/1/{i}.jpg" for i in range(45)]
     willhaben[URL] = (200, listing_page(photos=many).encode())
     big = io.BytesIO()
     Image.new("RGB", (3000, 2000), "green").save(big, "JPEG")
@@ -115,7 +115,7 @@ def test_at_most_20_photos_are_sent(alex, analyst, willhaben):
     analyse_house(House.objects.get())
 
     images = analyst.inputs[0].images
-    assert len(images) == 20
+    assert len(images) == 40
     assert max(Image.open(io.BytesIO(images[0])).size) == 1024
 
 

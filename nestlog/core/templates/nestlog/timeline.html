@@ -1,5 +1,5 @@
 {% load nestlog %}<section class="panel" id="timeline">
-  <h2>Timeline</h2>
+  <div class="panel-head"><h2>Timeline</h2><a class="btn ghost" href="{% url 'new_entry' %}?house={{ house.pk }}">+ Log</a></div>
   <nav class="filter-row" aria-label="Show in the timeline">
     <a href="?#timeline"{% if not timeline_group %} aria-current="true"{% endif %}>All</a>
     {% for key, label in timeline_groups.items %}<a href="?timeline={{ key }}#timeline"{% if timeline_group == key %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
@@ -27,6 +27,16 @@
         {% endif %}
       </div>
     </details>
+    {% endwith %}{% elif e.kind == "entry" %}{% with entry=e.item %}
+    <div class="tl entry {{ entry.kind }}">
+      <span class="ico" aria-hidden="true">{% if entry.kind == "call" %}☎{% elif entry.kind == "viewing" %}⌂{% else %}✎{% endif %}</span>
+      <div>
+        <div class="h"><b>{{ e.title }}</b><span class="when">{{ e.at|date:"d.m.Y, H:i" }}</span></div>
+        <div class="small muted">{{ e.who }} · <a href="{% url 'edit_entry' entry.pk %}">Edit</a></div>
+        <div class="body">{{ e.body|linebreaksbr }}</div>
+        {% if entry.photos.all %}<div class="entry-thumbs">{% for shot in entry.photos.all %}<a href="{% url 'entry_photo' shot.pk %}" target="_blank" rel="noopener"><img src="{% url 'entry_photo' shot.pk %}?thumb=1" alt="Photo {{ forloop.counter }}" loading="lazy"></a>{% endfor %}</div>{% endif %}
+      </div>
+    </div>
     {% endwith %}{% else %}
     <div class="tl {{ e.kind }}">
       <span class="ico" aria-hidden="true">{% if e.kind == "price" %}€{% elif e.kind == "vote" %}✋{% else %}➜{% endif %}</span>

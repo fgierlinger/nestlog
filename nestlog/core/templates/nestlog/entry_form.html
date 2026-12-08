@@ -1,0 +1,34 @@
+{% extends "nestlog/base.html" %}
+{% block title %}{% if entry %}Edit entry{% else %}Log a call, viewing or note{% endif %} · nestlog{% endblock %}
+{% block content %}
+{% with house=form.instance.house %}
+<a class="back" href="{% if entry %}{% url 'house' entry.house_id %}#timeline{% else %}{% url 'houses' %}{% endif %}">← {% if entry %}{{ entry.house.title }}{% else %}Houses{% endif %}</a>
+{% endwith %}
+<div class="page-head"><div><h1>{% if entry %}Edit {{ entry.get_kind_display|lower }}{% else %}Log a call, viewing or note{% endif %}</h1></div></div>
+<form class="narrow panel form-grid" method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <fieldset class="seg" aria-label="Kind">{% for radio in form.kind %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</fieldset>
+  {% include "nestlog/field.html" with field=form.house %}
+  <div class="form-grid two">
+    {% include "nestlog/field.html" with field=form.at %}
+    {% include "nestlog/field.html" with field=form.with_whom %}
+  </div>
+  {% include "nestlog/field.html" with field=form.text %}
+  <label class="field"><span>Photos (up to 30)</span>
+    <input class="input" type="file" name="photos" accept="image/*" multiple>
+    {% if photo_error %}<span class="field-error" role="alert">{{ photo_error }}</span>{% endif %}
+  </label>
+  {% if entry and entry.photos.all %}
+  <fieldset class="entry-photos"><legend class="small muted">Tick to remove</legend>
+    {% for shot in entry.photos.all %}<label><input type="checkbox" name="remove" value="{{ shot.pk }}"><img src="{% url 'entry_photo' shot.pk %}?thumb=1" alt="" loading="lazy"></label>{% endfor %}
+  </fieldset>
+  {% endif %}
+  <div class="actions"><button class="btn primary" type="submit">Save to timeline</button></div>
+  <p class="small muted">Entries and their photos go into the next analysis of this house.</p>
+</form>
+{% if entry %}
+<form class="narrow" method="post" action="{% url 'delete_entry' entry.pk %}" onsubmit="return confirm('Delete this entry and its photos?')">{% csrf_token %}
+  <button class="btn ghost danger" type="submit">Delete entry</button>
+</form>
+{% endif %}
+{% endblock %}
