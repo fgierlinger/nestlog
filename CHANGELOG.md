@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.10.0 (2026-12-08)
+
+### Feat
+
+- show when land prices were imported and last checked (#18)
+
 ## v0.9.2 (2026-12-08)
 
 ### Fix
