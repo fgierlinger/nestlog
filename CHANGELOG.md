@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.18.0 (2026-12-08)
+
+### Feat
+
+- fill key facts, price and address from mails and documents (#30)
+
 ## v0.17.0 (2026-12-08)
 
 ### Feat
