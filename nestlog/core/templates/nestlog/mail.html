@@ -19,7 +19,7 @@
   {% endif %}
   {% if not mail.house %}
   <form class="assign" method="post" action="{% url 'house_from_mail' mail.pk %}">{% csrf_token %}
-    <button class="btn" type="submit">New house from this mail</button>
+    <button class="btn new-house" type="submit">New house from this mail</button>
   </form>
   </div>
   {% endif %}
