@@ -205,7 +205,15 @@ details.more[open] summary { margin-bottom: 10px; }
 .range { position: relative; height: 36px; margin: 8px 6px 4px; }
 .range .bar { position: absolute; top: 14px; height: 8px; border-radius: 4px; background: var(--good-soft); border: 1px solid var(--good); }
 .range .ask { position: absolute; top: 6px; width: 2px; height: 24px; background: var(--ink); }
+.range::before { content: ""; position: absolute; left: 0; right: 0; top: 17px; height: 2px; border-radius: 1px; background: var(--line); }
+.range .bar { min-width: 6px; }
 .range .ask span { position: absolute; top: -18px; transform: translateX(-50%); font-size: .7rem; font-weight: 600; white-space: nowrap; }
-.range-scale { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); text-align: center; }
+.range .ask.start span { transform: none; }
+.range .ask.end span { transform: translateX(calc(-100% + 2px)); }
+.range-scale { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0; font-family: var(--font-mono); font-size: .72rem; color: var(--muted); }
+.range-scale:has(> span:only-child) { justify-content: center; }
+.range-scale .edge { flex: none; }
+.calc .nowrap { white-space: nowrap; }
+@media (max-width: 520px) { .range-scale .edge { display: none; } .range-scale { justify-content: center; } }
 .pill.good { background: var(--good-soft); color: var(--good); }
 .warn-text { color: var(--warn); }

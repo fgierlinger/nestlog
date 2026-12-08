@@ -125,6 +125,22 @@ def _decimal(value) -> Decimal | None:
     return None if value is None else Decimal(str(value))
 
 
+def _proposed(value, at_most=None) -> Decimal | None:
+    """A number the LLM proposed, or None when it cannot be right (0, negative, too big)."""
+    value = _decimal(value)
+    if value is None or value <= 0 or (at_most is not None and value > at_most):
+        return None
+    return value
+
+
+# The model sometimes keeps writing the answer's JSON inside a text: '…","key":2500}'.
+LEAKED_SYNTAX = re.compile(r'"\s*,\s*"\w+"\s*:.*\Z', re.DOTALL)
+
+
+def _reason(text) -> str:
+    return LEAKED_SYNTAX.sub("", text or "").strip()
+
+
 def valuation_for(house) -> dict:
     """Everything the "Estimated value" panel shows: assumptions, estimate, range."""
     done = house.analyses.filter(state=Analysis.State.DONE).first()
@@ -139,18 +155,18 @@ def valuation_for(house) -> dict:
     else:
         land = Assumption(
             "land_price",
-            _decimal(proposed.get("land_price_eur_m2")),
-            proposed.get("land_price_reason", ""),
+            _proposed(proposed.get("land_price_eur_m2")),
+            _reason(proposed.get("land_price_reason")),
         )
     cost = Assumption(
         "construction_cost",
-        _decimal(proposed.get("construction_cost_eur_m2")),
-        proposed.get("construction_cost_reason", ""),
+        _proposed(proposed.get("construction_cost_eur_m2")),
+        _reason(proposed.get("construction_cost_reason")),
     )
     factor = Assumption(
         "condition_factor",
-        _decimal(proposed.get("condition_factor")),
-        proposed.get("condition_factor_reason", ""),
+        _proposed(proposed.get("condition_factor"), at_most=1),
+        _reason(proposed.get("condition_factor_reason")),
     )
     for assumption in (land, cost, factor):
         o = overrides.get(assumption.key)
@@ -168,10 +184,15 @@ def valuation_for(house) -> dict:
                 max(result.high, asking) * Decimal("1.05"),
             )
             position = lambda n: float((Decimal(n) - lo) / (hi - lo) * 100)  # noqa: E731
+            ask = round(position(asking), 1)
             context["bar"] = {
                 "left": round(position(result.low), 1),
                 "right": round(100 - position(result.high), 1),
-                "ask": round(position(asking), 1),
+                "ask": ask,
+                # Near an edge the label hangs inwards so it stays inside the box.
+                "align": "start" if ask < 25 else "end" if ask > 75 else "",
+                "min": _euros(lo),
+                "max": _euros(hi),
             }
     return context
 

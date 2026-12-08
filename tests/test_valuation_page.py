@@ -148,3 +148,42 @@ def test_htmx_gets_just_the_panel_back(alex, house, analyst):
     assert response.status_code == 200
     assert response.text.lstrip().startswith('<section class="panel" id="valuation"')
     assert "€ 260.000" in response.text
+
+
+def test_an_impossible_proposal_counts_as_missing(alex, house, analyst):
+    analyst.reply = {
+        **analyst.reply,
+        "valuation": {**analyst.reply["valuation"], "construction_cost_eur_m2": 0},
+    }
+    analyse_house(house)
+
+    valuation = panel(alex, house)
+
+    assert "Waiting for: construction cost" in valuation
+    assert "€ 0<" not in valuation
+
+
+def test_answer_syntax_leaking_into_a_reason_is_cut_off(alex, house, analyst):
+    reason = 'Hoher Modernisierungsbedarf.","construction_cost_eur_m2":2500}'
+    analyst.reply = {
+        **analyst.reply,
+        "valuation": {**analyst.reply["valuation"], "condition_factor_reason": reason},
+    }
+    analyse_house(house)
+
+    valuation = panel(alex, house)
+
+    assert "Hoher Modernisierungsbedarf." in valuation
+    assert "construction_cost_eur_m2" not in valuation
+
+
+def test_an_asking_price_far_above_the_estimate_stays_inside_the_box(alex, house, analyst):
+    alex.post(f"/houses/{house.pk}/prices/", {"price": "1100000", "date": "08.12.2026"})
+    analyse_house(house)
+
+    valuation = panel(alex, house)
+
+    assert '<div class="ask end"' in valuation
+    assert "asking € 1.100.000" in valuation
+    for text in ["€ 363.960", "estimate € 383.116 – € 449.744", "€ 1.155.000"]:
+        assert text in valuation, text

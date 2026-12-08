@@ -18,20 +18,21 @@ SCHEMA = {
         "valuation": {
             "type": "object",
             "properties": {
-                "land_price_eur_m2": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+                # Each reason before its number: the model reasons first, then commits.
                 "land_price_reason": {"type": "string"},
-                "construction_cost_eur_m2": {"type": "number"},
+                "land_price_eur_m2": {"anyOf": [{"type": "number"}, {"type": "null"}]},
                 "construction_cost_reason": {"type": "string"},
-                "condition_factor": {"type": "number"},
+                "construction_cost_eur_m2": {"type": "number"},
                 "condition_factor_reason": {"type": "string"},
+                "condition_factor": {"type": "number"},
             },
             "required": [
-                "land_price_eur_m2",
                 "land_price_reason",
-                "construction_cost_eur_m2",
+                "land_price_eur_m2",
                 "construction_cost_reason",
-                "condition_factor",
+                "construction_cost_eur_m2",
                 "condition_factor_reason",
+                "condition_factor",
             ],
             "additionalProperties": False,
         },
@@ -68,7 +69,8 @@ the information shows a way around it.
 - verdict_explanation: the reasoning against each relevant criterion.
 
 - valuation: assumptions for a simplified Sachwert estimate (land value + building \
-value), each with a short reason:
+value). Each reason is one short phrase (at most about 15 words) that names the basis \
+for the number, and the number must match it:
   - construction_cost_eur_m2: what building this house new would cost per m² of living \
 area, for its type and standard in its region today.
   - condition_factor: the share of that new-build value the existing building still has \

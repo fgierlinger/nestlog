@@ -5,10 +5,12 @@
     {% if bar %}
     <div class="range" aria-label="Estimate range and asking price">
       <div class="bar" style="left:{{ bar.left|stringformat:'s' }}%;right:{{ bar.right|stringformat:'s' }}%"></div>
-      <div class="ask" style="left:{{ bar.ask|stringformat:'s' }}%"><span>asking {{ asking|eur }}</span></div>
+      <div class="ask{% if bar.align %} {{ bar.align }}{% endif %}" style="left:{{ bar.ask|stringformat:'s' }}%"><span>asking {{ asking|eur }}</span></div>
     </div>
+    <p class="range-scale"><span class="edge">{{ bar.min|eur }}</span><span>estimate {{ estimate.low|eur }} – {{ estimate.high|eur }}</span><span class="edge">{{ bar.max|eur }}</span></p>
+    {% else %}
+    <p class="range-scale"><span>estimate {{ estimate.low|eur }} – {{ estimate.high|eur }}</span></p>
     {% endif %}
-    <p class="range-scale">estimate {{ estimate.low|eur }} – {{ estimate.high|eur }}</p>
   {% else %}
     <p class="muted small">Waiting for: {{ estimate.missing|join:", " }}. Plot and living area come from the key facts (Edit); construction cost and condition factor from the analysis.</p>
   {% endif %}
