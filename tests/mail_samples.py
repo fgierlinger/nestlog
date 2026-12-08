@@ -38,6 +38,7 @@ def makler_reply(
     message_id="<2002.77@immo.example>",
     date=dt.datetime(2026, 11, 26, 7, 57, tzinfo=dt.UTC),
     attachments=(("Expose Beispielgasse.pdf", b"%PDF-1.4 invented"),),
+    extra="",
 ) -> bytes:
     """A makler's answer with the exposé attached."""
     mail = EmailMessage()
@@ -50,6 +51,7 @@ def makler_reply(
     mail.set_content(
         "<p>Sehr geehrte Damen und Herren,</p>"
         "<p>vielen Dank f&uuml;r Ihr Interesse. Anbei erhalten Sie das Expos&eacute;.</p>"
+        f"<p>{extra}</p>"
         "<p>Mit freundlichen Gr&uuml;&szlig;en<br>Maria Muster</p>",
         subtype="html",
     )
