@@ -36,6 +36,18 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 DATA_DIR = Path(env("DATA_DIR", str(BASE_DIR / "data")))
 
+# Mail intake (docs/mail.md). Without a host, nestlog reads no mail.
+IMAP_HOST = env("IMAP_HOST", "")
+IMAP_PORT = int(env("IMAP_PORT", "") or 0)  # 0: 993 for ssl, 143 for starttls
+IMAP_TLS = (env("IMAP_TLS", "") or "ssl").lower()  # ssl | starttls
+IMAP_USER = env("IMAP_USER", "")
+IMAP_PASSWORD = env("IMAP_PASSWORD", "")
+IMAP_FOLDER = env("IMAP_FOLDER", "") or "INBOX"
+IMAP_TLS_VERIFY = (env("IMAP_TLS_VERIFY", "") or "true").lower() != "false"
+IMAP_TLS_FINGERPRINT = env("IMAP_TLS_FINGERPRINT", "")
+# Our own inquiry addresses: mails from them are ours (sent), the rest received.
+INQUIRY_ADDRESSES = env_list("INQUIRY_ADDRESSES")
+
 # LLM analysis. Without an API key, nestlog works but makes no analyses.
 LLM_PROVIDER = env("LLM_PROVIDER", "anthropic")
 LLM_API_KEY = env("LLM_API_KEY", "")
@@ -77,6 +89,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "nestlog.core.context.inbox",
             ],
         },
     },

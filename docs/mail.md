@@ -1,0 +1,172 @@
+# Mail intake
+
+nestlog reads the mails about your houses from **one IMAP folder**: willhaben's
+copy of each inquiry, the makler's answers, and the mails you send. It stores
+each mail once, as the original `.eml` file in the data volume, and shows it in
+the **Inbox** until it belongs to a house.
+
+* It only reads. It never marks a mail as read, moves or deletes it; the
+  mailbox stays the original and a backup.
+* The scheduler checks the folder **every 5 minutes**.
+* **Admin** shows how the last check went, for example
+  `Mail: last check 08.12.2026 14:05 · 312 mails · 4 unassigned`, or why it
+  failed (server unreachable, sign-in failed, certificate changed).
+* Without `NESTLOG_IMAP_HOST`, nestlog reads no mail; everything else works.
+
+Matching mails to houses (willhaben code, reply thread, listing title, known
+makler) comes in a later version; until then every mail waits in the Inbox and
+is assigned with "Assign to".
+
+## 1. Inquiry addresses and the folder
+
+1. Use one or more addresses only for listing inquiries, for example
+   `inquiries@example.org`. An alias, plus-addressing or a catch-all domain all
+   work.
+2. Create a **filter** in your mailbox that moves every mail **to or from**
+   these addresses into one folder, for example `nestlog`. "From" catches the
+   mails you send, so both sides of a conversation are logged.
+3. When you write to a makler, BCC an inquiry address. Send yourself one test
+   mail that way and check that the copy lands in the folder; whether a filter
+   sees BCC copies differs between providers.
+4. Move older inquiry mails into the folder once by hand, so nestlog also picks
+   up the houses you already asked about.
+
+## 2. Settings
+
+Set these in the stack's `.env` (in Dockge: the environment of the stack).
+
+| Variable | Meaning |
+| --- | --- |
+| `NESTLOG_IMAP_HOST` | IMAP server, e.g. `imap.gmail.com` or the Bridge service name |
+| `NESTLOG_IMAP_PORT` | Optional; default 993 for `ssl`, 143 for `starttls` |
+| `NESTLOG_IMAP_TLS` | `ssl` (default; encrypted from the start) or `starttls` (encryption is switched on after connecting; Proton Mail Bridge) |
+| `NESTLOG_IMAP_USER`, `NESTLOG_IMAP_PASSWORD` | Sign-in. Use an app password where the provider offers one, never your main password |
+| `NESTLOG_IMAP_FOLDER` | The folder from step 1, as the server names it; default `INBOX` |
+| `NESTLOG_IMAP_TLS_VERIFY` | `false` accepts any certificate. Only for a server on a private network, e.g. Bridge in the same stack |
+| `NESTLOG_IMAP_TLS_FINGERPRINT` | Instead of `TLS_VERIFY=false`: accept exactly this certificate, `sha256:AB:CD:…` |
+| `NESTLOG_INQUIRY_ADDRESSES` | Your inquiry addresses, comma-separated. Mails from them are shown as sent |
+
+### Certificates
+
+With a normal provider (Gmail, Fastmail, your own server with a real
+certificate) leave both TLS settings unset: the certificate is checked as usual.
+
+A self-signed certificate, as Proton Mail Bridge uses, fails that check. Choose
+one:
+
+* **`NESTLOG_IMAP_TLS_VERIFY=false`**: accepts any certificate. Fine when the
+  connection never leaves the Docker network of the stack.
+* **A pinned fingerprint**: accepts only that certificate and refuses a
+  different one. To find it, set
+  `NESTLOG_IMAP_TLS_FINGERPRINT=sha256:00`, redeploy, and wait for the next
+  check: Admin then says which fingerprint the server showed. Check that it is
+  the one you expect, copy it into the setting and redeploy. When the Bridge is
+  set up again, its certificate changes and Admin tells you.
+
+## Proton Mail
+
+Proton offers IMAP only through **Proton Mail Bridge**, which needs a **paid**
+Proton plan. Bridge signs in to Proton once, keeps the session in its own
+volume, and offers the mailbox over IMAP with a password it generates; nestlog
+never sees your Proton password.
+
+There is no official Bridge image. A widely used community image is
+[`shenxn/protonmail-bridge`](https://hub.docker.com/r/shenxn/protonmail-bridge);
+pin a version tag from its Docker Hub page. Add it as a third service to the
+stack. It needs **no published ports**: nestlog reaches it by its service name
+on the stack's own network.
+
+```yaml
+services:
+  # web and scheduler as in deployment.md
+  protonmail-bridge:
+    image: shenxn/protonmail-bridge:<version>   # pin a tag
+    volumes: [protonmail:/root]
+    restart: unless-stopped
+volumes:
+  data:
+  protonmail:
+```
+
+**Sign in once**, in a terminal on the host, in the stack's directory (Dockge:
+the folder of the stack, usually `/opt/stacks/nestlog`):
+
+```sh
+docker compose run --rm protonmail-bridge init
+```
+
+Wait for the Bridge prompt, then:
+
+1. `login`, and follow the questions (Proton user name, password, 2FA code).
+   You type them into the Bridge only.
+2. `info`: shows the IMAP **user name and password** the Bridge generated, and
+   its IMAP security (STARTTLS).
+3. `exit`, then start the stack again (`docker compose up -d`, or Deploy in
+   Dockge).
+
+**In Proton** (web app, Settings → Filters): add a filter with the conditions
+"recipient is" and "sender is" each inquiry address ("if any condition is met")
+and the action "move to folder" `nestlog`. Over IMAP, Proton folders are called
+`Folders/<name>`, labels `Labels/<name>`.
+
+**Settings:**
+
+```sh
+NESTLOG_IMAP_HOST=protonmail-bridge
+NESTLOG_IMAP_TLS=starttls
+NESTLOG_IMAP_USER=<user name from info>
+NESTLOG_IMAP_PASSWORD=<password from info>
+NESTLOG_IMAP_FOLDER=Folders/nestlog
+NESTLOG_IMAP_TLS_VERIFY=false              # or a pinned fingerprint, see above
+NESTLOG_INQUIRY_ADDRESSES=inquiries@example.org
+```
+
+## Gmail
+
+1. Turn on **2-Step Verification** for the Google account. Without it, Google
+   offers no app passwords.
+2. Create an **app password** at <https://myaccount.google.com/apppasswords>
+   (name it "nestlog"). Google shows it once.
+3. In Gmail: Settings → See all settings → Forwarding and POP/IMAP → **Enable
+   IMAP**.
+4. Create a **filter** with "Has the words"
+   `to:inquiries@example.org OR from:inquiries@example.org`, action **Apply the
+   label** `nestlog`. Over IMAP, every label is a folder.
+
+```sh
+NESTLOG_IMAP_HOST=imap.gmail.com
+NESTLOG_IMAP_TLS=ssl
+NESTLOG_IMAP_USER=you@gmail.com
+NESTLOG_IMAP_PASSWORD=<app password, without spaces>
+NESTLOG_IMAP_FOLDER=nestlog
+NESTLOG_INQUIRY_ADDRESSES=inquiries@example.org
+```
+
+Google may not offer app passwords for work accounts (Google Workspace, when
+the administrator disallows them) or accounts under Advanced Protection.
+
+## Other providers
+
+Any provider that allows IMAP with a password or app password works the same
+way: host, `NESTLOG_IMAP_TLS=ssl`, user, app password, folder. For example
+Fastmail (`imap.fastmail.com`, app password), mailbox.org, Posteo, or your own
+mail server.
+
+**Not supported:** Outlook.com, Hotmail and Microsoft 365. Since
+September 2024 Microsoft accepts only OAuth sign-in for IMAP, no passwords or
+app passwords. A workaround is to forward the inquiry mails to a mailbox that
+offers IMAP.
+
+## When something fails
+
+Admin shows the reason next to the mail line:
+
+| Admin says | Check |
+| --- | --- |
+| Cannot reach the mail server | Host and port; is the Bridge container running? |
+| Sign-in failed | User and (app) password; for Bridge, the values from `info` |
+| Folder '…' not found on the server | The folder name as the server calls it (`Folders/nestlog` on Proton) |
+| Secure connection failed: … CERTIFICATE_VERIFY_FAILED | A self-signed certificate: see [Certificates](#certificates) |
+| The mail server's certificate has the fingerprint … | The certificate changed (e.g. Bridge set up again): check and update the pin |
+
+The scheduler log (`docker compose logs scheduler`) has the details.

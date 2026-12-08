@@ -49,7 +49,7 @@ a house whose analysis waits more than two minutes says that the scheduler has
 not picked it up.
 
 Both services run the same image and share one data volume:
-`db.sqlite3`, `photos/`, `listing-photos/`, later `mails/`, `documents/` and
+`db.sqlite3`, `photos/`, `listing-photos/`, `mails/`, later `documents/` and
 `backups/`. The web service applies database migrations on start; the
 scheduler waits for them.
 
@@ -74,11 +74,10 @@ read.
 | `NESTLOG_CSRF_TRUSTED_ORIGINS` | Full origins behind a TLS proxy, e.g. `https://nestlog.example.org`; needed for logins |
 | `NESTLOG_DATA_DIR` | Data directory; `/data` in the image |
 | `NESTLOG_DEBUG` | `true` only for local development |
-| `NESTLOG_IMAP_HOST`, `NESTLOG_IMAP_PORT` | *Planned.* IMAP server |
-| `NESTLOG_IMAP_USER`, `NESTLOG_IMAP_PASSWORD` | *Planned.* IMAP credentials (an app password where possible) |
-| `NESTLOG_IMAP_FOLDER` | *Planned.* Folder the mail rule files inquiry mails into |
-| `NESTLOG_IMAP_TLS` | *Planned.* `ssl`, `starttls` or `none` (only for a bridge on a private network) |
-| `NESTLOG_INQUIRY_ADDRESSES` | *Planned.* Comma-separated inquiry addresses, used to tell incoming from outgoing mail |
+| `NESTLOG_IMAP_HOST`, `NESTLOG_IMAP_PORT`, `NESTLOG_IMAP_TLS` | Mail server; without a host, nestlog reads no mail. See [mail.md](mail.md) |
+| `NESTLOG_IMAP_USER`, `NESTLOG_IMAP_PASSWORD`, `NESTLOG_IMAP_FOLDER` | Sign-in (an app password where possible) and the folder to read |
+| `NESTLOG_IMAP_TLS_VERIFY`, `NESTLOG_IMAP_TLS_FINGERPRINT` | For a self-signed certificate (Proton Mail Bridge): accept any, or exactly this one |
+| `NESTLOG_INQUIRY_ADDRESSES` | Your inquiry addresses, comma-separated; mails from them count as sent |
 | `NESTLOG_LLM_PROVIDER` | `anthropic` (default; the only provider so far) |
 | `NESTLOG_LLM_API_KEY` | API key for that provider; without it, no analyses |
 | `NESTLOG_LLM_MODEL` | Model, default `claude-opus-5-5`; also `claude-sonnet-5-5` or `claude-haiku-5-5` |
@@ -102,22 +101,10 @@ uses it.
 
 ## Mail source
 
-1. Pick one or more addresses you use only for listing inquiries. A catch-all
-   domain or plus-addressing makes this easy.
-2. Create a rule in the mailbox that moves every mail to those addresses into
-   one folder, for example `nestlog`.
-3. BCC an inquiry address on mails you send to a makler, so they are logged
-   too.
-4. Point nestlog at the folder. It only reads; it never deletes or moves mail.
-
-### Example: Proton Mail
-
-Proton offers IMAP only through Proton Mail Bridge, which needs a paid plan.
-Run the Bridge as a third service in the stack, keep its IMAP port on the
-stack's internal network only, and set `NESTLOG_IMAP_HOST` to the Bridge
-service, `NESTLOG_IMAP_TLS` to match the Bridge's settings, and the
-credentials to the ones the Bridge shows. The Bridge login is interactive and
-done once; its session persists in its own volume.
+nestlog reads inquiry mails from one IMAP folder, read-only, every 5 minutes.
+[mail.md](mail.md) explains the setup: the filter and folder, the settings,
+Proton Mail with Bridge as a third service in the stack, Gmail, and other
+providers.
 
 ## LLM analysis and privacy
 

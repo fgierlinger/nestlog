@@ -31,6 +31,8 @@ from nestlog.core.models import (
     LandPrice,
     LandPriceImport,
     Listing,
+    Mail,
+    MailboxState,
     PricePoint,
     SearchProfile,
     Vote,
@@ -131,6 +133,29 @@ def _house_page(request, house, price_form=None, photo_form=None):
 @login_required
 def house_detail(request, pk):
     return _house_page(request, get_object_or_404(House, pk=pk))
+
+
+@login_required
+def inbox(request):
+    context = {
+        "mails": Mail.objects.filter(house=None),
+        "houses": House.objects.order_by("title"),
+    }
+    return render(request, "nestlog/inbox.html", context)
+
+
+@login_required
+def assign_mail(request, pk):
+    mail = get_object_or_404(Mail, pk=pk)
+    if request.method == "POST":
+        house = House.objects.filter(pk=request.POST.get("house") or None).first()
+        if house:
+            mail.house = house
+            mail.save(update_fields=["house"])
+            messages.success(request, f"Mail assigned to {house.title}.")
+        else:
+            messages.error(request, "Choose a house.")
+    return redirect("inbox")
 
 
 @login_required
@@ -341,6 +366,10 @@ def manage(request):
         "land_price_error": LandPriceImport.objects.exclude(error="").first(),
         "land_price_import": LandPriceImport.objects.filter(error="").first(),
         "land_price_check": JobRun.objects.filter(name="update_land_prices").first(),
+        "mail_enabled": bool(settings.IMAP_HOST),
+        "mailbox": MailboxState.objects.first(),
+        "mail_count": Mail.objects.count(),
+        "mail_unassigned": Mail.objects.filter(house=None).count(),
     }
     return render(request, "nestlog/manage.html", context)
 

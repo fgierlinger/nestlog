@@ -69,29 +69,49 @@ How to run it is described in [`deployment.md`](deployment.md).
 2. Outgoing mails to a makler are BCC'd to an inquiry address, so both
    directions are logged.
 3. nestlog connects to that folder over IMAP: the mail provider's server, or a
-   local bridge for providers without direct IMAP (see `deployment.md`).
-4. nestlog polls the folder, stores each new message as a raw `.eml` file and
-   records its Message-ID. It never deletes or moves mail; the mailbox stays
-   the source of truth and a backup.
-5. Attachments are extracted into documents. Download links (WeTransfer,
-   makler portals, Maklervertrag confirmation links) are listed on the house,
-   not fetched.
+   local bridge for providers without direct IMAP (Proton Mail Bridge as a
+   service in the stack). Setup per provider: `mail.md`.
+4. The scheduler reads the folder every 5 minutes, read-only (`EXAMINE`,
+   `BODY.PEEK`), stores each new message as a raw `.eml` file and records its
+   Message-ID. It never marks, deletes or moves mail; the mailbox stays the
+   source of truth and a backup. A rebuilt folder (new UIDVALIDITY) is read
+   again; Message-IDs keep every mail unique.
+5. TLS: normal certificate verification; for a self-signed certificate either a
+   pinned SHA-256 fingerprint or verification switched off (only for a bridge
+   on the stack's private network).
+6. Attachments are extracted into documents: all PDFs, and images except small
+   inline ones (under 50 KB: signatures, logos). The kind comes from the file
+   name (exposé; Grundriss/Plan → floor plan; Energieausweis → energy
+   certificate; everything else → other). Download links (WeTransfer, makler
+   portals, Maklervertrag confirmation links) are listed on the house, not
+   fetched.
+7. Prices in mails are ignored; the daily listing check records prices.
 
 ### Matching a mail to a house
 
 Tried in order; the first confident match wins:
 
-1. A willhaben listing ID or URL in subject or body.
-2. `In-Reply-To` / `References` pointing to a mail already assigned.
-3. The sender is a known makler with exactly one active house.
-4. An LLM suggestion. It is never applied automatically.
+1. A willhaben listing ID or URL in subject or body. willhaben's copy of an
+   inquiry ("Anfrage zu …" from `no-reply@willhaben.at`) carries it as
+   `willhaben-Code: <id>` and counts as our outgoing inquiry.
+2. `In-Reply-To` / `References` pointing to a mail already assigned. (A
+   makler's first answer refers to willhaben's relay mail, which we never see,
+   so this only matches later replies.)
+3. The listing title of exactly one active house in the subject; the part
+   before " - " counts as the title too ("Exposé - Einfamilienhaus Leni"
+   matches "Einfamilienhaus Leni - Ein Zuhause mit vielen Möglichkeiten"). Two
+   matching houses: no match.
+4. The sender is a known makler (a sender of mails already assigned) with
+   exactly one active house.
+5. An LLM suggestion. It is never applied automatically.
 
-Everything that is not matched by 1-3 lands in the **Unassigned inbox**, where
+Everything that is not matched by 1-4 lands in the **Unassigned inbox**, where
 a suggestion (if any) is offered and assigned with one click.
 
-A new house is created only from a mail containing a willhaben listing link, or
-by hand: by pasting a willhaben link (the listing is read at once, as by the
-daily check) or fully manual for houses from other sources.
+A new house is created only from a mail containing a willhaben listing ID (the
+listing is read as for a pasted link; the house starts as **Inquired**), or by
+hand: by pasting a willhaben link or fully manual for houses from other
+sources.
 
 ## Data model
 
@@ -125,6 +145,9 @@ Viewed → Shortlisted → Offer made → Bought**, and **Rejected** from any st
   inquiry mail start as **Inquired**.
 * The first mail about a Watching house moves it to **Inquired**
   automatically, recorded as a change by nestlog.
+* A mail with a PDF attachment assigned to an **Inquired** house moves it to
+  **Documents received**, recorded as a change by nestlog. Only that one step;
+  never backwards or past it.
 
 * "Move to <next>" advances one step; "Change status" jumps to any status,
   forwards or backwards, to skip steps or correct a mistake.
@@ -266,3 +289,7 @@ to `main` produces a release through commitizen (version bump,
 * **Share to nestlog** from the willhaben app: on Android as a share target of
   the installed web app (needs HTTPS), on iOS through a Shortcut that opens
   nestlog with the link.
+* **Makler contact** on each house: company, mail address, phone. Company and
+  contact person come from the listing; the mail address from the makler's
+  mails; the phone often only from mail signatures. Planned after mail
+  matching.

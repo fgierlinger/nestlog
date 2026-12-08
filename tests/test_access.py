@@ -9,6 +9,8 @@ pytestmark = pytest.mark.django_db
         "/",
         "/criteria/",
         "/manage/",
+        "/inbox/",
+        "/mails/1/assign/",
         "/houses/new/",
         "/houses/new/link/",
         "/houses/1/",
