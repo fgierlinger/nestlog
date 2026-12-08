@@ -404,6 +404,7 @@ class Mail(models.Model):
     )
     # Sent back with "Not this house": nestlog leaves it for a person to assign.
     no_auto_match = models.BooleanField(default=False)
+    documents_extracted = models.BooleanField(default=False)
     fetched_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -429,3 +430,49 @@ class MailboxState(models.Model):
     def load(cls):
         state, _ = cls.objects.get_or_create(pk=1)
         return state
+
+
+class Document(models.Model):
+    """A file about a house: a mail's attachment, or added by hand."""
+
+    class Kind(models.TextChoices):
+        EXPOSE = "expose", "Exposé"
+        FLOOR_PLAN = "floor_plan", "Floor plan"
+        ENERGY_CERTIFICATE = "energy_certificate", "Energy certificate"
+        OTHER = "other", "Other"
+
+    # An attachment belongs to its mail and shows on the mail's house; an upload to a house.
+    mail = models.ForeignKey(
+        Mail, null=True, blank=True, on_delete=models.CASCADE, related_name="documents"
+    )
+    house = models.ForeignKey(
+        House, null=True, blank=True, on_delete=models.CASCADE, related_name="documents"
+    )
+    file = models.FileField(upload_to="documents/%Y/%m/")
+    name = models.CharField(max_length=255)
+    size = models.PositiveIntegerField(default=0)
+    content_type = models.CharField(max_length=100, blank=True)
+    sha256 = models.CharField(max_length=64, db_index=True)
+    kind = models.CharField(max_length=20, choices=Kind, default=Kind.OTHER)
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["added_at", "id"]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def is_image(self) -> bool:
+        return self.content_type.startswith("image/")
+
+    @property
+    def read_by_analysis(self) -> bool:
+        """Exposé, floor plans and energy certificates go to the LLM; "Other" does not (cost)."""
+        return self.kind in ANALYSED_KINDS
+
+
+ANALYSED_KINDS = {Document.Kind.EXPOSE, Document.Kind.FLOOR_PLAN, Document.Kind.ENERGY_CERTIFICATE}

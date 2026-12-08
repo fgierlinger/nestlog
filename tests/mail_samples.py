@@ -40,6 +40,7 @@ def makler_reply(
     attachments=(("Expose Beispielgasse.pdf", b"%PDF-1.4 invented"),),
     extra="",
     in_reply_to="<never-seen@relay.example>",
+    inline_images=(),
 ) -> bytes:
     """A makler's answer with the exposé attached."""
     mail = EmailMessage()
@@ -56,8 +57,22 @@ def makler_reply(
         "<p>Mit freundlichen Gr&uuml;&szlig;en<br>Maria Muster</p>",
         subtype="html",
     )
-    for name, data in attachments:
-        mail.add_attachment(data, maintype="application", subtype="pdf", filename=name)
+    for name, data in inline_images:  # pictures in the body (logo, signature)
+        mail.add_related(
+            data,
+            maintype="image",
+            subtype="png",
+            cid=f"<{name}>",
+            filename=name,
+            disposition="inline",
+        )
+    for name, data, *kind in attachments:
+        maintype, subtype = (kind[0] if kind else "application/pdf").split("/")
+        mail.add_attachment(data, maintype=maintype, subtype=subtype, filename=name)
+        if name.startswith("utf-8''"):  # as some mailers send it: not quite RFC 2231
+            part = mail.get_payload()[-1]
+            del part["Content-Disposition"]
+            part["Content-Disposition"] = f'attachment; filename="{name}"'
     return bytes(mail)
 
 

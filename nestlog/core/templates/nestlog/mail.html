@@ -3,6 +3,7 @@
     <summary>
       <span class="mail-head"><b class="subject">{{ mail.subject|default:"(no subject)" }}</b><span class="when">{{ mail.date|date:"d.m.Y H:i" }}</span></span>
       <span class="from small muted">{% if mail.direction == "out" %}Sent · to {{ mail.to }}{% else %}{{ mail.sender }}{% endif %}</span>
+      {% with attached=mail.documents.all %}{% if attached %}<span class="attached small muted">📎 {% for d in attached %}{{ d.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}{% endwith %}
     </summary>
     <div class="mail-text">{{ mail.text|linebreaksbr }}</div>
   </details>

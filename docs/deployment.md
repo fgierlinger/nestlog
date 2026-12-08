@@ -49,7 +49,7 @@ a house whose analysis waits more than two minutes says that the scheduler has
 not picked it up.
 
 Both services run the same image and share one data volume:
-`db.sqlite3`, `photos/`, `listing-photos/`, `mails/`, later `documents/` and
+`db.sqlite3`, `photos/`, `listing-photos/`, `mails/`, `documents/` and later
 `backups/`. The web service applies database migrations on start; the
 scheduler waits for them.
 

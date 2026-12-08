@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from nestlog.core import analysis as analyses
-from nestlog.core import decisions, health, intake, matching, valuation
+from nestlog.core import decisions, documents, health, intake, matching, valuation
 from nestlog.core.forms import (
     AddHouseForm,
     EditHouseForm,
@@ -25,6 +25,7 @@ from nestlog.core.forms import (
 from nestlog.core.listings import willhaben_listing_id
 from nestlog.core.models import (
     Analysis,
+    Document,
     House,
     JobRun,
     LandPrice,
@@ -115,6 +116,7 @@ def _house_page(request, house, price_form=None, photo_form=None):
         "vote_values": Vote.Value.choices,
         "history": decisions.history(house),
         **_analysis_context(house),
+        **_documents_context(house),
         **valuation.valuation_for(house),
         **decisions.steps(house),
         "price_form": price_form or PriceForm(initial={"date": timezone.localdate()}),
@@ -181,14 +183,71 @@ def house_from_mail(request, pk):
     return redirect("edit_house", pk=house.pk)
 
 
+UPLOAD_LIMIT = 50 * 1024 * 1024
+
+
+@login_required
+def document_file(request, pk):
+    """A document, shown in the browser (PDFs and images open directly)."""
+    document = get_object_or_404(Document, pk=pk)
+    response = FileResponse(document.file.open("rb"), content_type=document.content_type or None)
+    response["Content-Disposition"] = _inline(document.name)
+    return response
+
+
+def _inline(name: str) -> str:
+    from urllib.parse import quote
+
+    ascii_name = name.encode("ascii", "replace").decode().replace('"', "")
+    return f"inline; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(name)}"
+
+
+@login_required
+def add_document(request, pk):
+    house = get_object_or_404(House, pk=pk)
+    if request.method == "POST":
+        upload = request.FILES.get("file")
+        content_type = (upload.content_type if upload else "") or ""
+        allowed = content_type == "application/pdf" or content_type.startswith("image/")
+        if not upload or not allowed:
+            messages.error(request, "Only PDFs and images can be added.")
+        elif upload.size > UPLOAD_LIMIT:
+            messages.error(request, "The file is larger than 50 MB.")
+        else:
+            documents.add(
+                upload.read(),
+                documents.clean_name(upload.name),
+                content_type,
+                house=house,
+                user=request.user,
+            )
+    return redirect(f"{reverse('house', args=[pk])}#documents")
+
+
+def _documents_context(house) -> dict:
+    return {"house": house, "documents": documents.for_house(house), "kinds": Document.Kind}
+
+
 @login_required
 def edit_house(request, pk):
     house = get_object_or_404(House, pk=pk)
     form = EditHouseForm(request.POST or None, instance=house)
+    house_documents = documents.for_house(house)
     if request.method == "POST" and form.is_valid():
         form.save()
+        for document in house_documents:  # the kind of each document, from its drop-down
+            kind = request.POST.get(f"kind-{document.pk}")
+            if kind in Document.Kind.values and kind != document.kind:
+                document.kind = kind
+                document.save(update_fields=["kind"])
         return redirect("house", pk=pk)
-    return render(request, "nestlog/edit_house.html", {"house": house, "form": form})
+    context = {
+        "house": house,
+        "form": form,
+        "documents": house_documents,
+        "kinds": Document.Kind,
+    }
+    return render(request, "nestlog/edit_house.html", context)
 
 
 @login_required

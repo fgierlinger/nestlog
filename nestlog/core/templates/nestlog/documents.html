@@ -1,0 +1,22 @@
+{% load nestlog %}<section class="panel" id="documents">
+  <div class="panel-head">
+    <h2>Documents</h2>
+    <form method="post" action="{% url 'add_document' house.pk %}" enctype="multipart/form-data">{% csrf_token %}
+      <label class="btn ghost" for="upload-{{ house.pk }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Upload</label>
+      <input id="upload-{{ house.pk }}" class="visually-hidden" type="file" name="file" accept="application/pdf,image/*" onchange="this.form.submit()">
+    </form>
+  </div>
+  {% if documents %}
+  <ul class="documents">
+    {% for d in documents %}<li class="doc">
+      <a class="ico{% if d.is_image %} thumb-ico{% endif %}" href="{% url 'document_file' d.pk %}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">{% if d.is_image %}<img src="{% url 'document_file' d.pk %}" alt="" loading="lazy">{% else %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>{% endif %}</a>
+      <div class="n">
+        <a href="{% url 'document_file' d.pk %}" target="_blank" rel="noopener">{{ d.name }}</a>
+        <div class="small muted">{{ d.size|filesize }} · {% if d.mail %}Mail of {{ d.mail.date|date:"d.m.Y" }}{% else %}Added by {{ d.uploaded_by.username|default:"someone" }}, {{ d.added_at|date:"d.m.Y" }}{% endif %}</div>
+      </div>
+      {% if d.read_by_analysis %}<span class="pill read" title="Read by the analysis">✦ {{ d.get_kind_display }}</span>{% else %}<span class="pill plain" title="Not read by the analysis">{{ d.get_kind_display }}</span>{% endif %}
+    </li>{% endfor %}
+  </ul>
+  <p class="small muted">✦ read by the analysis · change the kind under <a href="{% url 'edit_house' house.pk %}#documents">Edit</a></p>
+  {% else %}<p class="muted small">No documents yet. Attachments from the makler's mails appear here automatically.</p>{% endif %}
+</section>
