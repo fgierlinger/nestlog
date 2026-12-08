@@ -6,8 +6,9 @@ from django.contrib.auth.decorators import login_required
 from django.db import connection
 from django.db.models import Count, Sum
 from django.db.models.functions import TruncMonth
-from django.http import FileResponse, Http404, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
@@ -255,7 +256,13 @@ def request_analysis(request, pk):
 def analysis_panel(request, pk):
     """The analysis panel alone; the house page polls it while an analysis runs."""
     house = get_object_or_404(House, pk=pk)
-    return render(request, "nestlog/analysis.html", {"house": house, **_analysis_context(house)})
+    context = {"house": house, **_analysis_context(house)}
+    html = render_to_string("nestlog/analysis.html", context, request)
+    if context["analysis"] and context["analysis"].state not in ("pending", "running"):
+        # The last poll: the finished analysis may have changed the estimate as well.
+        valuation_context = {"house": house, "oob": True, **valuation.valuation_for(house)}
+        html += render_to_string("nestlog/valuation.html", valuation_context, request)
+    return HttpResponse(html)
 
 
 @login_required

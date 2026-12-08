@@ -2,7 +2,7 @@ import datetime as dt
 
 import pytest
 
-from nestlog.core.analysis import analyse_house
+from nestlog.core.analysis import analyse_house, run_pending_analyses
 from nestlog.core.land_prices import update_land_prices
 from nestlog.core.models import House
 from tests.land_price_files import land_price_ods
@@ -148,3 +148,22 @@ def test_htmx_gets_just_the_panel_back(alex, house, analyst):
     assert response.status_code == 200
     assert response.text.lstrip().startswith('<section class="panel" id="valuation"')
     assert "€ 260.000" in response.text
+
+
+def test_the_panel_is_refreshed_when_a_running_analysis_finishes(alex, house, analyst):
+    alex.post(f"/houses/{house.pk}/analyse/")
+    assert "Waiting for: construction cost, condition factor" in panel(alex, house)
+    run_pending_analyses()
+
+    finished = alex.get(f"/houses/{house.pk}/analysis/", HTTP_HX_REQUEST="true").text
+
+    assert 'id="valuation" hx-swap-oob="true"' in finished
+    assert "€ 416.430" in finished
+
+
+def test_the_panel_is_left_alone_while_the_analysis_runs(alex, house, analyst):
+    alex.post(f"/houses/{house.pk}/analyse/")
+
+    running = alex.get(f"/houses/{house.pk}/analysis/", HTTP_HX_REQUEST="true").text
+
+    assert 'id="valuation"' not in running
