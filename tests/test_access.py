@@ -19,6 +19,7 @@ pytestmark = pytest.mark.django_db
         "/houses/new/link/",
         "/houses/1/",
         "/houses/1/edit/",
+        "/houses/1/address/",
         "/houses/1/prices/",
         "/houses/1/photo/",
         "/houses/1/status/",

@@ -16,6 +16,15 @@
     <a class="btn ghost" href="{% url 'edit_house' house.pk %}">Edit</a>
   </div>
 </div>
+{% if address_suggestion %}
+<div class="notice suggestion" id="address-suggestion" role="status">
+  <span>Address in {{ address_suggestion.where }}: <b>{{ address_suggestion.address }}</b></span>
+  <form method="post" action="{% url 'house_address' house.pk %}">{% csrf_token %}
+    <button class="btn" name="action" value="use">Use</button>
+    <button class="btn ghost" name="action" value="dismiss">Dismiss</button>
+  </form>
+</div>
+{% endif %}
 {% with listing=house.willhaben_listing %}{% if listing.read_failing_since %}
 <p class="notice warn" role="status">Could not read the listing since {{ listing.read_failing_since }}; willhaben may have changed the page. The data below is from the last successful check, and the daily check keeps trying.</p>
 {% endif %}{% endwith %}

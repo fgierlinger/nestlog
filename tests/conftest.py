@@ -84,6 +84,7 @@ REPLY = {
         "condition_factor": 0.6,
         "condition_factor_reason": "Baujahr 1926, renoviert: ca. 40 % Abschlag",
     },
+    "address": {"found_in": "", "address": ""},
 }
 
 
