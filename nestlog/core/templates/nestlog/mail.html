@@ -6,6 +6,7 @@
     </summary>
     <div class="mail-text">{{ mail.text|linebreaksbr }}</div>
   </details>
+  {% if not mail.house %}<div class="mail-actions">{% endif %}
   {% if houses %}
   <form class="assign" method="post" action="{% url 'assign_mail' mail.pk %}">{% csrf_token %}
     <label class="small" for="house-{{ mail.pk }}">Assign to</label>
@@ -15,5 +16,11 @@
     </select>
     <button class="btn" type="submit">Assign</button>
   </form>
+  {% endif %}
+  {% if not mail.house %}
+  <form class="assign" method="post" action="{% url 'house_from_mail' mail.pk %}">{% csrf_token %}
+    <button class="btn" type="submit">New house from this mail</button>
+  </form>
+  </div>
   {% endif %}
 </article>

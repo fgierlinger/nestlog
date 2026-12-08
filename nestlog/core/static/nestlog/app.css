@@ -237,4 +237,6 @@ details.more[open] summary { margin-bottom: 10px; }
 .mail-text { font-size: .88rem; margin-top: 8px; padding-left: 10px; border-left: 3px solid var(--line); overflow-wrap: anywhere; max-height: 28rem; overflow-y: auto; }
 .assign { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .assign select { width: auto; max-width: 100%; flex: 1 1 200px; }
+.mail-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mail-actions > form:first-child { flex: 1 1 320px; }
 .narrow { max-width: 760px; }
