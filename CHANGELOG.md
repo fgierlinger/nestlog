@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.12.0 (2026-12-08)
+
+### Feat
+
+- create a new house from a mail in the inbox (#21)
+
 ## v0.11.0 (2026-12-08)
 
 ### Feat
