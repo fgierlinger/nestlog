@@ -370,3 +370,48 @@ class ValuationOverride(models.Model):
 
     def __str__(self):
         return f"{self.house}: {self.key} = {self.value}"
+
+
+class Mail(models.Model):
+    """One mail from the inquiry folder, kept as the raw .eml it arrived as."""
+
+    class Direction(models.TextChoices):
+        IN = "in", "Received"
+        OUT = "out", "Sent"
+
+    message_id = models.CharField(max_length=998, unique=True)
+    file = models.FileField(upload_to="mails/%Y/%m/")
+    direction = models.CharField(max_length=3, choices=Direction, default=Direction.IN)
+    sender = models.CharField(max_length=500, blank=True)
+    to = models.TextField(blank=True)
+    subject = models.CharField(max_length=500, blank=True)
+    date = models.DateTimeField()
+    text = models.TextField(blank=True)
+    house = models.ForeignKey(
+        House, null=True, blank=True, on_delete=models.SET_NULL, related_name="mails"
+    )
+    fetched_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date", "-id"]
+
+    def __str__(self):
+        return self.subject or self.message_id
+
+
+class MailboxState(models.Model):
+    """Where reading the inquiry folder got to, and how the last check went."""
+
+    uidvalidity = models.BigIntegerField(null=True)
+    last_uid = models.BigIntegerField(default=0)
+    last_attempt = models.DateTimeField(null=True)
+    last_check = models.DateTimeField(null=True)  # the last check that got through
+    error = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"UID {self.last_uid} of {self.uidvalidity}"
+
+    @classmethod
+    def load(cls):
+        state, _ = cls.objects.get_or_create(pk=1)
+        return state

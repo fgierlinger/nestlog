@@ -1,0 +1,8 @@
+{% extends "nestlog/base.html" %}
+{% block title %}Inbox · nestlog{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Inbox</h1><p class="muted">Mails that nestlog could not match to a house. Assign each to its house.</p></div></div>
+<section class="panel narrow mails">
+  {% for mail in mails %}{% include "nestlog/mail.html" %}{% empty %}<p class="muted">No mails waiting.</p>{% endfor %}
+</section>
+{% endblock %}

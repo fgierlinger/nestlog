@@ -1,0 +1,19 @@
+{% load nestlog %}<article class="mail">
+  <details>
+    <summary>
+      <span class="mail-head"><b class="subject">{{ mail.subject|default:"(no subject)" }}</b><span class="when">{{ mail.date|date:"d.m.Y H:i" }}</span></span>
+      <span class="from small muted">{% if mail.direction == "out" %}Sent · to {{ mail.to }}{% else %}{{ mail.sender }}{% endif %}</span>
+    </summary>
+    <div class="mail-text">{{ mail.text|linebreaksbr }}</div>
+  </details>
+  {% if houses %}
+  <form class="assign" method="post" action="{% url 'assign_mail' mail.pk %}">{% csrf_token %}
+    <label class="small" for="house-{{ mail.pk }}">Assign to</label>
+    <select class="input" id="house-{{ mail.pk }}" name="house" required>
+      <option value="">Choose a house…</option>
+      {% for h in houses %}<option value="{{ h.pk }}">{{ h.title }}</option>{% endfor %}
+    </select>
+    <button class="btn" type="submit">Assign</button>
+  </form>
+  {% endif %}
+</article>

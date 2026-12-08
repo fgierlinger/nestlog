@@ -13,8 +13,10 @@ from dataclasses import dataclass
 
 from django.utils import timezone
 
+from nestlog.core.analysis import run_pending_analyses
 from nestlog.core.land_prices import update_land_prices
 from nestlog.core.listing_check import check_listings
+from nestlog.core.mail import check_mail_if_due
 from nestlog.core.models import JobRun
 
 log = logging.getLogger(__name__)
@@ -53,3 +55,14 @@ def _last_due(local: dt.datetime, at: dt.time) -> dt.datetime:
     """The latest moment at or before `local` when the job's time of day was reached."""
     today = local.replace(hour=at.hour, minute=at.minute, second=0, microsecond=0)
     return today if today <= local else today - dt.timedelta(days=1)
+
+
+def tick(now: dt.datetime) -> None:
+    """One round of the scheduler: daily jobs, the mail check, waiting analyses."""
+    run_due_jobs(now)
+    steps = [("Mail check", lambda: check_mail_if_due(now)), ("Analyses", run_pending_analyses)]
+    for name, step in steps:
+        try:
+            step()
+        except Exception:
+            log.exception("%s failed", name)
