@@ -12,11 +12,11 @@
       <a class="ico{% if d.is_image %} thumb-ico{% endif %}" href="{% url 'document_file' d.pk %}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">{% if d.is_image %}<img src="{% url 'document_file' d.pk %}" alt="" loading="lazy">{% else %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>{% endif %}</a>
       <div class="n">
         <a href="{% url 'document_file' d.pk %}" target="_blank" rel="noopener">{{ d.name }}</a>
-        <div class="small muted">{{ d.size|filesize }} · {% if d.mail %}Mail of {{ d.mail.date|date:"d.m.Y" }}{% else %}Added by {{ d.uploaded_by.username|default:"someone" }}, {{ d.added_at|date:"d.m.Y" }}{% endif %}</div>
+        <div class="small muted">{{ d.size|filesize }} · {% if d.mail %}Mail of {{ d.mail.date|date:"d.m.Y" }}{% else %}Added by {{ d.uploaded_by.username|default:"someone" }}, {{ d.added_at|date:"d.m.Y" }}{% endif %}{% with note=page_notes|get_item:d.pk %}{% if note %} · <span class="page-note">{{ note }}</span>{% endif %}{% endwith %}</div>
       </div>
       {% if d.read_by_analysis %}<span class="pill read" title="Read by the analysis">✦ {{ d.get_kind_display }}</span>{% else %}<span class="pill plain" title="Not read by the analysis">{{ d.get_kind_display }}</span>{% endif %}
     </li>{% endfor %}
   </ul>
-  <p class="small muted">✦ read by the analysis · change the kind under <a href="{% url 'edit_house' house.pk %}#documents">Edit</a></p>
+  <p class="small muted">✦ read by the analysis (up to 15 pages each, 40 in all) · change the kind under <a href="{% url 'edit_house' house.pk %}#documents">Edit</a></p>
   {% else %}<p class="muted small">No documents yet. Attachments from the makler's mails appear here automatically.</p>{% endif %}
 </section>

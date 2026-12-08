@@ -82,3 +82,19 @@ def test_each_valuation_reason_comes_before_its_number():
     ]:
         assert order.index(reason) < order.index(name), name
     assert list(SCHEMA["properties"]["valuation"]["required"]) == order
+
+
+def test_pdfs_come_first_as_documents_with_their_names():
+    request = build_request(
+        AnalysisInput(text="Haus", images=[b"jpeg"], documents=[("Exposé.pdf", b"%PDF")]),
+        "claude-opus-5-5",
+    )
+
+    content = request["messages"][0]["content"]
+    assert [block["type"] for block in content] == ["document", "image", "text"]
+    assert content[0]["title"] == "Exposé.pdf"
+    assert content[0]["source"] == {
+        "type": "base64",
+        "media_type": "application/pdf",
+        "data": "JVBERg==",
+    }

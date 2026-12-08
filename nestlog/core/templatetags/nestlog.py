@@ -84,3 +84,8 @@ def filesize(size) -> str:
     if size < 1024 * 1024:
         return f"{round(size / 1024)} KB"
     return f"{size / (1024 * 1024):.1f} MB".replace(".", ",")
+
+
+@register.filter
+def get_item(mapping, key):
+    return mapping.get(key) if mapping else None

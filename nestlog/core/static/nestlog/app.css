@@ -271,3 +271,5 @@ details.more[open] summary { margin-bottom: 10px; }
 .doc-kind { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: .88rem; }
 .doc-kind .name { overflow-wrap: anywhere; }
 .doc-kind select { width: auto; }
+.sources ul { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 2px; }
+.page-note { color: var(--warn); }

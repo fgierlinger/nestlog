@@ -110,15 +110,25 @@ providers.
 ## LLM analysis and privacy
 
 The scheduler runs analyses: automatically when a house's listing brings new
-data (at most once per house and day), and whenever someone presses "Analyse
+data or a new exposé, floor plan or energy certificate arrives (at most once
+per house and day; not for houses from mails older than
+`NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS`), and whenever someone presses "Analyse
 again". Each house shows what its analyses cost; prices are kept in the code
 (`nestlog/core/pricing.py`) and each analysis stores its cost at the time.
 
 What is sent to the provider: the listing (text and up to 20 photos, scaled
-down to 1024 px), the facts, notes and price history of the house, and the
-search criteria **including the financing notes**. Under Anthropic's commercial
-API terms, API data is not used to train models. Leave out of the notes and
-criteria what you do not want to send.
+down to 1024 px), the facts, notes and price history of the house, the search
+criteria **including the financing notes**, the house's **mails** with the
+makler (the 20 newest, quoted history cut off; willhaben's copies of your
+inquiries, which carry your phone number, are left out) and its exposés, floor
+plans and energy certificates (**up to 15 pages each, 40 in all**; documents of
+kind "Other" such as contracts are not sent). Your own mails are sent too, with
+whatever you wrote in them. Under Anthropic's commercial API terms, API data is
+not used to train models. Leave out of the notes and criteria what you do not
+want to send.
+
+A PDF page costs about as much as 3,000–4,500 tokens (its text and an image of
+it), so an exposé of 15 pages adds roughly $0.20 to an Opus analysis.
 
 ## Backups
 

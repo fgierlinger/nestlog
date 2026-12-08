@@ -1,9 +1,11 @@
 """Slice 5c: documents of a house: a mail's attachments, and files added by hand."""
 
 import hashlib
+import io
 import logging
 import re
 import unicodedata
+from dataclasses import dataclass
 from email import policy
 from email.parser import BytesParser
 from urllib.parse import unquote
@@ -11,6 +13,8 @@ from urllib.parse import unquote
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Q
+from pypdf import PdfReader, PdfWriter
+from pypdf.errors import PyPdfError
 
 from nestlog.core.models import Document, Mail
 
@@ -100,3 +104,90 @@ def for_house(house) -> list[Document]:
             seen.add(document.sha256)
             result.append(document)
     return result
+
+
+# What the analysis reads (cost): ✦ kinds only, each cut to its first pages, all within a total.
+PAGES_PER_DOCUMENT = 15
+PAGES_IN_ALL = 40
+READING_ORDER = [Kind.EXPOSE, Kind.FLOOR_PLAN, Kind.ENERGY_CERTIFICATE]
+
+
+@dataclass
+class Reading:
+    """How much of one ✦ document the analysis reads."""
+
+    document: Document
+    pages: int | None  # all pages of a PDF; None for an image
+    read: int  # pages read; 0 = not read
+    note: str = ""  # shown next to the document when it is cut or skipped
+
+    @property
+    def summary(self) -> str:
+        if self.pages is None:
+            return f"{self.document.name} · image"
+        if self.read == self.pages:
+            return f"{self.document.name} · {self.pages} page{'s' if self.pages != 1 else ''}"
+        return f"{self.document.name} · first {self.read} of {self.pages} pages"
+
+
+def reading_plan(house) -> list[Reading]:
+    """The ✦ documents in reading order (exposé, floor plans, energy certificates)."""
+    starred = [d for d in for_house(house) if d.read_by_analysis]
+    starred.sort(key=lambda d: (READING_ORDER.index(d.kind), d.added_at, d.pk))
+    left, plan = PAGES_IN_ALL, []
+    for document in starred:
+        if document.is_image:
+            plan.append(Reading(document, None, 1))
+            continue
+        pages = page_count(document)
+        if pages is None:
+            plan.append(Reading(document, None, 0, "not read: the PDF cannot be opened"))
+            continue
+        read = min(pages, PAGES_PER_DOCUMENT, left)
+        left -= read
+        if read == 0:
+            note = f"not read: {PAGES_IN_ALL}-page limit reached"
+        elif read < pages:
+            note = f"reads pages 1–{read} of {pages}"
+        else:
+            note = ""
+        plan.append(Reading(document, pages, read, note))
+    return plan
+
+
+def page_count(document: Document) -> int | None:
+    """Pages of a PDF, counted once and kept; None when it cannot be opened."""
+    if document.unreadable:
+        return None
+    if document.page_count is None:
+        try:
+            document.page_count = len(_reader(document).pages)
+        except (PyPdfError, OSError, ValueError) as error:
+            log.warning("Document %s cannot be read: %s", document.pk, error)
+            document.unreadable = True
+            document.save(update_fields=["unreadable"])
+            return None
+        document.save(update_fields=["page_count"])
+    return document.page_count
+
+
+def first_pages(document: Document, count: int) -> bytes:
+    with document.file.open("rb") as source:
+        data = source.read()
+    if count >= (document.page_count or 0):
+        return data
+    reader = PdfReader(io.BytesIO(data))
+    writer = PdfWriter()
+    for page in reader.pages[:count]:
+        writer.add_page(page)
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+def _reader(document: Document) -> PdfReader:
+    with document.file.open("rb") as source:
+        reader = PdfReader(io.BytesIO(source.read()))
+    if reader.is_encrypted:
+        raise ValueError("password protected")
+    return reader

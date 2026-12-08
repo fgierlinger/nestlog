@@ -15,8 +15,9 @@ from django.db.models import Q
 from django.utils import timezone
 
 from nestlog.core import intake
+from nestlog.core.analysis import request_analysis
 from nestlog.core.decisions import advance_automatically
-from nestlog.core.models import House, Mail
+from nestlog.core.models import Analysis, House, Mail
 
 log = logging.getLogger(__name__)
 Status = House.Status
@@ -63,6 +64,9 @@ def assign(mail: Mail, house: House, how: str, user=None) -> House:
         advance_automatically(house, Status.INQUIRED)
     if house.status == Status.INQUIRED and has_pdf(mail):
         advance_automatically(house, Status.DOCUMENTS_RECEIVED)
+    now = timezone.now()
+    if _recent(mail, now) and any(d.read_by_analysis for d in mail.documents.all()):
+        request_analysis(house, Analysis.Trigger.AUTO, timezone.localdate(now))
     return house
 
 

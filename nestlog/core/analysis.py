@@ -2,12 +2,14 @@
 
 import io
 import logging
+import re
 
 from django.conf import settings
 from django.db.models import Max
 from django.utils import timezone
 from PIL import Image
 
+from nestlog.core import documents as docs
 from nestlog.core import pricing
 from nestlog.core.llm import AnalysisError, AnalysisInput, AnthropicAnalyst
 from nestlog.core.models import Analysis, House, SearchProfile
@@ -16,6 +18,14 @@ from nestlog.core.valuation import land_price_for
 log = logging.getLogger(__name__)
 
 MAX_PHOTOS = 20
+MAX_MAILS = 20
+MAIL_CHARACTERS = 4000
+WILLHABEN = "no-reply@willhaben.at"
+# Where the quoted earlier message starts in a reply.
+QUOTE_START = re.compile(
+    r"^(?:(?:Am|On) .{4,120}(?:schrieb|wrote).*:\s*$|-{2,}\s*(?:Original|Urspr).*$|Von: .+$)",
+    re.MULTILINE,
+)
 PHOTO_EDGE = 1024  # px, longest side; keeps image tokens (and cost) down
 FACTS = [
     ("living_area", "Living area (m²)"),
@@ -140,25 +150,63 @@ def collect_input(house: House) -> tuple[AnalysisInput, dict]:
             "propose land_price_eur_m2 with a reason."
         )
 
+    mails = analysable_mails(house)
+    if mails:
+        parts.append("## Mails (oldest first)\n\n" + "\n\n".join(_mail(m) for m in mails))
+
+    plan = docs.reading_plan(house)
+    read = [r for r in plan if r.read]
+    pdfs = [(r.document.name, docs.first_pages(r.document, r.read)) for r in read if r.pages]
+    starred_images = [_downscaled(r.document.file) for r in read if r.pages is None]
+    if read:
+        listed = "\n".join(f"- {r.summary}" for r in read)
+        parts.append("## Documents (attached as files)\n" + listed)
+
     snapshot = house.listing_snapshot
-    photos = []
+    photos = [image for image in starred_images if image]
     if snapshot:
         listing_facts = _lines(sorted(snapshot.facts.items()))
         parts.append(
             f"## The listing as of {snapshot.taken_on:%d.%m.%Y}\n"
             f"Title: {snapshot.title}\n{listing_facts}\n\n{snapshot.description}"
         )
-        photos = [_downscaled(photo.file) for photo in snapshot.photos.all()[:MAX_PHOTOS]]
-        photos = [photo for photo in photos if photo]
+        listing_photos = snapshot.photos.all()[: max(0, MAX_PHOTOS - len(photos))]
+        photos += [p for p in (_downscaled(photo.file) for photo in listing_photos) if p]
 
+    not_read = [
+        f"{r.document.name} ({r.note.removeprefix('not read: ')})" for r in plan if not r.read
+    ]
+    not_read = [n.replace("(the PDF cannot be opened)", "(cannot be read)") for n in not_read]
+    not_read += [f"{d.name} (Other)" for d in docs.for_house(house) if not d.read_by_analysis]
     inputs = {
         "snapshot": f"{snapshot.taken_on:%d.%m.%Y}" if snapshot else None,
         "photos": len(photos),
         "criteria": bool(criteria),
         "notes": bool(house.notes),
         "prices": len(prices),
+        "mails": len(mails),
+        "newest_mail": f"{mails[-1].date:%d.%m.%Y}" if mails else None,
+        "mail_ids": [m.pk for m in mails],
+        "documents": [r.summary for r in read],
+        "document_ids": [r.document.pk for r in plan],
+        "not_read": not_read,
     }
-    return AnalysisInput(text="\n\n".join(parts), images=photos), inputs
+    analysis_input = AnalysisInput(text="\n\n".join(parts), images=photos, documents=pdfs)
+    return analysis_input, inputs
+
+
+def analysable_mails(house) -> list:
+    """The house's mails for the analysis: newest 20, oldest first; willhaben's copies left out."""
+    mails = house.mails.exclude(sender__icontains=WILLHABEN).order_by("-date", "-id")
+    return list(reversed(mails[:MAX_MAILS]))
+
+
+def _mail(mail) -> str:
+    who = "sent by us" if mail.direction == mail.Direction.OUT else f"from {mail.sender}"
+    text = QUOTE_START.split(mail.text, maxsplit=1)[0]
+    text = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith(">"))
+    text = text.strip()[:MAIL_CHARACTERS]
+    return f"### {mail.date:%d.%m.%Y} ({who})\nSubject: {mail.subject}\n\n{text}"
 
 
 def _lines(pairs) -> str:
