@@ -27,6 +27,7 @@ from nestlog.core.listings import title_from_url, willhaben_listing_id
 from nestlog.core.models import (
     Analysis,
     House,
+    JobRun,
     LandPrice,
     LandPriceImport,
     Listing,
@@ -338,6 +339,8 @@ def manage(request):
         .order_by("-year")
         .first(),
         "land_price_error": LandPriceImport.objects.exclude(error="").first(),
+        "land_price_import": LandPriceImport.objects.filter(error="").first(),
+        "land_price_check": JobRun.objects.filter(name="update_land_prices").first(),
     }
     return render(request, "nestlog/manage.html", context)
 

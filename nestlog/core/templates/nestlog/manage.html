@@ -12,7 +12,7 @@
   {% else %}
   <p class="notice warn">Scheduler: never seen. Without it there is no daily listing check and no analyses; add the scheduler service to the stack (see the deployment guide).</p>
   {% endif %}
-  <p>Land prices: {% if land_prices %}Statistik Austria {{ land_prices.year }}, {{ land_prices.count }} entries{% else %}not loaded yet (the scheduler downloads them){% endif %}{% if land_price_error and land_price_error.year != land_prices.year %} · <span class="warn-text">{{ land_price_error.year }} could not be read: {{ land_price_error.error }}</span>{% endif %}</p>
+  <p>Land prices: {% if land_prices %}Statistik Austria {{ land_prices.year }}, {{ land_prices.count }} entries{% if land_price_import %} · imported {{ land_price_import.at|date:"d.m.Y" }}{% endif %}{% else %}not loaded yet (the scheduler downloads them){% endif %}{% if land_price_check %} · last check {{ land_price_check.last_success|date:"d.m.Y H:i" }}{% endif %}{% if land_price_error %} · <span class="warn-text">{{ land_price_error.year }} {{ land_price_error.error }}</span>{% endif %}</p>
 </section>
 
 <section class="panel">

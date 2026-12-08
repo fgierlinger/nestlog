@@ -1,14 +1,18 @@
 import datetime as dt
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 import pytest
+from django.utils import timezone
 
 from nestlog.core.land_prices import LandPriceFormatError, parse_land_prices, update_land_prices
 from nestlog.core.models import LandPrice
+from nestlog.core.scheduler import run_due_jobs
 from tests.land_price_files import land_price_ods
 
 pytestmark = pytest.mark.django_db
 
+VIENNA = ZoneInfo("Europe/Vienna")
 URL = "https://www.statistik.at/fileadmin/pages/222/Baugrundstueckspreise{}.ods"
 
 
@@ -82,3 +86,44 @@ def test_a_broken_file_keeps_the_old_data_and_is_reported(willhaben, alex):
     page = alex.get("/manage/").text
     assert "Land prices: Statistik Austria 2025, 7 entries" in page
     assert "2026 could not be read" in page
+
+
+def daily_check(day, hour=5):
+    run_due_jobs(dt.datetime(2026, 12, day, hour, 0, tzinfo=VIENNA))
+
+
+def land_price_line(client):
+    page = client.get("/manage/").text
+    start = page.index("Land prices:")
+    return page[start : page.index("</p>", start)]
+
+
+def test_admin_shows_when_the_data_was_imported_and_last_checked(willhaben, alex):
+    willhaben[URL.format(2025)] = (200, land_price_ods())
+    daily_check(8)
+    daily_check(9)
+
+    line = land_price_line(alex)
+
+    assert "Statistik Austria 2025, 7 entries" in line
+    assert f"imported {timezone.localdate():%d.%m.%Y}" in line  # when it really happened
+    assert "last check 09.12.2026 05:00" in line
+
+
+def test_a_failed_download_is_shown_until_a_check_succeeds(willhaben, alex):
+    willhaben[URL.format(2025)] = (200, land_price_ods())
+    daily_check(8)
+    willhaben[URL.format(2026)] = (200, TimeoutError("timed out"))
+
+    daily_check(9)
+
+    line = land_price_line(alex)
+    assert "last check 09.12.2026 05:00" in line
+    assert "2026 could not be downloaded: timed out" in line
+
+    del willhaben[URL.format(2026)]
+    daily_check(10)
+
+    line = land_price_line(alex)
+    assert "last check 10.12.2026 05:00" in line
+    assert "could not be downloaded" not in line
