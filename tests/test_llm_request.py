@@ -1,4 +1,14 @@
-from nestlog.core.llm import SCHEMA, AnalysisInput, build_request
+from types import SimpleNamespace
+
+import pytest
+
+from nestlog.core.llm import (
+    SCHEMA,
+    AnalysisError,
+    AnalysisInput,
+    AnthropicAnalyst,
+    build_request,
+)
 
 
 def make_input(images=2):
@@ -98,3 +108,51 @@ def test_pdfs_come_first_as_documents_with_their_names():
         "media_type": "application/pdf",
         "data": "JVBERg==",
     }
+
+
+class FakeStream:
+    def __init__(self, message):
+        self.message = message
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def get_final_message(self):
+        return self.message
+
+
+def analyst_answering(stop_reason, text='{"summary": "ok"}'):
+    message = SimpleNamespace(
+        stop_reason=stop_reason,
+        content=[SimpleNamespace(type="text", text=text)],
+        model="claude-opus-5-5",
+        usage=SimpleNamespace(input_tokens=1, output_tokens=1),
+    )
+    analyst = AnthropicAnalyst(api_key="test", model="claude-opus-5-5")
+    sent = []
+
+    def stream(**request):
+        sent.append(request)
+        return FakeStream(message)
+
+    analyst.client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(stream=stream)))
+    return analyst, sent
+
+
+def test_the_answer_is_streamed_with_room_for_long_thinking():
+    analyst, sent = analyst_answering("end_turn")
+
+    reply = analyst.analyse(make_input())
+
+    assert reply.data == {"summary": "ok"}
+    assert sent[0]["max_tokens"] == 64000
+
+
+def test_a_cut_off_answer_is_still_reported():
+    analyst, _ = analyst_answering("max_tokens", text='{"summ')
+
+    with pytest.raises(AnalysisError, match="cut off"):
+        analyst.analyse(make_input())
