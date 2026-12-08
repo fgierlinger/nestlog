@@ -13,6 +13,7 @@
   <p class="notice warn">Scheduler: never seen. Without it there is no daily listing check and no analyses; add the scheduler service to the stack (see the deployment guide).</p>
   {% endif %}
   <p>Land prices: {% if land_prices %}Statistik Austria {{ land_prices.year }}, {{ land_prices.count }} entries{% if land_price_import %} · imported {{ land_price_import.at|date:"d.m.Y" }}{% endif %}{% else %}not loaded yet (the scheduler downloads them){% endif %}{% if land_price_check %} · last check {{ land_price_check.last_success|date:"d.m.Y H:i" }}{% endif %}{% if land_price_error %} · <span class="warn-text">{{ land_price_error.year }} {{ land_price_error.error }}</span>{% endif %}</p>
+  <p>Database snapshot: {% if snapshot.last %}{{ snapshot.last|date:"d.m.Y H:i" }} · {{ snapshot.kept }} kept{% else %}none yet{% endif %}{% if snapshot.late %} · <span class="warn-text">the nightly snapshot at 03:00 is missing; your host backup needs it (see docs/backup.md)</span>{% endif %}</p>
   <p>Mail: {% if not mail_enabled %}not set up (see docs/mail.md){% else %}{% if mailbox.last_check %}last check {{ mailbox.last_check|date:"d.m.Y H:i" }}{% else %}not checked yet{% endif %} · {{ mail_count }} mail{{ mail_count|pluralize }} · {{ mail_unassigned }} unassigned{% if mailbox.error %} · <span class="warn-text">{{ mailbox.error }}</span>{% endif %}{% endif %}</p>
 </section>
 

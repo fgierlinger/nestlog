@@ -25,8 +25,8 @@ def sam(django_user_model, user):
 
 @pytest.fixture(autouse=True)
 def data_dir(settings, tmp_path):
-    """Uploaded files go to a fresh directory per test."""
-    settings.MEDIA_ROOT = tmp_path
+    """Uploaded files (and backups) go to a fresh directory per test."""
+    settings.MEDIA_ROOT = settings.DATA_DIR = tmp_path
     return tmp_path
 
 

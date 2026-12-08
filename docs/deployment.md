@@ -49,7 +49,7 @@ a house whose analysis waits more than two minutes says that the scheduler has
 not picked it up.
 
 Both services run the same image and share one data volume:
-`db.sqlite3`, `photos/`, `listing-photos/`, `mails/`, `documents/` and later
+`db.sqlite3`, `photos/`, `listing-photos/`, `mails/`, `documents/` and
 `backups/`. The web service applies database migrations on start; the
 scheduler waits for them.
 
@@ -59,6 +59,7 @@ The scheduler runs the background jobs:
 | --- | --- |
 | Listing check: reads every house's willhaben listing, records price changes, keeps a snapshot with photos when the listing changed, marks offline listings | daily at 06:00 (Europe/Vienna) |
 | Land prices: downloads Statistik Austria's building plot prices (one small request a day for next year's file; the full file once a year) | daily at 05:00 |
+| Database snapshot: a consistent copy of the database for your backup, the last 14 kept ([backup.md](backup.md)) | daily at 03:00 |
 | Analyses: runs waiting LLM analyses | every minute |
 
 A job that missed its time (container stopped) runs once as soon as the
@@ -132,10 +133,9 @@ it), so an exposé of 15 pages adds roughly $0.20 to an Opus analysis.
 
 ## Backups
 
-The scheduler writes a nightly snapshot to `/data/backups/` and keeps the last
-14. Copy that directory off the host with your usual backup tool. To restore,
-stop the stack, put the snapshot's files back into the data volume and start
-it again.
+Backing up is the host's job: back up the data volume. The scheduler writes a
+consistent database snapshot into it every night. [backup.md](backup.md) has
+what to back up and how to restore.
 
 ## Upgrades
 

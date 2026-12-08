@@ -1,3 +1,4 @@
+import datetime as dt
 import mimetypes
 
 from django.conf import settings
@@ -12,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from nestlog.core import analysis as analyses
-from nestlog.core import decisions, documents, facts, health, intake, matching, valuation
+from nestlog.core import backup, decisions, documents, facts, health, intake, matching, valuation
 from nestlog.core.forms import (
     AddHouseForm,
     EditHouseForm,
@@ -367,6 +368,7 @@ def _analysis_context(house):
             waiting and timezone.now() - latest.created_at > health.WAIT_BEFORE_EXPLAINING
         ),
         "scheduler": health.scheduler(),
+        "snapshot": _snapshot_status(),
         "analysis": latest,
         "analysis_done": done,
         "analyses_enabled": analyses.analyses_enabled(),
@@ -472,6 +474,15 @@ def criteria(request):
     return render(request, "nestlog/criteria.html", {"form": form, "profile": profile})
 
 
+def _snapshot_status() -> dict:
+    last = JobRun.objects.filter(name=backup.JOB).values_list("last_success", flat=True).first()
+    return {
+        "last": last,
+        "kept": len(backup.snapshots()),
+        "late": not last or timezone.now() - last > dt.timedelta(days=2),
+    }
+
+
 @login_required
 def manage(request):
     # Done analyses, and failed ones the provider still billed (an answer cut off, say).
@@ -504,6 +515,7 @@ def manage(request):
         "per_house": per_house,
         "analyses": Analysis.objects.select_related("house")[:200],
         "scheduler": health.scheduler(),
+        "snapshot": _snapshot_status(),
         "version": settings.NESTLOG_VERSION,
         "land_prices": LandPrice.objects.values("year")
         .annotate(count=Count("id"))

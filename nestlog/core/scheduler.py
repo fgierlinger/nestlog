@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 from django.utils import timezone
 
+from nestlog.core import backup
 from nestlog.core.analysis import run_pending_analyses
 from nestlog.core.land_prices import update_land_prices
 from nestlog.core.listing_check import check_listings
@@ -32,6 +33,7 @@ class Job:
 JOBS = [
     Job("check_listings", dt.time(6, 0), check_listings),
     Job("update_land_prices", dt.time(5, 0), update_land_prices),
+    Job(backup.JOB, dt.time(3, 0), backup.snapshot_database),
 ]
 
 
