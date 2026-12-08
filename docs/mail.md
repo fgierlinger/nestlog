@@ -48,6 +48,11 @@ check, so creating a house also pulls in the other mails about it.
   `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` old (default 14), so a backlog of old
   inquiries does not start a pile of paid analyses. "Analyse" on the house
   always works.
+* For each mail left in the **Inbox**, a small model (`NESTLOG_LLM_SUGGEST_MODEL`,
+  default Haiku 5.5) suggests the likely house, once per mail: "Suggestion:
+  Einfamilienhaus Leni (nennt die Wiesengasse) · Assign". It is never applied
+  by itself. Rejected and bought houses are not suggested. The cost shows on
+  Admin.
 * The analysis also reads the **key facts, the asking price and the exact
   address** from the listing, mails and documents, and fills them in:
   * Empty key facts are filled and marked "✦ from the exposé" (or the mail's

@@ -82,6 +82,7 @@ read.
 | `NESTLOG_LLM_PROVIDER` | `anthropic` (default; the only provider so far) |
 | `NESTLOG_LLM_API_KEY` | API key for that provider; without it, no analyses |
 | `NESTLOG_LLM_MODEL` | Model, default `claude-opus-5-5`; also `claude-sonnet-5-5` or `claude-haiku-5-5` |
+| `NESTLOG_LLM_SUGGEST_MODEL` | Small model that suggests a house for unmatched mails in the Inbox, default `claude-haiku-5-5` (about $0.0005 per mail) |
 
 Keep `.env` out of version control, or encrypt it (for example with SOPS).
 
@@ -123,7 +124,10 @@ makler (the 20 newest, quoted history cut off; willhaben's copies of your
 inquiries, which carry your phone number, are left out) and its exposés, floor
 plans and energy certificates (**up to 15 pages each, 40 in all**; documents of
 kind "Other" such as contracts are not sent). Your own mails are sent too, with
-whatever you wrote in them. Under Anthropic's commercial API terms, API data is
+whatever you wrote in them. For **Inbox suggestions**, each unmatched mail
+(subject, sender, date, the first 3,000 characters of its text and its
+attachment names) is sent once to the small model, with the titles and
+addresses of your active houses. Under Anthropic's commercial API terms, API data is
 not used to train models. Leave out of the notes and criteria what you do not
 want to send.
 

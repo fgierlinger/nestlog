@@ -32,6 +32,7 @@ from nestlog.core.models import (
     Listing,
     Mail,
     MailboxState,
+    MailSuggestion,
     PricePoint,
     SearchProfile,
     Vote,
@@ -152,7 +153,7 @@ def house_address(request, pk):
 @login_required
 def inbox(request):
     context = {
-        "mails": Mail.objects.filter(house=None),
+        "mails": Mail.objects.filter(house=None).select_related("suggestion__house"),
         "houses": House.objects.order_by("title"),
     }
     return render(request, "nestlog/inbox.html", context)
@@ -497,7 +498,13 @@ def manage(request):
         )
         .order_by("-cost", "title")
     )
+    suggested = MailSuggestion.objects.all()
+    suggested_now = suggested.filter(created_at__year=now.year, created_at__month=now.month)
     context = {
+        "suggestions": {
+            "this_month": suggested_now.aggregate(count=Count("id"), cost=Sum("cost_usd")),
+            "overall": suggested.aggregate(count=Count("id"), cost=Sum("cost_usd")),
+        },
         "this_month": this_month.aggregate(**counts),
         "overall": billed.aggregate(**counts),
         "per_month": per_month,

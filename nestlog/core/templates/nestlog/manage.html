@@ -22,6 +22,7 @@
     <p>This month: {{ this_month.cost|usd0 }} · {{ this_month.count }} analyses{% if this_month.failed %} + {{ this_month.failed }} failed{% endif %}</p>
     <p>Overall: {{ overall.cost|usd0 }} · {{ overall.count }} analyses{% if overall.failed %} + {{ overall.failed }} failed{% endif %}</p>
   </div>
+  {% if suggestions.overall.count %}<p class="small">Inbox suggestions: {{ suggestions.this_month.cost|usd0 }} this month · {{ suggestions.this_month.count }} mails; overall {{ suggestions.overall.cost|usd0 }} · {{ suggestions.overall.count }} mails</p>{% endif %}
   <p class="small muted">In US dollars, as the provider bills them, at the prices of the time. A failed analysis counts only when the provider billed it, for example when the answer was cut off.</p>
 </section>
 

@@ -54,6 +54,8 @@ MAIL_ANALYSIS_MAX_AGE_DAYS = int(env("MAIL_ANALYSIS_MAX_AGE_DAYS", "") or 14)
 LLM_PROVIDER = env("LLM_PROVIDER", "anthropic")
 LLM_API_KEY = env("LLM_API_KEY", "")
 LLM_MODEL = env("LLM_MODEL", "") or "claude-opus-5-5"
+# The small model that suggests a house for mails nestlog could not match.
+LLM_SUGGEST_MODEL = env("LLM_SUGGEST_MODEL", "") or "claude-haiku-5-5"
 # Uploads live in the data volume and are only served through views that need login.
 MEDIA_ROOT = DATA_DIR
 
