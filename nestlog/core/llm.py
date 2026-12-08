@@ -36,6 +36,12 @@ SCHEMA = {
             ],
             "additionalProperties": False,
         },
+        "address": {
+            "type": "object",
+            "properties": {"found_in": {"type": "string"}, "address": {"type": "string"}},
+            "required": ["found_in", "address"],
+            "additionalProperties": False,
+        },
     },
     "required": [
         "summary",
@@ -45,6 +51,7 @@ SCHEMA = {
         "verdict_reason",
         "verdict_explanation",
         "valuation",
+        "address",
     ],
     "additionalProperties": False,
 }
@@ -77,6 +84,12 @@ area, for its type and standard in its region today.
   - condition_factor: the share of that new-build value the existing building still has \
 (0 to 1), from its age, condition and renovations as far as known.
   - land_price_eur_m2: only when no official land price is given; otherwise null.
+
+- address: only when a mail or document names the exact address of this house, with \
+street and house number (for example "Wiesengasse 16, 9020 Klagenfurt"): the address \
+with postcode and town, as written there; found_in is the date of that mail as \
+dd.mm.yyyy or the document's file name, nothing else. The listing's approximate \
+location does not count. Otherwise both are empty strings.
 
 Base everything on the information given. Say when something is unknown rather than \
 assuming it.

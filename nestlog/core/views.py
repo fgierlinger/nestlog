@@ -117,6 +117,7 @@ def _house_page(request, house, price_form=None, photo_form=None):
         "history": decisions.history(house),
         **_analysis_context(house),
         **_documents_context(house),
+        "address_suggestion": analyses.address_suggestion(house),
         **valuation.valuation_for(house),
         **decisions.steps(house),
         "price_form": price_form or PriceForm(initial={"date": timezone.localdate()}),
@@ -128,6 +129,23 @@ def _house_page(request, house, price_form=None, photo_form=None):
 @login_required
 def house_detail(request, pk):
     return _house_page(request, get_object_or_404(House, pk=pk))
+
+
+@login_required
+def house_address(request, pk):
+    """Use or dismiss the exact address the analysis found in a mail or document."""
+    house = get_object_or_404(House, pk=pk)
+    found = analyses.address_suggestion(house)
+    if request.method == "POST" and found:
+        if request.POST.get("action") == "use":
+            house.address = found["address"]
+            house.address_precision = House.Precision.EXACT
+            house.save(update_fields=["address", "address_precision"])
+            messages.info(request, "Address updated.")
+        elif request.POST.get("action") == "dismiss":
+            house.dismissed_address = found["address"]
+            house.save(update_fields=["dismissed_address"])
+    return redirect("house", pk=house.pk)
 
 
 @login_required

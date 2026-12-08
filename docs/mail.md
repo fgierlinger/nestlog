@@ -48,6 +48,10 @@ check, so creating a house also pulls in the other mails about it.
   `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` old (default 14), so a backlog of old
   inquiries does not start a pile of paid analyses. "Analyse" on the house
   always works.
+* When a mail or document names the **exact address** (street and house
+  number), the house page offers it after the next analysis: "Address in the
+  mail of 29.09.2026: … · Use · Dismiss". *Use* sets it as the exact address;
+  nothing changes by itself, and a dismissed address is not offered again.
 
 ## 1. Inquiry addresses and the folder
 

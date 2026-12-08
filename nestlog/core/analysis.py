@@ -76,6 +76,7 @@ def analyse_house(house: House, analysis: Analysis | None = None) -> Analysis:
         analysis.verdict_reason = data["verdict_reason"]
         analysis.verdict_explanation = data["verdict_explanation"]
         analysis.valuation = dict(data.get("valuation") or {})
+        analysis.address_found = _address_found(data.get("address"))
     except (AnalysisError, KeyError, TypeError) as error:
         log.warning("Analysis of %s failed: %r", house, error)
         analysis.state = Analysis.State.FAILED
@@ -95,6 +96,36 @@ def analyse_house(house: House, analysis: Analysis | None = None) -> Analysis:
     analysis.finished_at = timezone.now()
     analysis.save()
     return analysis
+
+
+def _address_found(answer) -> dict:
+    if not isinstance(answer, dict) or not str(answer.get("address") or "").strip():
+        return {}
+    return {
+        "address": str(answer["address"]).strip(),
+        "found_in": str(answer.get("found_in") or "").strip(),
+    }
+
+
+DATE = re.compile(r"\d{2}\.\d{2}\.\d{4}")
+
+
+def address_suggestion(house: House) -> dict | None:
+    """The exact address the latest analysis that found one offers, unless already decided."""
+    done = house.analyses.filter(state=Analysis.State.DONE).order_by("-version")
+    found = next((a.address_found for a in done if a.address_found.get("address")), None)
+    if not found:
+        return None
+    if _same(found["address"]) in (_same(house.address), _same(house.dismissed_address)):
+        return None
+    where = found["found_in"]
+    if DATE.fullmatch(where):
+        where = f"the mail of {where}"
+    return {"address": found["address"], "where": where or "the mails"}
+
+
+def _same(address: str) -> str:
+    return " ".join(address.replace(",", " ").casefold().split())
 
 
 def _record_usage(analysis: Analysis, reply: AnalystReply) -> None:

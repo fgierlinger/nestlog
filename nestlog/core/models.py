@@ -33,6 +33,8 @@ class House(models.Model):
         EXACT = "exact", "exact"
 
     address_precision = models.CharField(max_length=12, choices=Precision, blank=True)
+    # An address the analysis found and the couple dismissed; not offered again.
+    dismissed_address = models.CharField(max_length=300, blank=True)
     status = models.CharField(max_length=20, choices=Status, default=Status.WATCHING)
     living_area = models.DecimalField("living area (m²)", null=True, blank=True, **AREA)
     plot_area = models.DecimalField("plot (m²)", null=True, blank=True, **AREA)
@@ -293,6 +295,8 @@ class Analysis(models.Model):
     verdict_reason = models.TextField(blank=True)
     verdict_explanation = models.TextField(blank=True)
     valuation = models.JSONField(default=dict, blank=True)
+    # {"address": …, "found_in": …} when a mail or document names the exact address.
+    address_found = models.JSONField(default=dict, blank=True)
     input_tokens = models.PositiveIntegerField(default=0)
     output_tokens = models.PositiveIntegerField(default=0)
     cache_read_tokens = models.PositiveIntegerField(default=0)
