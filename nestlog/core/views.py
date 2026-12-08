@@ -362,7 +362,7 @@ def _analysis_context(house):
 
 
 def _read_summary(done) -> str:
-    """"listing, 3 mails, 2 documents": what an analysis read (empty for older ones)."""
+    """ "listing, 3 mails, 2 documents": what an analysis read (empty for older ones)."""
     inputs = (done.inputs or {}) if done else {}
     if "mail_ids" not in inputs:
         return ""
