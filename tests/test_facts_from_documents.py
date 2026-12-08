@@ -30,6 +30,10 @@ NOTHING = {
     "heating": fact("", ""),
     "hwb": fact(None, ""),
     "asking_price_eur": fact(None, ""),
+    "contact_company": fact("", ""),
+    "contact_person": fact("", ""),
+    "contact_phone": fact("", ""),
+    "contact_email": fact("", ""),
 }
 FOUND = {
     **NOTHING,

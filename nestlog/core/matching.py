@@ -8,13 +8,13 @@ import datetime as dt
 import logging
 from email import policy
 from email.parser import BytesParser
-from email.utils import getaddresses
+from email.utils import getaddresses, parseaddr
 
 from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 
-from nestlog.core import intake
+from nestlog.core import facts, intake
 from nestlog.core.analysis import request_analysis
 from nestlog.core.decisions import advance_automatically
 from nestlog.core.models import Analysis, House, Mail
@@ -60,6 +60,7 @@ def assign(mail: Mail, house: House, how: str, user=None) -> House:
     mail.house, mail.matched_by, mail.assigned_by = house, how, user
     mail.no_auto_match = False
     mail.save(update_fields=["house", "matched_by", "assigned_by", "no_auto_match"])
+    _contact_from(mail, house)
     if house.status == Status.WATCHING:
         advance_automatically(house, Status.INQUIRED)
     if house.status == Status.INQUIRED and has_pdf(mail):
@@ -121,6 +122,17 @@ def _by_makler(mail: Mail) -> House | None:
         if m.house.status not in DONE and others & _counterparts(m)
     }
     return houses.pop() if len(houses) == 1 else None
+
+
+def _contact_from(mail: Mail, house: House) -> None:
+    """A makler's mail names its sender: mail address, person, and "Person | Company"."""
+    if mail.direction != Mail.Direction.IN or not (_counterparts(mail) - {WILLHABEN}):
+        return
+    name, address = parseaddr(mail.sender)
+    person, _, company = (part.strip() for part in name.partition("|"))
+    values = {"contact_email": address, "contact_person": person, "contact_company": company}
+    when = f"{timezone.localtime(mail.date):%d.%m.%Y}" if mail.date else ""
+    facts.fill_contact(house, values, facts.Source.MAIL, when)
 
 
 def _counterparts(mail: Mail) -> set[str]:

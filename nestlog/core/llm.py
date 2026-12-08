@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 import anthropic
 
 NUMBER = {"anyOf": [{"type": "number"}, {"type": "null"}]}
+TEXT = {"type": "string"}
 
 
 def _fact(value_type: dict) -> dict:
@@ -55,9 +56,13 @@ SCHEMA = {
                 "plot_area_m2": _fact(NUMBER),
                 "rooms": _fact(NUMBER),
                 "year_built": _fact({"anyOf": [{"type": "integer"}, {"type": "null"}]}),
-                "heating": _fact({"type": "string"}),
+                "heating": _fact(TEXT),
                 "hwb": _fact(NUMBER),
                 "asking_price_eur": _fact(NUMBER),
+                "contact_company": _fact(TEXT),
+                "contact_person": _fact(TEXT),
+                "contact_phone": _fact(TEXT),
+                "contact_email": _fact(TEXT),
             },
             "required": [
                 "living_area_m2",
@@ -67,6 +72,10 @@ SCHEMA = {
                 "heating",
                 "hwb",
                 "asking_price_eur",
+                "contact_company",
+                "contact_person",
+                "contact_phone",
+                "contact_email",
             ],
             "additionalProperties": False,
         },
@@ -127,7 +136,10 @@ living_area_m2 is the Wohnfläche or Wohnnutzfläche; plot_area_m2 only the plot
 (Grundstücksfläche), not a garden or terrace that belongs to a flat or a share; rooms \
 counted as the listing does; heating in a few words (for example "Fußbodenheizung, \
 Luftwärmepumpe"); hwb the HWB in kWh/m²a from the energy certificate; \
-asking_price_eur the purchase price (Kaufpreis) without fees.
+asking_price_eur the purchase price (Kaufpreis) without fees; contact_company, \
+contact_person, contact_phone and contact_email the selling estate agent (makler) for \
+this house, as given in a document, a signature or the listing ("" when not stated; \
+never the couple's own details).
 
 - address: only when a mail or document names the exact address of this house, with \
 street and house number (for example "Wiesengasse 16, 9020 Klagenfurt"): the address \

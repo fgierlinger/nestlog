@@ -85,6 +85,10 @@ class EditHouseForm(StyledForm, TypedAddressMixin, forms.ModelForm):
             "year_built",
             "heating",
             "hwb",
+            "contact_company",
+            "contact_person",
+            "contact_phone",
+            "contact_email",
             "notes",
         ]
         widgets = {"notes": forms.Textarea(attrs={"rows": 3})}

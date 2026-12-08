@@ -90,6 +90,17 @@
         <div class="wide"><span class="label">Heating</span><span>{{ house.heating|default:"–" }}</span>{% include "nestlog/fact_hint.html" with hint=fact_hints.heating %}</div>
       </div>
     </section>
+    <section class="panel" id="contact">
+      <h2>Contact</h2>
+      {% if house.contact_company or house.contact_person or house.contact_phone or house.contact_email %}
+      <div class="contact">
+        {% if house.contact_company %}<div><b>{{ house.contact_company }}</b>{% include "nestlog/fact_hint.html" with hint=fact_hints.contact_company %}</div>{% endif %}
+        {% if house.contact_person %}<div>{{ house.contact_person }}{% include "nestlog/fact_hint.html" with hint=fact_hints.contact_person %}</div>{% endif %}
+        {% if house.contact_phone %}<div><a href="tel:{{ house.contact_phone|tel }}">{{ house.contact_phone }}</a>{% include "nestlog/fact_hint.html" with hint=fact_hints.contact_phone %}</div>{% endif %}
+        {% if house.contact_email %}<div><a href="mailto:{{ house.contact_email }}">{{ house.contact_email }}</a>{% include "nestlog/fact_hint.html" with hint=fact_hints.contact_email %}</div>{% endif %}
+      </div>
+      {% else %}<p class="muted small">No contact yet · <a href="{% url 'edit_house' house.pk %}#contact">add one</a></p>{% endif %}
+    </section>
     {% include "nestlog/valuation.html" %}
   </div>
 </div>

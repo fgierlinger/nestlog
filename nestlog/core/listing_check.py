@@ -165,5 +165,8 @@ def _apply(house: House, data, snapshot, today):
         for field in changed:
             if field in facts.TRACKED:
                 facts.record(house, field, facts.Source.LISTING)
+    facts.fill_contact(
+        house, {field: getattr(data, field) for field in facts.CONTACT}, facts.Source.LISTING
+    )
     if data.price is not None and data.price != house.current_price:
         house.prices.create(date=today, price=data.price, source=PricePoint.Source.FETCHER)
