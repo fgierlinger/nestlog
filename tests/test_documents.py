@@ -176,7 +176,7 @@ def test_mails_stored_before_get_their_documents_at_the_next_check(check, leni):
 def test_a_document_can_be_added_by_hand(alex, leni):
     upload = SimpleUploadedFile("Grundriss Keller.pdf", PDF, content_type="application/pdf")
 
-    response = alex.post(f"/houses/{leni.pk}/documents/", {"file": upload, "kind": "floor_plan"})
+    response = alex.post(f"/houses/{leni.pk}/documents/", {"file": upload})
 
     assert response.status_code == 302
     document = Document.objects.get()
@@ -187,27 +187,41 @@ def test_a_document_can_be_added_by_hand(alex, leni):
 def test_only_pdfs_and_images_can_be_added(alex, leni):
     upload = SimpleUploadedFile("tool.exe", b"MZ", content_type="application/octet-stream")
 
-    alex.post(f"/houses/{leni.pk}/documents/", {"file": upload, "kind": "other"})
+    alex.post(f"/houses/{leni.pk}/documents/", {"file": upload})
 
     assert not Document.objects.exists()
     assert "Only PDFs and images" in alex.get(f"/houses/{leni.pk}/").text
 
 
-def test_the_kind_can_be_corrected(alex, check, leni):
+def test_the_kind_is_a_label_that_marks_what_the_analysis_reads(alex, check, leni):
+    check(reply(attachments=[("Expose.pdf", PDF), ("Nutzwertgutachten.pdf", PDF + b"2")]))
+
+    documents = panel(alex, leni)
+
+    assert "<select" not in documents
+    expose = documents[documents.index("Expose.pdf") :]
+    assert 'class="pill read" title="Read by the analysis">✦ Exposé<' in expose
+    other = documents[documents.index("Nutzwertgutachten.pdf") :]
+    assert 'class="pill plain" title="Not read by the analysis">Other<' in other
+    assert "✦ read by the analysis" in documents
+
+
+def test_the_kind_is_changed_on_the_edit_page(alex, check, leni):
     check(reply(attachments=[("Unterlagen.pdf", PDF)]))
     document = Document.objects.get()
     assert document.kind == "other"
+    edit = alex.get(f"/houses/{leni.pk}/edit/").text
+    assert f'name="kind-{document.pk}"' in edit
 
-    alex.post(f"/documents/{document.pk}/kind/", {"kind": "expose"})
+    alex.post(f"/houses/{leni.pk}/edit/", {"title": leni.title, f"kind-{document.pk}": "expose"})
 
     document.refresh_from_db()
     assert document.kind == "expose"
-    assert '<option value="expose" selected>' in panel(alex, leni)
 
 
-def test_without_a_chosen_kind_it_comes_from_the_name(alex, leni):
+def test_an_upload_takes_its_kind_from_the_name(alex, leni):
     upload = SimpleUploadedFile("Energieausweis 2019.pdf", PDF, content_type="application/pdf")
 
-    alex.post(f"/houses/{leni.pk}/documents/", {"file": upload, "kind": ""})
+    alex.post(f"/houses/{leni.pk}/documents/", {"file": upload})
 
     assert Document.objects.get().kind == "energy_certificate"

@@ -84,8 +84,11 @@ How to run it is described in [`deployment.md`](deployment.md).
    ignored. Documents belong to their mail and move with it; the same file
    twice on a house is listed once. The kind comes from the file name (exposé;
    Grundriss/Plan/Pläne → floor plan; Energieausweis → energy certificate;
-   everything else → other) and can be corrected by hand. PDFs and images can
-   also be added by hand. Links in mails are not listed or fetched.
+   everything else → other) and can be corrected on the house's edit page;
+   the house page shows it as a label. The analysis reads exposés, floor plans
+   and energy certificates (marked ✦); "Other" (contracts, expert reports) is
+   not sent, for cost. PDFs and images can also be uploaded by hand. Links in
+   mails are not listed or fetched.
    Mails stored before documents existed are read again at the next check.
 7. Prices in mails are ignored; the daily listing check records prices.
 

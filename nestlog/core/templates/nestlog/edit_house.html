@@ -21,6 +21,16 @@
     {% include "nestlog/field.html" with field=form.heating %}
   </div>
   {% include "nestlog/field.html" with field=form.notes %}
+  {% if documents %}
+  <fieldset class="doc-kinds" id="documents">
+    <legend>Documents</legend>
+    <p class="small muted">✦ The analysis reads exposés, floor plans and energy certificates; “Other” is not sent to it.</p>
+    {% for d in documents %}<label class="doc-kind">
+      <span class="name">{{ d.name }}</span>
+      <select class="input" name="kind-{{ d.pk }}">{% for value, label in kinds.choices %}<option value="{{ value }}"{% if value == d.kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </label>{% endfor %}
+  </fieldset>
+  {% endif %}
   <div class="actions"><button class="btn primary" type="submit">Save</button><a class="btn" href="{% url 'house' house.pk %}">Cancel</a></div>
 </form>
 {% if mails %}

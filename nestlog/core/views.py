@@ -207,10 +207,9 @@ def add_document(request, pk):
     house = get_object_or_404(House, pk=pk)
     if request.method == "POST":
         upload = request.FILES.get("file")
-        kind = request.POST.get("kind") or None  # None: from the file name
         content_type = (upload.content_type if upload else "") or ""
         allowed = content_type == "application/pdf" or content_type.startswith("image/")
-        if not upload or not allowed or (kind and kind not in Document.Kind.values):
+        if not upload or not allowed:
             messages.error(request, "Only PDFs and images can be added.")
         elif upload.size > UPLOAD_LIMIT:
             messages.error(request, "The file is larger than 50 MB.")
@@ -221,23 +220,8 @@ def add_document(request, pk):
                 content_type,
                 house=house,
                 user=request.user,
-                kind=kind,
             )
     return redirect(f"{reverse('house', args=[pk])}#documents")
-
-
-@login_required
-def document_kind(request, pk):
-    document = get_object_or_404(Document, pk=pk)
-    house = document.house or (document.mail.house if document.mail else None)
-    if request.method == "POST" and request.POST.get("kind") in Document.Kind.values:
-        document.kind = request.POST["kind"]
-        document.save(update_fields=["kind"])
-    if not house:
-        return redirect("inbox")
-    if request.headers.get("HX-Request"):
-        return render(request, "nestlog/documents.html", _documents_context(house))
-    return redirect(f"{reverse('house', args=[house.pk])}#documents")
 
 
 def _documents_context(house) -> dict:
@@ -248,10 +232,22 @@ def _documents_context(house) -> dict:
 def edit_house(request, pk):
     house = get_object_or_404(House, pk=pk)
     form = EditHouseForm(request.POST or None, instance=house)
+    house_documents = documents.for_house(house)
     if request.method == "POST" and form.is_valid():
         form.save()
+        for document in house_documents:  # the kind of each document, from its drop-down
+            kind = request.POST.get(f"kind-{document.pk}")
+            if kind in Document.Kind.values and kind != document.kind:
+                document.kind = kind
+                document.save(update_fields=["kind"])
         return redirect("house", pk=pk)
-    return render(request, "nestlog/edit_house.html", {"house": house, "form": form})
+    context = {
+        "house": house,
+        "form": form,
+        "documents": house_documents,
+        "kinds": Document.Kind,
+    }
+    return render(request, "nestlog/edit_house.html", context)
 
 
 @login_required

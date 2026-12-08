@@ -468,3 +468,11 @@ class Document(models.Model):
     @property
     def is_image(self) -> bool:
         return self.content_type.startswith("image/")
+
+    @property
+    def read_by_analysis(self) -> bool:
+        """Exposé, floor plans and energy certificates go to the LLM; "Other" does not (cost)."""
+        return self.kind in ANALYSED_KINDS
+
+
+ANALYSED_KINDS = {Document.Kind.EXPOSE, Document.Kind.FLOOR_PLAN, Document.Kind.ENERGY_CERTIFICATE}

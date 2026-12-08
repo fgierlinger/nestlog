@@ -15,7 +15,6 @@ pytestmark = pytest.mark.django_db
         "/mails/1/unassign/",
         "/houses/1/documents/",
         "/documents/1/",
-        "/documents/1/kind/",
         "/houses/new/",
         "/houses/new/link/",
         "/houses/1/",
