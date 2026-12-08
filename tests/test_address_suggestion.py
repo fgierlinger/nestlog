@@ -4,6 +4,7 @@ import re
 
 import pytest
 
+from nestlog.core import facts
 from nestlog.core.analysis import analyse_house
 from nestlog.core.llm import SCHEMA, SYSTEM
 from nestlog.core.models import House
@@ -14,12 +15,15 @@ FOUND = {"found_in": "29.09.2026", "address": "Wiesengasse 16, 9020 Klagenfurt"}
 
 
 @pytest.fixture
-def leni():
-    return House.objects.create(
+def leni(user):
+    """An address typed by hand: a different one found later is only offered."""
+    house = House.objects.create(
         title="Einfamilienhaus Leni",
         address="9020 Klagenfurt",
-        address_precision=House.Precision.APPROXIMATE,
+        address_precision=House.Precision.EXACT,
     )
+    facts.record(house, "address", facts.Source.USER, user=user)
+    return house
 
 
 def notice(page):

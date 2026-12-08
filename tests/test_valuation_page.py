@@ -194,10 +194,10 @@ def test_the_panel_is_refreshed_when_a_running_analysis_finishes(alex, house, an
     assert "Waiting for: construction cost, condition factor" in panel(alex, house)
     run_pending_analyses()
 
-    finished = alex.get(f"/houses/{house.pk}/analysis/", HTTP_HX_REQUEST="true").text
+    finished = alex.get(f"/houses/{house.pk}/analysis/", HTTP_HX_REQUEST="true")
 
-    assert 'id="valuation" hx-swap-oob="true"' in finished
-    assert "€ 416.430" in finished
+    assert finished["HX-Refresh"] == "true"  # the page reloads, with the new estimate
+    assert "€ 416.430" in panel(alex, house)
 
 
 def test_the_panel_is_left_alone_while_the_analysis_runs(alex, house, analyst):

@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from django.core.files.base import ContentFile
 from django.db import transaction
 
-from nestlog.core import willhaben
+from nestlog.core import facts, willhaben
 from nestlog.core.analysis import request_analysis
 from nestlog.core.models import (
     Analysis,
@@ -162,5 +162,8 @@ def _apply(house: House, data, snapshot, today):
         changed.append("photo")
     if changed:
         house.save(update_fields=changed)
+        for field in changed:
+            if field in facts.TRACKED:
+                facts.record(house, field, facts.Source.LISTING)
     if data.price is not None and data.price != house.current_price:
         house.prices.create(date=today, price=data.price, source=PricePoint.Source.FETCHER)

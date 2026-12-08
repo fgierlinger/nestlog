@@ -6,6 +6,18 @@ from dataclasses import dataclass, field
 
 import anthropic
 
+NUMBER = {"anyOf": [{"type": "number"}, {"type": "null"}]}
+
+
+def _fact(value_type: dict) -> dict:
+    return {
+        "type": "object",
+        "properties": {"value": value_type, "found_in": {"type": "string"}},
+        "required": ["value", "found_in"],
+        "additionalProperties": False,
+    }
+
+
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -36,6 +48,28 @@ SCHEMA = {
             ],
             "additionalProperties": False,
         },
+        "facts": {
+            "type": "object",
+            "properties": {
+                "living_area_m2": _fact(NUMBER),
+                "plot_area_m2": _fact(NUMBER),
+                "rooms": _fact(NUMBER),
+                "year_built": _fact({"anyOf": [{"type": "integer"}, {"type": "null"}]}),
+                "heating": _fact({"type": "string"}),
+                "hwb": _fact(NUMBER),
+                "asking_price_eur": _fact(NUMBER),
+            },
+            "required": [
+                "living_area_m2",
+                "plot_area_m2",
+                "rooms",
+                "year_built",
+                "heating",
+                "hwb",
+                "asking_price_eur",
+            ],
+            "additionalProperties": False,
+        },
         "address": {
             "type": "object",
             "properties": {"found_in": {"type": "string"}, "address": {"type": "string"}},
@@ -51,6 +85,7 @@ SCHEMA = {
         "verdict_reason",
         "verdict_explanation",
         "valuation",
+        "facts",
         "address",
     ],
     "additionalProperties": False,
@@ -84,6 +119,15 @@ area, for its type and standard in its region today.
   - condition_factor: the share of that new-build value the existing building still has \
 (0 to 1), from its age, condition and renovations as far as known.
   - land_price_eur_m2: only when no official land price is given; otherwise null.
+
+- facts: the key facts as stated in the listing, a mail or a document, each with \
+found_in: "listing", the date of the mail as dd.mm.yyyy, or the document's file name. \
+When a fact is not stated, value is null ("" for heating) and found_in is "". \
+living_area_m2 is the Wohnfläche or Wohnnutzfläche; plot_area_m2 only the plot \
+(Grundstücksfläche), not a garden or terrace that belongs to a flat or a share; rooms \
+counted as the listing does; heating in a few words (for example "Fußbodenheizung, \
+Luftwärmepumpe"); hwb the HWB in kWh/m²a from the energy certificate; \
+asking_price_eur the purchase price (Kaufpreis) without fees.
 
 - address: only when a mail or document names the exact address of this house, with \
 street and house number (for example "Wiesengasse 16, 9020 Klagenfurt"): the address \

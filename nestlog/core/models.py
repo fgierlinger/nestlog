@@ -172,6 +172,7 @@ class PricePoint(models.Model):
     class Source(models.TextChoices):
         FETCHER = "fetcher", "Listing"
         MAIL = "mail", "Mail"
+        DOCUMENT = "document", "Document"
         MANUAL = "manual", "Entered by hand"
 
     house = models.ForeignKey(House, on_delete=models.CASCADE, related_name="prices")
@@ -297,6 +298,8 @@ class Analysis(models.Model):
     valuation = models.JSONField(default=dict, blank=True)
     # {"address": …, "found_in": …} when a mail or document names the exact address.
     address_found = models.JSONField(default=dict, blank=True)
+    # {"hwb": {"value": 46, "found_in": "Exposé.pdf"}, …} as the model found them.
+    facts_found = models.JSONField(default=dict, blank=True)
     input_tokens = models.PositiveIntegerField(default=0)
     output_tokens = models.PositiveIntegerField(default=0)
     cache_read_tokens = models.PositiveIntegerField(default=0)
@@ -353,6 +356,32 @@ class LandPriceImport(models.Model):
 
     def __str__(self):
         return f"{self.year}: {self.error or self.rows}"
+
+
+class FactSource(models.Model):
+    """Where a key fact, the address or the price came from; no row means unknown."""
+
+    class Source(models.TextChoices):
+        LISTING = "listing", "listing"
+        ANALYSIS = "analysis", "analysis"
+        USER = "user", "entered by hand"
+
+    house = models.ForeignKey(House, on_delete=models.CASCADE, related_name="fact_sources")
+    field = models.CharField(max_length=20)
+    source = models.CharField(max_length=10, choices=Source)
+    found_in = models.CharField(max_length=300, blank=True)  # mail date or document name
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )
+    at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["house", "field"], name="one_source_per_fact")
+        ]
+
+    def __str__(self):
+        return f"{self.house}: {self.field} from {self.source}"
 
 
 class ValuationOverride(models.Model):

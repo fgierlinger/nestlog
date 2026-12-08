@@ -10,7 +10,7 @@ from django.utils import timezone
 from PIL import Image
 
 from nestlog.core import documents as docs
-from nestlog.core import pricing
+from nestlog.core import facts, pricing
 from nestlog.core.llm import AnalysisError, AnalysisInput, AnalystReply, AnthropicAnalyst
 from nestlog.core.models import Analysis, House, SearchProfile
 from nestlog.core.valuation import land_price_for
@@ -77,6 +77,7 @@ def analyse_house(house: House, analysis: Analysis | None = None) -> Analysis:
         analysis.verdict_explanation = data["verdict_explanation"]
         analysis.valuation = dict(data.get("valuation") or {})
         analysis.address_found = _address_found(data.get("address"))
+        analysis.facts_found = dict(data.get("facts") or {})
     except (AnalysisError, KeyError, TypeError) as error:
         log.warning("Analysis of %s failed: %r", house, error)
         analysis.state = Analysis.State.FAILED
@@ -95,6 +96,7 @@ def analyse_house(house: House, analysis: Analysis | None = None) -> Analysis:
     analysis.error = ""
     analysis.finished_at = timezone.now()
     analysis.save()
+    facts.apply_found(house, analysis.facts_found, analysis.address_found)
     return analysis
 
 
