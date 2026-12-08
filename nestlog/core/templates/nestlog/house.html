@@ -43,11 +43,13 @@
       {% endif %}{% endwith %}
       <details class="more" {% if price_form.errors %}open{% endif %}>
         <summary>Enter price</summary>
-        <form class="form-grid two" method="post" action="{% url 'add_price' house.pk %}" novalidate>
+        <form class="form-grid" method="post" action="{% url 'add_price' house.pk %}" novalidate>
           {% csrf_token %}
-          {% include "nestlog/field.html" with field=price_form.price %}
-          {% include "nestlog/field.html" with field=price_form.date %}
-          <div><button class="btn primary" type="submit">Save price</button></div>
+          <div class="form-grid two">
+            {% include "nestlog/field.html" with field=price_form.price %}
+            {% include "nestlog/field.html" with field=price_form.date %}
+          </div>
+          <div class="actions"><button class="btn primary" type="submit">Save price</button></div>
         </form>
       </details>
     </section>

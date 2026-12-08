@@ -1,10 +1,10 @@
 # Deploying nestlog
 
-Status: **in progress**. The web app (login, adding and editing houses by
-hand or from a willhaben link, price history, photos, the decision workflow
-with votes and the pipeline board, admin, health check) and the
-scheduler with the daily willhaben check and the LLM analysis exist; mail
-intake follows. Variables marked *planned* do nothing yet.
+Two services from one image: the **web** app (houses, prices, photos,
+documents, the decision workflow, the Inbox, Admin) and the **scheduler**
+(the daily willhaben check, the land prices, the mail check every 5 minutes
+and the LLM analyses). Mail intake is optional; without `NESTLOG_IMAP_HOST`
+the rest works as before.
 
 ## What you need
 
@@ -94,6 +94,14 @@ Django admin at `/admin/` works as a fallback UI:
 
 ```sh
 docker compose run --rm web manage createuser <name>
+```
+
+With Dockge (or any setup where you have no `docker compose` shell in the stack
+folder), run it inside the running web container instead; `docker ps` shows its
+name, usually `<stack>-web-1`:
+
+```sh
+docker exec -it nestlog-web-1 python manage.py createuser <name>
 ```
 
 The password is prompted, or read from `NESTLOG_PASSWORD` for scripted setups.

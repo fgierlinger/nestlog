@@ -184,8 +184,8 @@ Viewed → Shortlisted → Offer made → Bought**, and **Rejected** from any st
 
 ## Listing fetcher
 
-* Daily at 06:00, for every house with a willhaben listing (later: not
-  Rejected or Bought), at most once per listing and day.
+* Daily at 06:00, for every house with a willhaben listing that is not
+  Rejected or Bought, at most once per listing and day.
 * Reads the structured data embedded in the listing page (`__NEXT_DATA__`),
   not the visible HTML.
 * Stores a PricePoint only when the price changed; stores a ListingSnapshot
@@ -319,7 +319,5 @@ to `main` produces a release through commitizen (version bump,
 * **Share to nestlog** from the willhaben app: on Android as a share target of
   the installed web app (needs HTTPS), on iOS through a Shortcut that opens
   nestlog with the link.
-* **Makler contact** on each house: company, mail address, phone. Company and
-  contact person come from the listing; the mail address from the makler's
-  mails; the phone often only from mail signatures. Planned after mail
-  matching.
+* **Footer** with the version, contact information and a cute line in the
+  spirit of "made with love, from husband for wife".
