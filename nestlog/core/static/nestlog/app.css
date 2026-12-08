@@ -240,8 +240,15 @@ details.more[open] summary { margin-bottom: 10px; }
 .mail-head .when { font-size: .78rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mail .from { overflow-wrap: anywhere; }
 .mail-text { font-size: .88rem; margin-top: 8px; padding-left: 10px; border-left: 3px solid var(--line); overflow-wrap: anywhere; max-height: 28rem; overflow-y: auto; }
-.assign { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.assign select { width: auto; max-width: 100%; flex: 1 1 200px; }
-.mail-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.mail-actions > form:first-child { flex: 1 1 320px; }
 .narrow { max-width: 760px; }
+
+/* Inbox actions: one row (label, house, Assign, New house). The drop-down may
+   shrink: a long house title is cut off inside it instead of widening the row. */
+.mail-actions { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.mail-actions > form { display: contents; }
+.mail-actions select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+@media (max-width: 520px) {
+  .mail-actions { grid-template-columns: minmax(0, 1fr) auto; }
+  .mail-actions label { grid-column: 1 / -1; }
+  .mail-actions .new-house { grid-column: 1 / -1; justify-self: start; }
+}
