@@ -38,6 +38,10 @@ check, so creating a house also pulls in the other mails about it.
   **Watching** house to **Inquired**, a mail with a PDF moves an **Inquired**
   house to **Documents received**. The history shows these steps as made by
   "nestlog". Houses further along, rejected or bought keep their status.
+* **Attachments** become **documents** of the mail's house (Documents panel),
+  with their kind from the file name (exposé, floor plan, energy certificate,
+  other), which you can correct. Pictures in the mail body (logos, signatures)
+  are skipped. You can also add PDFs and images by hand.
 * A house created from a mail gets an automatic LLM analysis only when its
   listing is online and the mail is at most
   `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` old (default 14), so a backlog of old

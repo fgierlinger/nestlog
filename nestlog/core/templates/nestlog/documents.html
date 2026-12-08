@@ -1,0 +1,26 @@
+{% load nestlog %}<section class="panel" id="documents">
+  <h2>Documents</h2>
+  {% if documents %}
+  <ul class="documents">
+    {% for d in documents %}<li class="document">
+      <a class="doc-thumb" href="{% url 'document_file' d.pk %}" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">{% if d.is_image %}<img src="{% url 'document_file' d.pk %}" alt="" loading="lazy">{% else %}<span>PDF</span>{% endif %}</a>
+      <div class="doc-main">
+        <a class="doc-name" href="{% url 'document_file' d.pk %}" target="_blank" rel="noopener">{{ d.name }}</a>
+        <span class="small muted">{{ d.size|filesize }} · {% if d.mail %}Mail of {{ d.mail.date|date:"d.m.Y" }}{% else %}Added by {{ d.uploaded_by.username|default:"someone" }}, {{ d.added_at|date:"d.m.Y" }}{% endif %}</span>
+      </div>
+      <form class="doc-kind" method="post" action="{% url 'document_kind' d.pk %}" hx-post="{% url 'document_kind' d.pk %}" hx-trigger="change" hx-target="#documents" hx-swap="outerHTML">{% csrf_token %}
+        <select class="input" name="kind" aria-label="Kind of {{ d.name }}">{% for value, label in kinds.choices %}<option value="{{ value }}"{% if value == d.kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <noscript><button class="btn" type="submit">Save</button></noscript>
+      </form>
+    </li>{% endfor %}
+  </ul>
+  {% else %}<p class="muted small">No documents yet. Attachments of the house's mails appear here.</p>{% endif %}
+  <details class="more">
+    <summary>Add document</summary>
+    <form class="doc-add" method="post" action="{% url 'add_document' house.pk %}" enctype="multipart/form-data">{% csrf_token %}
+      <input class="input" type="file" name="file" accept="application/pdf,image/*" required aria-label="File">
+      <select class="input" name="kind" aria-label="Kind"><option value="">Kind from the name</option>{% for value, label in kinds.choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+      <button class="btn" type="submit">Add</button>
+    </form>
+  </details>
+</section>

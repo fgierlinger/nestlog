@@ -79,12 +79,14 @@ How to run it is described in [`deployment.md`](deployment.md).
 5. TLS: normal certificate verification; for a self-signed certificate either a
    pinned SHA-256 fingerprint or verification switched off (only for a bridge
    on the stack's private network).
-6. Attachments are extracted into documents: all PDFs, and images except small
-   inline ones (under 50 KB: signatures, logos). The kind comes from the file
-   name (exposé; Grundriss/Plan → floor plan; Energieausweis → energy
-   certificate; everything else → other). Download links (WeTransfer, makler
-   portals, Maklervertrag confirmation links) are listed on the house, not
-   fetched.
+6. Every part a mail sends as an **attachment** becomes a document of the
+   mail's house; pictures in the mail body (inline: logos, signatures) are
+   ignored. Documents belong to their mail and move with it; the same file
+   twice on a house is listed once. The kind comes from the file name (exposé;
+   Grundriss/Plan/Pläne → floor plan; Energieausweis → energy certificate;
+   everything else → other) and can be corrected by hand. PDFs and images can
+   also be added by hand. Links in mails are not listed or fetched.
+   Mails stored before documents existed are read again at the next check.
 7. Prices in mails are ignored; the daily listing check records prices.
 
 ### Matching a mail to a house
@@ -133,7 +135,6 @@ sources.
 | **PricePoint** | house; date; price; source (fetcher / mail / manual). The earliest price is the original price, the latest the current price |
 | **Mail** | raw `.eml` path; Message-ID; direction (in / out); from; to; subject; date; house (empty = unassigned); suggested house |
 | **Document** | house; file; kind (exposé, floor plan, energy certificate, other); source (attachment of mail X / upload) |
-| **Link** | house; URL; found in mail |
 | **TimelineEntry** | house; kind (call / viewing / note); author; date; text; photos |
 | **StatusChange** | house; from; to; user; note; at |
 | **Vote** | house; user; value (👍 / 🤔 / 👎); reason; at; status at the time |

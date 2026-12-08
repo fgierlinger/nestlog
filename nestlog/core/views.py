@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from nestlog.core import analysis as analyses
-from nestlog.core import decisions, health, intake, matching, valuation
+from nestlog.core import decisions, documents, health, intake, matching, valuation
 from nestlog.core.forms import (
     AddHouseForm,
     EditHouseForm,
@@ -25,6 +25,7 @@ from nestlog.core.forms import (
 from nestlog.core.listings import willhaben_listing_id
 from nestlog.core.models import (
     Analysis,
+    Document,
     House,
     JobRun,
     LandPrice,
@@ -115,6 +116,7 @@ def _house_page(request, house, price_form=None, photo_form=None):
         "vote_values": Vote.Value.choices,
         "history": decisions.history(house),
         **_analysis_context(house),
+        **_documents_context(house),
         **valuation.valuation_for(house),
         **decisions.steps(house),
         "price_form": price_form or PriceForm(initial={"date": timezone.localdate()}),
@@ -179,6 +181,67 @@ def house_from_mail(request, pk):
         return redirect("house", pk=house.pk)
     messages.info(request, "House created from the mail. Add what you know about it.")
     return redirect("edit_house", pk=house.pk)
+
+
+UPLOAD_LIMIT = 50 * 1024 * 1024
+
+
+@login_required
+def document_file(request, pk):
+    """A document, shown in the browser (PDFs and images open directly)."""
+    document = get_object_or_404(Document, pk=pk)
+    response = FileResponse(document.file.open("rb"), content_type=document.content_type or None)
+    response["Content-Disposition"] = _inline(document.name)
+    return response
+
+
+def _inline(name: str) -> str:
+    from urllib.parse import quote
+
+    ascii_name = name.encode("ascii", "replace").decode().replace('"', "")
+    return f"inline; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(name)}"
+
+
+@login_required
+def add_document(request, pk):
+    house = get_object_or_404(House, pk=pk)
+    if request.method == "POST":
+        upload = request.FILES.get("file")
+        kind = request.POST.get("kind") or None  # None: from the file name
+        content_type = (upload.content_type if upload else "") or ""
+        allowed = content_type == "application/pdf" or content_type.startswith("image/")
+        if not upload or not allowed or (kind and kind not in Document.Kind.values):
+            messages.error(request, "Only PDFs and images can be added.")
+        elif upload.size > UPLOAD_LIMIT:
+            messages.error(request, "The file is larger than 50 MB.")
+        else:
+            documents.add(
+                upload.read(),
+                documents.clean_name(upload.name),
+                content_type,
+                house=house,
+                user=request.user,
+                kind=kind,
+            )
+    return redirect(f"{reverse('house', args=[pk])}#documents")
+
+
+@login_required
+def document_kind(request, pk):
+    document = get_object_or_404(Document, pk=pk)
+    house = document.house or (document.mail.house if document.mail else None)
+    if request.method == "POST" and request.POST.get("kind") in Document.Kind.values:
+        document.kind = request.POST["kind"]
+        document.save(update_fields=["kind"])
+    if not house:
+        return redirect("inbox")
+    if request.headers.get("HX-Request"):
+        return render(request, "nestlog/documents.html", _documents_context(house))
+    return redirect(f"{reverse('house', args=[house.pk])}#documents")
+
+
+def _documents_context(house) -> dict:
+    return {"house": house, "documents": documents.for_house(house), "kinds": Document.Kind}
 
 
 @login_required
