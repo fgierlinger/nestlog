@@ -48,6 +48,11 @@ check, so creating a house also pulls in the other mails about it.
   `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` old (default 14), so a backlog of old
   inquiries does not start a pile of paid analyses. "Analyse" on the house
   always works.
+* The **Contact** panel on each house shows the makler: company, person,
+  phone (tap to call) and mail (tap to write). The listing gives company and
+  person, a makler's mail its address and sender name ("Person | Company"),
+  and the analysis what is still missing, usually the phone from the exposé
+  or a signature. What you type under Edit → Contact stays.
 * The analysis also reads the **key facts, the asking price and the exact
   address** from the listing, mails and documents, and fills them in:
   * Empty key facts are filled and marked "✦ from the exposé" (or the mail's

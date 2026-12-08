@@ -89,3 +89,11 @@ def filesize(size) -> str:
 @register.filter
 def get_item(mapping, key):
     return mapping.get(key) if mapping else None
+
+
+@register.filter
+def tel(number):
+    """A phone number for a tel: link: digits and a leading +, nothing else."""
+    number = str(number or "").strip()
+    digits = "".join(c for c in number if c.isdigit())
+    return f"+{digits}" if number.startswith("+") else digits

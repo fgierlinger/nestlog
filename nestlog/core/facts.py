@@ -2,12 +2,15 @@
 
 Who wins: your value (Edit) > the listing > the analysis. The analysis fills empty
 fields and updates what an earlier analysis filled; it replaces an address only when the
-current one is the listing's approximate one.
+current one is the listing's approximate one. The makler's contact also comes from the
+makler's mails, ranked between the listing and the analysis.
 """
 
 import re
 from decimal import Decimal, InvalidOperation
 
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.utils import timezone
 
 from nestlog.core.models import Document, FactSource, House, PricePoint
@@ -22,7 +25,9 @@ FACTS = {
     "year_built": ("year_built", Decimal("1800"), Decimal("2100"), 0),
     "hwb": ("hwb", Decimal("0"), Decimal("9999"), 1),
 }
-TRACKED = [*FACTS, "heating", "address", "price"]
+CONTACT = ["contact_company", "contact_person", "contact_phone", "contact_email"]
+TRACKED = [*FACTS, "heating", "address", "price", *CONTACT]
+RANK = {Source.ANALYSIS: 1, Source.MAIL: 2, Source.LISTING: 3, Source.USER: 4}
 DATE = re.compile(r"\d{2}\.\d{2}\.\d{4}")
 
 
@@ -47,6 +52,36 @@ def set_by_user(house: House, fields, user) -> None:
             house.fact_sources.filter(field=field).delete()
         else:
             record(house, field, Source.USER, user=user)
+
+
+def fill_contact(house: House, values: dict, source: str, found_in: str = "") -> None:
+    """Contact fields from a source: empty ones, and those a lower or equal source set."""
+    known = sources(house)
+    changed = []
+    for field, value in values.items():
+        value = " ".join(str(value or "").split())[: House._meta.get_field(field).max_length]
+        if not value or getattr(house, field) == value:
+            continue
+        if field == "contact_email" and not _is_email(value):
+            continue
+        if getattr(house, field):
+            current = known.get(field)
+            if current is None or RANK[current.source] > RANK[source]:
+                continue
+        setattr(house, field, value)
+        changed.append(field)
+    if changed:
+        house.save(update_fields=changed)
+        for field in changed:
+            record(house, field, source, found_in)
+
+
+def _is_email(value: str) -> bool:
+    try:
+        validate_email(value)
+    except ValidationError:
+        return False
+    return True
 
 
 def apply_found(house: House, found: dict, address: dict) -> None:
@@ -96,6 +131,12 @@ def apply_found(house: House, found: dict, address: dict) -> None:
         )
         record(house, "price", Source.ANALYSIS, price.get("found_in") or "")
 
+    for field in CONTACT:
+        answer = found.get(field) or {}
+        fill_contact(
+            house, {field: answer.get("value")}, Source.ANALYSIS, answer.get("found_in") or ""
+        )
+
 
 def _address_replaceable(house, source) -> bool:
     if not house.address:
@@ -128,6 +169,11 @@ def hints(house: House) -> dict[str, dict]:
             result[field] = {
                 "text": f"set by {who}, {timezone.localtime(source.at):%d.%m.%Y}",
                 "title": "Entered by hand; the analysis leaves it alone",
+            }
+        elif source.source == Source.MAIL:
+            result[field] = {
+                "text": f"from the mail of {source.found_in}",
+                "title": "From the makler's mail",
             }
         elif source.source == Source.ANALYSIS:
             where = _where(source.found_in, names)

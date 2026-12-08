@@ -50,6 +50,10 @@ class ListingData:
     district: str = ""
     municipality: str = ""
     post_code: str = ""
+    contact_company: str = ""
+    contact_person: str = ""
+    contact_phone: str = ""
+    contact_email: str = ""
 
 
 _THOUSANDS = re.compile(r"\d{1,3}(\.\d{3})+")
@@ -90,12 +94,23 @@ def parse_listing(page: str) -> ListingData:
         hwb=_decimal(attrs.get("ENERGY_HWB")),
         hwb_class=(attrs.get("ENERGY_HWB_CLASS") or "").strip(),
         description=_text(attrs.get("DESCRIPTION") or ""),
+        contact_company=(
+            attrs.get("CONTACT/COMPANYNAME") or attrs.get("CONTACT/COMPANY") or ""
+        ).strip(),
+        contact_person=(attrs.get("CONTACT/NAME") or "").strip(),
+        contact_phone=phone(attrs.get("CONTACT/PHONE") or ""),
+        contact_email=(attrs.get("CONTACT/EMAIL") or "").strip(),
         photo_urls=[
             url
             for img in images
             if (url := img.get("referenceImageUrl") or img.get("mainImageUrl"))
         ],
     )
+
+
+def phone(number: str) -> str:
+    """willhaben's "00436641234567" as "+43 6641234567"; anything else as given."""
+    return re.sub(r"^00(\d{2})", r"+\1 ", number.strip())
 
 
 def _address(details: dict, attrs: dict) -> str:

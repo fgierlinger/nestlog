@@ -118,6 +118,8 @@ details.more[open] summary { margin-bottom: 10px; }
 .pill.warn { background: var(--warn-soft); color: var(--warn); }
 .notice.warn { background: var(--warn-soft); }
 .notice.suggestion { background: var(--blueprint-soft); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.contact { display: grid; gap: 6px; font-size: .92rem; }
+.contact a { overflow-wrap: anywhere; }
 .fact-hint { display: block; font-size: .75rem; color: var(--muted, #888); margin-top: 2px; }
 .address .fact-hint { display: inline; margin: 0; }
 .notice.suggestion form { display: flex; gap: 8px; margin: 0; }

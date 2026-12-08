@@ -20,6 +20,13 @@
     {% include "nestlog/field.html" with field=form.hwb %}
     {% include "nestlog/field.html" with field=form.heating %}
   </div>
+  <fieldset class="form-grid two" id="contact">
+    <legend>Contact (makler)</legend>
+    {% include "nestlog/field.html" with field=form.contact_company %}
+    {% include "nestlog/field.html" with field=form.contact_person %}
+    {% include "nestlog/field.html" with field=form.contact_phone %}
+    {% include "nestlog/field.html" with field=form.contact_email %}
+  </fieldset>
   {% include "nestlog/field.html" with field=form.notes %}
   {% if documents %}
   <fieldset class="doc-kinds" id="documents">

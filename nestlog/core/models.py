@@ -55,6 +55,11 @@ class House(models.Model):
         help_text="Heizwärmebedarf from the Energieausweis.",
     )
     notes = models.TextField("source and notes", blank=True)
+    # The makler: from the listing, the makler's mails, the analysis or typed by hand.
+    contact_company = models.CharField("company", max_length=200, blank=True)
+    contact_person = models.CharField("contact person", max_length=200, blank=True)
+    contact_phone = models.CharField("phone", max_length=50, blank=True)
+    contact_email = models.EmailField("mail", blank=True)
     # Picked by hand when no listing says where the house is (Statistik Austria code).
     municipality_code = models.CharField(max_length=6, blank=True)
     photo = models.ImageField(upload_to=photo_path, blank=True)
@@ -363,6 +368,7 @@ class FactSource(models.Model):
 
     class Source(models.TextChoices):
         LISTING = "listing", "listing"
+        MAIL = "mail", "mail"
         ANALYSIS = "analysis", "analysis"
         USER = "user", "entered by hand"
 
