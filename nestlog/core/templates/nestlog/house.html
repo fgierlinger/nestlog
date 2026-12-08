@@ -10,7 +10,7 @@
     {% for listing in house.listings.all %}<a class="pill plain" href="{{ listing.url }}" target="_blank" rel="noopener">{{ listing }}</a>{% if listing.offline_since %}<span class="pill warn">offline since {{ listing.offline_since }}</span>{% endif %}{% endfor %}
   </div>
   <div class="address">
-    {% if house.address %}<span>{{ house.address }}</span>{% if house.address_precision == "approximate" %}<span class="pill warn" title="Taken from the listing, which does not give the exact address">approximate</span>{% endif %}
+    {% if house.address %}<span>{{ house.address }}</span>{% if house.address_precision == "approximate" %}<span class="pill warn" title="Taken from the listing, which does not give the exact address">approximate</span>{% endif %}{% include "nestlog/fact_hint.html" with hint=fact_hints.address %}
     <a href="https://www.google.com/maps/search/?api=1&amp;query={{ house.address|urlencode:'' }}" target="_blank" rel="noopener">Open in Google Maps</a>
     {% else %}<span class="muted">No address yet</span>{% endif %}
     <a class="btn ghost" href="{% url 'edit_house' house.pk %}">Edit</a>
@@ -32,7 +32,7 @@
   <div class="col">
     <section class="panel">
       <div class="price-block">
-        <div><div class="label">Asking price</div><div class="price">{% include "nestlog/price.html" %}</div></div>
+        <div><div class="label">Asking price</div><div class="price">{% include "nestlog/price.html" %}</div>{% include "nestlog/fact_hint.html" with hint=fact_hints.price %}</div>
         {% if house.current_price and house.living_area %}<div class="small muted num">{{ house.price_per_m2|eur }}/m²</div>{% endif %}
       </div>
       {% with prices=house.prices.all %}{% if prices %}
@@ -82,12 +82,12 @@
     <section class="panel">
       <h2>Key facts</h2>
       <div class="kv">
-        <div><span class="label">Living area</span><span class="v">{% if house.living_area is not None %}{{ house.living_area|num }} m²{% else %}–{% endif %}</span></div>
-        <div><span class="label">Plot</span><span class="v">{% if house.plot_area is not None %}{{ house.plot_area|num }} m²{% else %}–{% endif %}</span></div>
-        <div><span class="label">Rooms</span><span class="v">{% if house.rooms is not None %}{{ house.rooms|num }}{% else %}–{% endif %}</span></div>
-        <div><span class="label">Built</span><span class="v">{{ house.year_built|default:"–" }}</span></div>
-        <div><span class="label">HWB</span><span class="v">{% if house.hwb is not None %}{{ house.hwb|num }} kWh/m²a{% else %}–{% endif %}</span></div>
-        <div class="wide"><span class="label">Heating</span><span>{{ house.heating|default:"–" }}</span></div>
+        <div><span class="label">Living area</span><span class="v">{% if house.living_area is not None %}{{ house.living_area|num }} m²{% else %}–{% endif %}</span>{% include "nestlog/fact_hint.html" with hint=fact_hints.living_area %}</div>
+        <div><span class="label">Plot</span><span class="v">{% if house.plot_area is not None %}{{ house.plot_area|num }} m²{% else %}–{% endif %}</span>{% include "nestlog/fact_hint.html" with hint=fact_hints.plot_area %}</div>
+        <div><span class="label">Rooms</span><span class="v">{% if house.rooms is not None %}{{ house.rooms|num }}{% else %}–{% endif %}</span>{% include "nestlog/fact_hint.html" with hint=fact_hints.rooms %}</div>
+        <div><span class="label">Built</span><span class="v">{{ house.year_built|default:"–" }}</span>{% include "nestlog/fact_hint.html" with hint=fact_hints.year_built %}</div>
+        <div><span class="label">HWB</span><span class="v">{% if house.hwb is not None %}{{ house.hwb|num }} kWh/m²a{% else %}–{% endif %}</span>{% include "nestlog/fact_hint.html" with hint=fact_hints.hwb %}</div>
+        <div class="wide"><span class="label">Heating</span><span>{{ house.heating|default:"–" }}</span>{% include "nestlog/fact_hint.html" with hint=fact_hints.heating %}</div>
       </div>
     </section>
     {% include "nestlog/valuation.html" %}

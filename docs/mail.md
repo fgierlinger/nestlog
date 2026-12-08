@@ -48,10 +48,19 @@ check, so creating a house also pulls in the other mails about it.
   `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` old (default 14), so a backlog of old
   inquiries does not start a pile of paid analyses. "Analyse" on the house
   always works.
-* When a mail or document names the **exact address** (street and house
-  number), the house page offers it after the next analysis: "Address in the
-  mail of 29.09.2026: … · Use · Dismiss". *Use* sets it as the exact address;
-  nothing changes by itself, and a dismissed address is not offered again.
+* The analysis also reads the **key facts, the asking price and the exact
+  address** from the listing, mails and documents, and fills them in:
+  * Empty key facts are filled and marked "✦ from the exposé" (or the mail's
+    date). A newer analysis may update what an earlier one filled.
+  * Values you entered in Edit are marked "set by …" and are never changed;
+    values from willhaben stay too. Clear a field in Edit to let the analysis
+    fill it again.
+  * The asking price goes into the price history (source "Document"), only
+    when the house has no price yet.
+  * An empty address, or willhaben's approximate one, is replaced by the exact
+    address (street and house number). An address you typed stays; a
+    different one found later is offered instead: "Address in the mail of
+    29.09.2026: … · Use · Dismiss".
 
 ## 1. Inquiry addresses and the folder
 

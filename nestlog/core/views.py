@@ -6,14 +6,13 @@ from django.contrib.auth.decorators import login_required
 from django.db import connection
 from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncMonth
-from django.http import FileResponse, Http404, HttpResponse, JsonResponse
+from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
 from nestlog.core import analysis as analyses
-from nestlog.core import decisions, documents, health, intake, matching, valuation
+from nestlog.core import decisions, documents, facts, health, intake, matching, valuation
 from nestlog.core.forms import (
     AddHouseForm,
     EditHouseForm,
@@ -70,6 +69,7 @@ def add_house(request):
             messages.info(request, "This listing is already in nestlog.")
             return redirect("house", pk=known.house_id)
         house = form.save()
+        facts.set_by_user(house, form.changed_data, request.user)
         if url:
             house.listings.create(url=url, willhaben_id=listing_id)
         if form.cleaned_data["price"] is not None:
@@ -117,6 +117,7 @@ def _house_page(request, house, price_form=None, photo_form=None):
         "history": decisions.history(house),
         **_analysis_context(house),
         **_documents_context(house),
+        "fact_hints": facts.hints(house),
         "address_suggestion": analyses.address_suggestion(house),
         **valuation.valuation_for(house),
         **decisions.steps(house),
@@ -263,6 +264,7 @@ def edit_house(request, pk):
     house_documents = documents.for_house(house)
     if request.method == "POST" and form.is_valid():
         form.save()
+        facts.set_by_user(house, form.changed_data, request.user)
         for document in house_documents:  # the kind of each document, from its drop-down
             kind = request.POST.get(f"kind-{document.pk}")
             if kind in Document.Kind.values and kind != document.kind:
@@ -418,12 +420,12 @@ def analysis_panel(request, pk):
     """The analysis panel alone; the house page polls it while an analysis runs."""
     house = get_object_or_404(House, pk=pk)
     context = {"house": house, **_analysis_context(house)}
-    html = render_to_string("nestlog/analysis.html", context, request)
-    if context["analysis"] and context["analysis"].state not in ("pending", "running"):
-        # The last poll: the finished analysis may have changed the estimate as well.
-        valuation_context = {"house": house, "oob": True, **valuation.valuation_for(house)}
-        html += render_to_string("nestlog/valuation.html", valuation_context, request)
-    return HttpResponse(html)
+    response = render(request, "nestlog/analysis.html", context)
+    if context["analysis"] and context["analysis"].state == Analysis.State.DONE:
+        # The last poll: the analysis may have filled facts, price, address and the
+        # estimate too, so the open house page reloads once.
+        response["HX-Refresh"] = "true"
+    return response
 
 
 @login_required

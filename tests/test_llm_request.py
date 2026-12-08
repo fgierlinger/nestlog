@@ -31,6 +31,7 @@ def test_request_asks_for_structured_json_with_high_effort():
         "verdict_reason",
         "verdict_explanation",
         "valuation",
+        "facts",
         "address",
     }
     assert SCHEMA["properties"]["verdict"]["enum"] == ["+", "~", "-"]
