@@ -11,6 +11,7 @@ from PIL import Image
 from nestlog.core import pricing
 from nestlog.core.llm import AnalysisError, AnalysisInput, AnthropicAnalyst
 from nestlog.core.models import Analysis, House, SearchProfile
+from nestlog.core.valuation import land_price_for
 
 log = logging.getLogger(__name__)
 
@@ -63,6 +64,7 @@ def analyse_house(house: House, analysis: Analysis | None = None) -> Analysis:
         analysis.verdict = data["verdict"]
         analysis.verdict_reason = data["verdict_reason"]
         analysis.verdict_explanation = data["verdict_explanation"]
+        analysis.valuation = dict(data.get("valuation") or {})
     except (AnalysisError, KeyError, TypeError) as error:
         log.warning("Analysis of %s failed: %r", house, error)
         analysis.state = Analysis.State.FAILED
@@ -125,6 +127,18 @@ def collect_input(house: House) -> tuple[AnalysisInput, dict]:
     if prices:
         rows = [f"- {p.date:%d.%m.%Y}: € {p.price} ({p.get_source_display()})" for p in prices]
         parts.append("## Price history (oldest first)\n" + "\n".join(rows))
+
+    official = land_price_for(house)
+    if official:
+        parts.append(
+            f"## Land price\nOfficial land price: {official.eur_per_m2} €/m² ({official.label}, "
+            f"{official.source}). Use it: return land_price_eur_m2 null."
+        )
+    else:
+        parts.append(
+            "## Land price\nNo official land price is known for this location; "
+            "propose land_price_eur_m2 with a reason."
+        )
 
     snapshot = house.listing_snapshot
     photos = []

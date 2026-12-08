@@ -15,6 +15,26 @@ SCHEMA = {
         "verdict": {"type": "string", "enum": ["+", "~", "-"]},
         "verdict_reason": {"type": "string"},
         "verdict_explanation": {"type": "string"},
+        "valuation": {
+            "type": "object",
+            "properties": {
+                "land_price_eur_m2": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+                "land_price_reason": {"type": "string"},
+                "construction_cost_eur_m2": {"type": "number"},
+                "construction_cost_reason": {"type": "string"},
+                "condition_factor": {"type": "number"},
+                "condition_factor_reason": {"type": "string"},
+            },
+            "required": [
+                "land_price_eur_m2",
+                "land_price_reason",
+                "construction_cost_eur_m2",
+                "construction_cost_reason",
+                "condition_factor",
+                "condition_factor_reason",
+            ],
+            "additionalProperties": False,
+        },
     },
     "required": [
         "summary",
@@ -23,6 +43,7 @@ SCHEMA = {
         "verdict",
         "verdict_reason",
         "verdict_explanation",
+        "valuation",
     ],
     "additionalProperties": False,
 }
@@ -45,6 +66,14 @@ much is unknown, "-" if it does not fit. A deal-breaker makes the verdict "-" un
 the information shows a way around it.
 - verdict_reason: one sentence.
 - verdict_explanation: the reasoning against each relevant criterion.
+
+- valuation: assumptions for a simplified Sachwert estimate (land value + building \
+value), each with a short reason:
+  - construction_cost_eur_m2: what building this house new would cost per m² of living \
+area, for its type and standard in its region today.
+  - condition_factor: the share of that new-build value the existing building still has \
+(0 to 1), from its age, condition and renovations as far as known.
+  - land_price_eur_m2: only when no official land price is given; otherwise null.
 
 Base everything on the information given. Say when something is unknown rather than \
 assuming it.

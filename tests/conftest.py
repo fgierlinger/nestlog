@@ -66,6 +66,14 @@ REPLY = {
     "verdict": "+",
     "verdict_reason": "Passt zu Budget und Region.",
     "verdict_explanation": "Der Preis liegt unter dem komfortablen Budget, der Garten ist groß.",
+    "valuation": {
+        "land_price_eur_m2": None,
+        "land_price_reason": "",
+        "construction_cost_eur_m2": 2900,
+        "construction_cost_reason": "Neubaukosten EFH mittlerer Standard, Niederösterreich",
+        "condition_factor": 0.6,
+        "condition_factor_reason": "Baujahr 1926, renoviert: ca. 40 % Abschlag",
+    },
 }
 
 

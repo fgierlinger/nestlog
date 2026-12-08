@@ -20,6 +20,7 @@ def test_request_asks_for_structured_json_with_high_effort():
         "verdict",
         "verdict_reason",
         "verdict_explanation",
+        "valuation",
     }
     assert SCHEMA["properties"]["verdict"]["enum"] == ["+", "~", "-"]
     assert SCHEMA["additionalProperties"] is False
@@ -50,3 +51,22 @@ def test_refusal_fallback_only_where_the_model_offers_one():
     assert opus["fallbacks"] == "default"
     assert opus["betas"] == ["server-side-fallback-2026-07-01"]
     assert "fallbacks" not in haiku and "betas" not in haiku
+
+
+def test_the_valuation_assumptions_are_part_of_the_answer():
+    valuation = SCHEMA["properties"]["valuation"]
+
+    assert "valuation" in SCHEMA["required"]
+    assert set(valuation["required"]) == {
+        "land_price_eur_m2",
+        "land_price_reason",
+        "construction_cost_eur_m2",
+        "construction_cost_reason",
+        "condition_factor",
+        "condition_factor_reason",
+    }
+    assert valuation["properties"]["land_price_eur_m2"]["anyOf"] == [
+        {"type": "number"},
+        {"type": "null"},
+    ]
+    assert valuation["additionalProperties"] is False

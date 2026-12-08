@@ -58,6 +58,8 @@ The scheduler runs the background jobs:
 | Job | When |
 | --- | --- |
 | Listing check: reads every house's willhaben listing, records price changes, keeps a snapshot with photos when the listing changed, marks offline listings | daily at 06:00 (Europe/Vienna) |
+| Land prices: downloads Statistik Austria's building plot prices (one small request a day for next year's file; the full file once a year) | daily at 05:00 |
+| Analyses: runs waiting LLM analyses | every minute |
 
 A job that missed its time (container stopped) runs once as soon as the
 scheduler is back. Its log shows each run and every listing that could not be

@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from nestlog.core import analysis as analyses
-from nestlog.core import decisions, health
+from nestlog.core import decisions, health, valuation
 from nestlog.core.forms import (
     AddHouseForm,
     EditHouseForm,
@@ -23,7 +23,16 @@ from nestlog.core.forms import (
 )
 from nestlog.core.listing_check import update_from_listing
 from nestlog.core.listings import title_from_url, willhaben_listing_id
-from nestlog.core.models import Analysis, House, Listing, PricePoint, SearchProfile, Vote
+from nestlog.core.models import (
+    Analysis,
+    House,
+    LandPrice,
+    LandPriceImport,
+    Listing,
+    PricePoint,
+    SearchProfile,
+    Vote,
+)
 
 VIEW_COOKIE = "nestlog_view"
 
@@ -109,6 +118,7 @@ def _house_page(request, house, price_form=None, photo_form=None):
         "vote_values": Vote.Value.choices,
         "history": decisions.history(house),
         **_analysis_context(house),
+        **valuation.valuation_for(house),
         **decisions.steps(house),
         "price_form": price_form or PriceForm(initial={"date": timezone.localdate()}),
         "photo_form": photo_form or PhotoForm(),
@@ -248,6 +258,26 @@ def analysis_panel(request, pk):
     return render(request, "nestlog/analysis.html", {"house": house, **_analysis_context(house)})
 
 
+@login_required
+def valuation_override(request, pk):
+    house = get_object_or_404(House, pk=pk)
+    error = ""
+    if request.method == "POST":
+        key = request.POST.get("key", "")
+        try:
+            value = valuation.parse_override(key, request.POST.get("value", ""))
+        except ValueError as problem:
+            error = str(problem)
+        else:
+            house.valuation_overrides.create(key=key, value=value, user=request.user)
+    if request.headers.get("HX-Request"):
+        context = {"house": house, "valuation_error": error, **valuation.valuation_for(house)}
+        return render(request, "nestlog/valuation.html", context)
+    if error:
+        messages.error(request, error)
+    return redirect(f"{reverse('house', args=[pk])}#valuation")
+
+
 def _decide(request, pk, action):
     house = get_object_or_404(House, pk=pk)
     if request.method == "POST":
@@ -296,6 +326,11 @@ def manage(request):
         "analyses": Analysis.objects.select_related("house")[:200],
         "scheduler": health.scheduler(),
         "version": settings.NESTLOG_VERSION,
+        "land_prices": LandPrice.objects.values("year")
+        .annotate(count=Count("id"))
+        .order_by("-year")
+        .first(),
+        "land_price_error": LandPriceImport.objects.exclude(error="").first(),
     }
     return render(request, "nestlog/manage.html", context)
 

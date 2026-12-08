@@ -199,15 +199,31 @@ price; the full history is on the house page and in the timeline.
 
 ```
 land value     = plot m² × land price €/m²
-building value = living area m² × construction cost €/m² × age/condition factor
-estimate       = land value + building value      (shown as a low-high range)
+building value = living area m² × construction cost €/m² × condition factor
+estimate       = land value + building value      (shown as a range of ±8 %)
 ```
 
-* The LLM proposes each assumption with an explanation. Anchor for land prices:
-  the average real estate prices per district that Statistik Austria publishes
-  as open data (exact dataset to be verified during implementation).
-* Every assumption can be overridden by hand; the page shows the calculation,
-  the range and the difference from the asking price.
+* **Land price:** Statistik Austria, "Baugrundstückspreise <year>" (.ods,
+  published each May on the "Immobilien-Durchschnittspreise" page): building
+  plot prices in €/m² per municipality and district, geometric means of the
+  last five years' transactions adjusted to the latest year. The scheduler
+  downloads the file itself (daily it asks only for the next year's file);
+  the data is not stored in this repository. A changed file layout is
+  reported on the Admin page and the previous year's data is kept.
+* **Finding the municipality:** from the willhaben listing (province, district,
+  municipality); Vienna by its postcode (1220 → 22nd district), because the
+  file has districts only there; otherwise the district average. Houses
+  without a listing get a municipality picked by hand on the edit page.
+* **Construction cost and condition factor** are proposed by the LLM in the
+  analysis call, each with a reason; it proposes a land price only when no
+  official one is known.
+* **Overrides:** each of the three values can be changed by hand in the
+  panel; the newest change wins, records who and when, survives new analyses
+  and can be reset. Plot and living area are the house's key facts.
+* The panel shows the calculation, the range with the asking price marked, and
+  the difference from the asking price. It says clearly that this is a
+  simplified estimate, not a professional valuation, and that large plots come
+  out too high.
 
 ## Users and access
 

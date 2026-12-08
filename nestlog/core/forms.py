@@ -1,7 +1,7 @@
 from django import forms
 
 from nestlog.core.listings import willhaben_listing_id
-from nestlog.core.models import House, PricePoint, SearchProfile
+from nestlog.core.models import House, LandPrice, PricePoint, SearchProfile
 
 
 class StyledForm:
@@ -39,8 +39,40 @@ class PriceForm(StyledForm, forms.ModelForm):
         widgets = {"date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
 
 
+def municipality_label(row) -> str:
+    return f"{row.municipality} ({row.district}, {row.province})"
+
+
 class EditHouseForm(StyledForm, TypedAddressMixin, forms.ModelForm):
     """Everything but the price, which only changes through PriceForm to keep its history."""
+
+    municipality = forms.CharField(
+        label="Municipality (for the land price)",
+        required=False,
+        help_text="Only needed when no willhaben listing says where the house is.",
+        widget=forms.TextInput(attrs={"list": "municipalities", "autocomplete": "off"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.choices = {
+            municipality_label(row): row.municipality_code
+            for row in LandPrice.objects.exclude(municipality_code="").order_by("municipality")
+        }
+        code = self.instance.municipality_code
+        current = next((label for label, c in self.choices.items() if c == code), "")
+        self.fields["municipality"].initial = current
+
+    def clean_municipality(self):
+        label = self.cleaned_data["municipality"].strip()
+        if label and label not in self.choices:
+            raise forms.ValidationError("Pick a municipality from the list.")
+        return label
+
+    def save(self, commit=True):
+        label = self.cleaned_data.get("municipality", "")
+        self.instance.municipality_code = self.choices.get(label, "")
+        return super().save(commit)
 
     class Meta:
         model = House

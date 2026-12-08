@@ -1,0 +1,22 @@
+{% load nestlog %}<section class="panel" id="valuation">
+  <div class="panel-head"><h2>Estimated value</h2>{% if difference is not None %}<span class="pill {% if difference > 5 %}warn{% elif difference < -5 %}good{% else %}plain{% endif %}">{{ difference|pct }} vs. estimate</span>{% endif %}</div>
+  {% if valuation_error %}<p class="notice warn" role="alert">{{ valuation_error }}</p>{% endif %}
+  {% if estimate.value %}
+    {% if bar %}
+    <div class="range" aria-label="Estimate range and asking price">
+      <div class="bar" style="left:{{ bar.left|stringformat:'s' }}%;right:{{ bar.right|stringformat:'s' }}%"></div>
+      <div class="ask" style="left:{{ bar.ask|stringformat:'s' }}%"><span>asking {{ asking|eur }}</span></div>
+    </div>
+    {% endif %}
+    <p class="range-scale">estimate {{ estimate.low|eur }} – {{ estimate.high|eur }}</p>
+  {% else %}
+    <p class="muted small">Waiting for: {{ estimate.missing|join:", " }}. Plot and living area come from the key facts (Edit); construction cost and condition factor from the analysis.</p>
+  {% endif %}
+  <table class="calc">
+    {% include "nestlog/valuation_row.html" with a=land label="Land" area=house.plot_area unit="€/m²" step="10" amount=estimate.land_value %}
+    {% include "nestlog/valuation_row.html" with a=cost label="Building" area=house.living_area unit="€/m²" step="50" amount=estimate.building_value %}
+    {% include "nestlog/valuation_row.html" with a=factor label="× condition factor" step="0.01" %}
+    {% if estimate.value %}<tr class="total"><td>Estimate (Sachwert, simplified)</td><td>{{ estimate.value|eur }}</td></tr>{% endif %}
+  </table>
+  <p class="small muted">A simplified Sachwert estimate, not a professional valuation. The land value multiplies the whole plot by an average price for typical building plots, so very large plots come out too high. Change a value to override it; your values stay when the analysis runs again.</p>
+</section>

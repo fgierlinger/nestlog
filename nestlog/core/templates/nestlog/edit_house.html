@@ -7,6 +7,9 @@
   {% csrf_token %}
   {% include "nestlog/field.html" with field=form.title %}
   {% include "nestlog/field.html" with field=form.address %}
+  {% include "nestlog/field.html" with field=form.municipality %}
+  <span class="small muted">{{ form.municipality.help_text }}</span>
+  <datalist id="municipalities">{% for label in form.choices %}<option value="{{ label }}">{% endfor %}</datalist>
   <div class="form-grid two">
     {% include "nestlog/field.html" with field=form.living_area %}
     {% include "nestlog/field.html" with field=form.plot_area %}
