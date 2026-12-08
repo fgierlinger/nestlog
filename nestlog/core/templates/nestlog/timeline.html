@@ -1,0 +1,43 @@
+{% load nestlog %}<section class="panel" id="timeline">
+  <h2>Timeline</h2>
+  <nav class="filter-row" aria-label="Show in the timeline">
+    <a href="?#timeline"{% if not timeline_group %} aria-current="true"{% endif %}>All</a>
+    {% for key, label in timeline_groups.items %}<a href="?timeline={{ key }}#timeline"{% if timeline_group == key %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <div class="timeline">
+  {% for e in timeline %}
+    {% if e.kind == "mail" %}{% with mail=e.item %}
+    <details class="tl mail">
+      <summary>
+        <span class="ico" aria-hidden="true">{% if mail.direction == "out" %}↗{% else %}✉{% endif %}</span>
+        <span class="who">{{ e.who }}</span>
+        <span class="subject" title="{{ e.title }}">{{ e.title }}</span>
+        {% if mail.documents.all %}<span class="clip" title="{{ mail.documents.all|length }} attachment{{ mail.documents.all|length|pluralize }}">📎</span>{% endif %}
+        <span class="when">{{ e.at|date:"d.m.Y" }}</span>
+      </summary>
+      <div class="tl-mail">
+        <p class="small"><b>{{ e.title }}</b><br><span class="muted">{% if mail.direction == "out" %}To {{ mail.to }}{% else %}From {{ mail.sender }}{% endif %} · {{ e.at|date:"d.m.Y, H:i" }}</span></p>
+        {% with attached=mail.documents.all %}{% if attached %}<p class="small muted">📎 {% for d in attached %}<a href="{% url 'document_file' d.pk %}" target="_blank" rel="noopener">{{ d.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}{% endwith %}
+        <div class="mail-text">{{ mail.text|linebreaksbr }}</div>
+        {% if mail.matched_by %}
+        <div class="mail-match small muted">
+          <span>{% if mail.matched_by == "hand" %}assigned by {{ mail.assigned_by.username|default:"someone" }}{% else %}{{ mail.get_matched_by_display }}{% endif %}</span>
+          <form method="post" action="{% url 'unassign_mail' mail.pk %}">{% csrf_token %}<button class="linklike" type="submit">Not this house</button></form>
+        </div>
+        {% endif %}
+      </div>
+    </details>
+    {% endwith %}{% else %}
+    <div class="tl {{ e.kind }}">
+      <span class="ico" aria-hidden="true">{% if e.kind == "price" %}€{% elif e.kind == "vote" %}✋{% else %}➜{% endif %}</span>
+      <div>
+        <div class="h"><b>{{ e.title }}</b><span class="when">{% if e.kind == "price" %}{{ e.at|date:"d.m.Y" }}{% else %}{{ e.at|date:"d.m.Y, H:i" }}{% endif %}</span></div>
+        <div class="small muted">{{ e.who }}</div>
+        {% if e.body %}<div class="body">{{ e.body }}</div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  {% empty %}<p class="muted small">Nothing here yet.</p>{% endfor %}
+  </div>
+  {% if timeline_total > timeline|length %}<p class="small"><a href="?{% if timeline_group %}timeline={{ timeline_group }}&amp;{% endif %}all=1#timeline">Show all ({{ timeline_total }})</a></p>{% endif %}
+</section>

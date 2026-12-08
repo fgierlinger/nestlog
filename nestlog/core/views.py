@@ -13,7 +13,17 @@ from django.urls import reverse
 from django.utils import timezone
 
 from nestlog.core import analysis as analyses
-from nestlog.core import backup, decisions, documents, facts, health, intake, matching, valuation
+from nestlog.core import (
+    backup,
+    decisions,
+    documents,
+    facts,
+    health,
+    intake,
+    matching,
+    timeline,
+    valuation,
+)
 from nestlog.core.forms import (
     AddHouseForm,
     EditHouseForm,
@@ -115,7 +125,9 @@ def _house_page(request, house, price_form=None, photo_form=None):
         "my_vote": votes.get(request.user),
         "everyone_agrees": decisions.everyone_agrees(house),
         "vote_values": Vote.Value.choices,
-        "history": decisions.history(house),
+        **timeline.for_page(
+            house, request.GET.get("timeline", ""), show_all=request.GET.get("all") == "1"
+        ),
         **_analysis_context(house),
         **_documents_context(house),
         "fact_hints": facts.hints(house),

@@ -66,17 +66,4 @@
     {% endif %}
   </div>
 
-  {% if history %}
-  <details class="more" open><summary>History</summary>
-    <ul class="history-list">
-      {% for e in history %}<li>
-        <span class="small muted num">{{ e.at|date:"d.m.Y, H:i" }}</span>
-        {% if e.to_status %}<span>{{ e.user.username|default:"nestlog" }}: {{ e.get_from_status_display }} → {{ e.get_to_status_display }}</span>
-        {% if e.note %}<span class="small">{{ e.note }}</span>{% endif %}
-        {% else %}<span>{{ e.user.username }} voted {{ e.get_value_display }} <span class="small muted">(while {{ e.get_status_display }})</span></span>
-        {% if e.reason %}<span class="small">{{ e.reason }}</span>{% endif %}{% endif %}
-      </li>{% endfor %}
-    </ul>
-  </details>
-  {% endif %}
 </section>
