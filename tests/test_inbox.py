@@ -47,7 +47,7 @@ def test_an_empty_inbox_says_so(alex):
     assert 'class="count"' not in page
 
 
-def test_a_mail_assigned_to_a_house_moves_to_its_mails_panel(alex, mails):
+def test_a_mail_assigned_to_a_house_moves_to_its_timeline(alex, mails):
     house = House.objects.create(title="Haus mit Garten")
     other = House.objects.create(title="Bungalow")
     mail = Mail.objects.get(message_id="<2002.77@immo.example>")
@@ -58,7 +58,7 @@ def test_a_mail_assigned_to_a_house_moves_to_its_mails_panel(alex, mails):
     assert response.status_code == 302
     assert "Anfrage zum Objekt &quot;Haus mit Garten" not in alex.get("/inbox/").text
     page = alex.get(f"/houses/{house.pk}/").text
-    assert "Mails" in page
+    assert 'id="timeline"' in page
     assert "Anfrage zum Objekt &quot;Haus mit Garten in Beispielsdorf&quot;" in page
     assert "Anbei erhalten Sie das Exposé." in page
     assert 'Inbox <span class="count">1</span>' in page

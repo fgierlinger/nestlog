@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from tests.test_houses import add
@@ -49,7 +51,9 @@ def test_history_shows_who_changed_what_and_why(alex, sam):
     set_status(sam, house, "viewed")
 
     page = alex.get(house).text
-    assert page.index("sam: Inquired → Viewed") < page.index("alex: Watching → Inquired")
+    assert re.search(
+        r"Inquired → Viewed</b>.*?>sam<.*?Watching → Inquired</b>.*?>alex<", page, re.S
+    )
     assert "Mail an Makler geschickt" in page
 
 

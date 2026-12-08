@@ -23,7 +23,7 @@ def test_vote_is_shown_with_its_reason(alex, sam):
     assert "Not voted yet" in voter_block(alex.get(house).text, "sam")
 
 
-def test_a_new_vote_replaces_the_old_one_and_history_keeps_both(alex):
+def test_a_new_vote_replaces_the_old_one_and_the_timeline_keeps_both(alex):
     house = new_house(alex)
     vote(alex, house, "up", "Toller Garten")
     set_status(alex, house, "viewed")
@@ -34,8 +34,8 @@ def test_a_new_vote_replaces_the_old_one_and_history_keeps_both(alex):
     assert 'value="down" aria-pressed="true"' in page
     assert 'value="up" aria-pressed="false"' in page
     assert page.index("alex voted 👎") < page.index("alex voted 👍")
-    assert "(while Viewed)" in page
-    assert "(while Watching)" in page
+    assert "while Viewed" in page
+    assert "while Watching" in page
 
 
 def test_each_person_votes_only_for_themselves(alex, sam):

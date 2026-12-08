@@ -1,6 +1,7 @@
 """Slice 5b: mails find their house by themselves; a house's status follows its mails."""
 
 import datetime as dt
+import re
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -211,8 +212,12 @@ def test_the_age_limit_for_analyses_is_a_setting(online, check, settings):
 
 
 def history(client, pk):
-    page = client.get(f"/houses/{pk}/").text
-    return page[page.index("history-list") :]
+    """The status steps in the timeline, as "who: from → to"."""
+    page = client.get(f"/houses/{pk}/?timeline=decisions").text
+    steps = re.findall(
+        r'<div class="tl status">.*?<b>(.*?)</b>.*?<div class="small muted">(.*?)</div>', page, re.S
+    )
+    return [f"{who}: {title}" for title, who in steps]
 
 
 def test_the_first_mail_moves_a_watched_house_to_inquired(alex, online, check):

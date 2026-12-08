@@ -53,12 +53,7 @@
     </section>
     {% include "nestlog/analysis.html" %}
     {% include "nestlog/documents.html" %}
-    {% with mails=house.mails.all %}{% if mails %}
-    <section class="panel mails" id="mails">
-      <h2>Mails</h2>
-      {% for mail in mails %}{% include "nestlog/mail.html" with houses=None %}{% endfor %}
-    </section>
-    {% endif %}{% endwith %}
+    {% include "nestlog/timeline.html" %}
     {% with snapshot=house.listing_snapshot %}{% if snapshot %}
     <section class="panel">
       <div class="panel-head"><h2>From the listing</h2><span class="small muted">as of {{ snapshot.taken_on }} · checked {{ house.willhaben_listing.checked_on }}</span></div>
