@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.16.0 (2026-12-08)
+
+### Feat
+
+- let the analysis read the house's mails and documents (#26)
+
 ## v0.15.0 (2026-12-08)
 
 ### Feat
