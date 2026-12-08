@@ -6,6 +6,7 @@ SQLite's own backup every night and keeps the last few.
 """
 
 import datetime as dt
+import shutil
 import sqlite3
 from pathlib import Path
 
@@ -40,3 +41,17 @@ def snapshot_database(today: dt.date) -> Path:
 def snapshots() -> list[Path]:
     """Oldest first."""
     return sorted(folder().glob("db-*.sqlite3"))
+
+
+def storage() -> dict:
+    """Free space on the disk holding the data volume, and what nestlog's files take."""
+    data = Path(settings.DATA_DIR)
+    disk = shutil.disk_usage(data)
+    used = sum(f.stat().st_size for f in data.rglob("*") if f.is_file())
+    return {
+        "free": disk.free,
+        "total": disk.total,
+        "used": used,
+        # Little left: under a tenth of the disk, or under 2 GB however big the disk.
+        "low": disk.free < disk.total / 10 or disk.free < 2 * 1024**3,
+    }

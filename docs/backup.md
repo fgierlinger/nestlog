@@ -15,6 +15,9 @@ volume always holds a consistent copy of the database.
 | `mails/` | every mail as received (`.eml`) |
 | `documents/` | attachments and uploaded documents |
 
+Admin shows how much space is left on the disk that holds the volume and how
+much nestlog uses ("Storage: …"); the line turns red below 10 % or 2 GB free.
+
 The Proton Mail Bridge keeps its own volume (`nestlog_protonmail`). It holds
 only the Bridge's login and cache; it can be set up again, so backing it up is
 optional.

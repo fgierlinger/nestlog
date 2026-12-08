@@ -1,6 +1,7 @@
 """A nightly, consistent copy of the database for the host's backup to pick up."""
 
 import datetime as dt
+import shutil
 import sqlite3
 from zoneinfo import ZoneInfo
 
@@ -96,3 +97,37 @@ def test_admin_warns_when_missing_or_old(alex, data_dir, days):
 
     assert "warn-text" in line
     assert "docs/backup.md" in line
+
+
+# Free space for the data volume
+
+
+def disk(monkeypatch, total_gb, free_gb):
+    gb = 1024**3
+    usage = shutil._ntuple_diskusage(total_gb * gb, (total_gb - free_gb) * gb, free_gb * gb)
+    monkeypatch.setattr("nestlog.core.backup.shutil.disk_usage", lambda path: usage)
+
+
+def storage_line(client):
+    page = client.get("/manage/").text
+    start = page.index("Storage:")
+    return page[start : page.index("</p>", start)]
+
+
+def test_admin_shows_free_space_and_what_nestlog_uses(alex, data_dir, monkeypatch):
+    disk(monkeypatch, 50, 20)
+    (data_dir / "mails").mkdir()
+    (data_dir / "mails" / "a.eml").write_bytes(b"x" * 3 * 1024 * 1024)
+
+    line = storage_line(alex)
+
+    assert "20,0 GB free of 50,0 GB" in line
+    assert "nestlog uses 3,0 MB" in line
+    assert "bad-text" not in line
+
+
+@pytest.mark.parametrize(("total", "free"), [(50, 4), (500, 1)])
+def test_little_space_left_turns_red(alex, monkeypatch, total, free):
+    disk(monkeypatch, total, free)
+
+    assert "bad-text" in storage_line(alex)

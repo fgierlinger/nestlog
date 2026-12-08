@@ -369,6 +369,7 @@ def _analysis_context(house):
         ),
         "scheduler": health.scheduler(),
         "snapshot": _snapshot_status(),
+        "storage": backup.storage(),
         "analysis": latest,
         "analysis_done": done,
         "analyses_enabled": analyses.analyses_enabled(),
@@ -516,6 +517,7 @@ def manage(request):
         "analyses": Analysis.objects.select_related("house")[:200],
         "scheduler": health.scheduler(),
         "snapshot": _snapshot_status(),
+        "storage": backup.storage(),
         "version": settings.NESTLOG_VERSION,
         "land_prices": LandPrice.objects.values("year")
         .annotate(count=Count("id"))
