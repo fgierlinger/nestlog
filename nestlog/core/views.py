@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from nestlog.core import analysis as analyses
-from nestlog.core import decisions, health, intake, valuation
+from nestlog.core import decisions, health, intake, matching, valuation
 from nestlog.core.forms import (
     AddHouseForm,
     EditHouseForm,
@@ -143,11 +143,22 @@ def assign_mail(request, pk):
     if request.method == "POST":
         house = House.objects.filter(pk=request.POST.get("house") or None).first()
         if house:
-            mail.house = house
-            mail.save(update_fields=["house"])
+            matching.assign(mail, house, Mail.Match.HAND, user=request.user)
             messages.success(request, f"Mail assigned to {house.title}.")
         else:
             messages.error(request, "Choose a house.")
+    return redirect("inbox")
+
+
+@login_required
+def unassign_mail(request, pk):
+    """ "Not this house": the mail goes back to the Inbox and is not matched again."""
+    mail = get_object_or_404(Mail, pk=pk)
+    house = mail.house
+    if request.method == "POST" and house:
+        matching.send_back(mail)
+        messages.info(request, "The mail is back in the Inbox.")
+        return redirect("house", pk=house.pk)
     return redirect("inbox")
 
 
@@ -159,24 +170,15 @@ def house_from_mail(request, pk):
         return redirect("inbox")
     found = intake.listing_in_mail(mail)
     if found and (known := intake.known_house(found[1])):
-        mail.house = known
-        mail.save(update_fields=["house"])
+        matching.assign(mail, known, Mail.Match.CODE, user=request.user)
         messages.info(request, "This listing is already in nestlog.")
         return redirect("house", pk=known.pk)
-    if found:
-        house = intake.house_from_listing(
-            *found, timezone.localdate(), status=House.Status.INQUIRED
-        )
-        target = reverse("house", args=[house.pk])
-    else:
-        house = House.objects.create(
-            title=intake.title_from_subject(mail.subject), status=House.Status.INQUIRED
-        )
-        messages.info(request, "House created from the mail. Add what you know about it.")
-        target = reverse("edit_house", args=[house.pk])
-    mail.house = house
-    mail.save(update_fields=["house"])
-    return redirect(target)
+    house = intake.house_for_mail(mail, timezone.localdate())
+    matching.assign(mail, house, Mail.Match.NEW_HOUSE, user=request.user)
+    if found and house.listing_snapshot:
+        return redirect("house", pk=house.pk)
+    messages.info(request, "House created from the mail. Add what you know about it.")
+    return redirect("edit_house", pk=house.pk)
 
 
 @login_required

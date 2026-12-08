@@ -108,6 +108,16 @@ Tried in order; the first confident match wins:
 Everything that is not matched by 1-4 lands in the **Unassigned inbox**, where
 a suggestion (if any) is offered and assigned with one click.
 
+* Matching runs after every mail check, for new mails and again for every
+  waiting one (oldest first), so a house created later pulls in its mails.
+* Each assigned mail records how: willhaben code, reply, title, makler, by hand
+  (who), or "new house from this mail". **Not this house** sends a mail back
+  to the inbox and excludes it from automatic matching.
+* A house created from a mail gets an automatic analysis only when its listing
+  is online and the mail is at most `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` old
+  (default 14): a backlog of old inquiries must not start a pile of paid
+  analyses.
+
 A new house is created only from a mail containing a willhaben listing ID (the
 listing is read as for a pasted link; the house starts as **Inquired**), or by
 hand: by pasting a willhaben link or fully manual for houses from other
@@ -148,6 +158,8 @@ Viewed → Shortlisted → Offer made → Bought**, and **Rejected** from any st
 * A mail with a PDF attachment assigned to an **Inquired** house moves it to
   **Documents received**, recorded as a change by nestlog. Only that one step;
   never backwards or past it.
+* Both steps apply however the mail reached the house: matched automatically,
+  assigned by hand, or "New house from this mail".
 
 * "Move to <next>" advances one step; "Change status" jumps to any status,
   forwards or backwards, to skip steps or correct a mistake.

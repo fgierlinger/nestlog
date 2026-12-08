@@ -60,6 +60,11 @@ def vote(house, user, value: str, reason: str = "") -> None:
 
 
 @transaction.atomic
+def advance_automatically(house, to: str) -> None:
+    """A step nestlog takes by itself (e.g. the first mail); shown as made by "nestlog"."""
+    _record(house, to, None, "")
+
+
 def _record(house, to, user, note):
     StatusChange.objects.create(
         house=house, from_status=house.status, to_status=to, user=user, note=note.strip()

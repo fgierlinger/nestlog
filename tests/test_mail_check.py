@@ -15,7 +15,7 @@ from nestlog.core.mail import (
 )
 from nestlog.core.models import Analysis, House
 from nestlog.core.scheduler import tick
-from tests.mail_samples import FakeMailbox, makler_reply, willhaben_copy
+from tests.mail_samples import FakeMailbox, makler_reply
 
 pytestmark = pytest.mark.django_db
 
@@ -110,8 +110,8 @@ def test_a_failed_mail_check_does_not_stop_the_analyses(mailbox, analyst, alex):
 
 
 def test_admin_shows_the_last_check_and_the_counts(mailbox, alex):
-    mailbox.add(willhaben_copy())
-    mailbox.add(makler_reply())
+    mailbox.add(makler_reply(subject="Unterlagen", message_id="<a@x>"))
+    mailbox.add(makler_reply(subject="Termin", message_id="<b@x>"))
     tick(at(10))
 
     assert "Mail: last check 08.12.2026 10:00 · 2 mails · 2 unassigned" in mail_line(alex)

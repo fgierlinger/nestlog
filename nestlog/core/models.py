@@ -379,6 +379,14 @@ class Mail(models.Model):
         IN = "in", "Received"
         OUT = "out", "Sent"
 
+    class Match(models.TextChoices):
+        CODE = "code", "matched by willhaben code"
+        REPLY = "reply", "matched by reply"
+        TITLE = "title", "matched by title"
+        MAKLER = "makler", "matched by makler"
+        HAND = "hand", "assigned"
+        NEW_HOUSE = "new_house", "new house from this mail"
+
     message_id = models.CharField(max_length=998, unique=True)
     file = models.FileField(upload_to="mails/%Y/%m/")
     direction = models.CharField(max_length=3, choices=Direction, default=Direction.IN)
@@ -390,6 +398,12 @@ class Mail(models.Model):
     house = models.ForeignKey(
         House, null=True, blank=True, on_delete=models.SET_NULL, related_name="mails"
     )
+    matched_by = models.CharField(max_length=10, choices=Match, blank=True)
+    assigned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    # Sent back with "Not this house": nestlog leaves it for a person to assign.
+    no_auto_match = models.BooleanField(default=False)
     fetched_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

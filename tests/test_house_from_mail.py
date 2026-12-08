@@ -79,7 +79,7 @@ def test_a_listing_already_in_nestlog_gets_the_mail_instead_of_a_second_house(al
     ],
 )
 def test_a_mail_without_listing_creates_a_house_titled_from_its_subject(alex, subject, title):
-    mail = receive(makler_reply(subject=subject))
+    mail = receive(makler_reply(subject=subject, attachments=()))
 
     response = create(alex, mail)
 

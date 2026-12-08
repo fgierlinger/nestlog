@@ -4,7 +4,7 @@ import re
 
 from nestlog.core.listing_check import update_from_listing
 from nestlog.core.listings import title_from_url, willhaben_listing_id
-from nestlog.core.models import House, Listing
+from nestlog.core.models import House, Listing, PricePoint
 
 LINK = re.compile(r"https?://(?:[\w-]+\.)*willhaben\.at/[^\s<>\"')]+", re.IGNORECASE)
 CODE = re.compile(r"willhaben-Code:\s*(\d{5,})", re.IGNORECASE)
@@ -14,6 +14,9 @@ PREFIXES = re.compile(
     re.IGNORECASE,
 )
 SUFFIX = re.compile(r"\s*\(no-reply@willhaben\.at\)\s*$", re.IGNORECASE)
+# What willhaben's copy of an inquiry says about the listing.
+ADDRESS = re.compile(r"^Adresse:\s*(.+)$", re.MULTILINE)
+PRICE = re.compile(r"^Preis:\s*€\s*([\d.]+)", re.MULTILINE)
 TITLE_LENGTH = House._meta.get_field("title").max_length
 
 
@@ -45,13 +48,42 @@ def known_house(listing_id: str) -> House | None:
     return listing.house if listing else None
 
 
-def house_from_listing(url: str, listing_id: str, today, status=House.Status.WATCHING) -> House:
+def house_from_listing(
+    url: str, listing_id: str, today, status=House.Status.WATCHING, analyse=True
+) -> House:
     """A new house for a willhaben listing, read at once as by the daily check."""
     house = House.objects.create(title=title_from_url(url), status=status)
     listing = house.listings.create(url=url, willhaben_id=listing_id)
-    update_from_listing(listing, today)
+    update_from_listing(listing, today, analyse=analyse)
     snapshot = listing.latest_snapshot
     if snapshot and snapshot.title:
         house.title = snapshot.title[:TITLE_LENGTH]
         house.save(update_fields=["title"])
+    return house
+
+
+def house_for_mail(mail, today, analyse=True) -> House:
+    """A new house for a mail: from its willhaben listing if it names one, else from the mail.
+
+    A listing that cannot be read (offline, sold) still gives a house, with what the
+    mail says: title, address, price.
+    """
+    found = listing_in_mail(mail)
+    if not found:
+        return House.objects.create(
+            title=title_from_subject(mail.subject), status=House.Status.INQUIRED
+        )
+    house = house_from_listing(*found, today, status=House.Status.INQUIRED, analyse=analyse)
+    if house.listing_snapshot is None:
+        house.title = title_from_subject(mail.subject)
+        address = ADDRESS.search(mail.text)
+        house.address = address.group(1).strip() if address else house.address
+        house.save(update_fields=["title", "address"])
+        price = PRICE.search(mail.text)
+        if price:
+            house.prices.create(
+                date=mail.date.date(),
+                price=int(price.group(1).replace(".", "")),
+                source=PricePoint.Source.MAIL,
+            )
     return house

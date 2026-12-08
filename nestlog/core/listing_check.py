@@ -45,7 +45,7 @@ def check_listings(today: dt.date) -> None:
             log.exception("Checking listing %s failed", listing.willhaben_id)
 
 
-def update_from_listing(listing: Listing, today: dt.date) -> None:
+def update_from_listing(listing: Listing, today: dt.date, analyse: bool = True) -> None:
     listing.checked_on = today
     try:
         status, body = willhaben.http_get(listing.url)
@@ -74,7 +74,7 @@ def update_from_listing(listing: Listing, today: dt.date) -> None:
         known = listing.latest_snapshot
         snapshot = _snapshot(listing, data, today)
         _apply(listing.house, data, snapshot, today)
-    if snapshot != known:
+    if analyse and snapshot != known:
         request_analysis(listing.house, Analysis.Trigger.AUTO, today)
 
 
