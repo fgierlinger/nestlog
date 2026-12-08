@@ -1,4 +1,4 @@
-{% load nestlog %}<section class="panel" id="valuation">
+{% load nestlog %}<section class="panel" id="valuation"{% if oob %} hx-swap-oob="true"{% endif %}>
   <div class="panel-head"><h2>Estimated value</h2>{% if difference is not None %}<span class="pill {% if difference > 5 %}warn{% elif difference < -5 %}good{% else %}plain{% endif %}">{{ difference|pct }} vs. estimate</span>{% endif %}</div>
   {% if valuation_error %}<p class="notice warn" role="alert">{{ valuation_error }}</p>{% endif %}
   {% if estimate.value %}
