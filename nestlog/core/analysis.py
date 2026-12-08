@@ -11,7 +11,7 @@ from PIL import Image
 
 from nestlog.core import documents as docs
 from nestlog.core import pricing
-from nestlog.core.llm import AnalysisError, AnalysisInput, AnthropicAnalyst
+from nestlog.core.llm import AnalysisError, AnalysisInput, AnalystReply, AnthropicAnalyst
 from nestlog.core.models import Analysis, House, SearchProfile
 from nestlog.core.valuation import land_price_for
 
@@ -65,6 +65,7 @@ def analyse_house(house: House, analysis: Analysis | None = None) -> Analysis:
     analysis_input, inputs = collect_input(house)
     analysis.inputs = inputs
     analysis.criteria_as_of = SearchProfile.load().changed_at
+    reply = None
     try:
         reply = get_analyst().analyse(analysis_input)
         data = reply.data
@@ -79,15 +80,14 @@ def analyse_house(house: House, analysis: Analysis | None = None) -> Analysis:
         log.warning("Analysis of %s failed: %r", house, error)
         analysis.state = Analysis.State.FAILED
         analysis.error = str(error) if isinstance(error, AnalysisError) else "Unexpected answer."
+        if reply is None and isinstance(error, AnalysisError) and error.usage:
+            reply = AnalystReply(data={}, model=error.model, usage=error.usage)
+        if reply:  # the provider answered and billed, even though the answer is unusable
+            _record_usage(analysis, reply)
         analysis.finished_at = timezone.now()
         analysis.save()
         return analysis
-    analysis.model = reply.model
-    analysis.input_tokens = reply.usage.get("input_tokens", 0)
-    analysis.output_tokens = reply.usage.get("output_tokens", 0)
-    analysis.cache_read_tokens = reply.usage.get("cache_read_input_tokens", 0)
-    analysis.cache_write_tokens = reply.usage.get("cache_creation_input_tokens", 0)
-    analysis.cost_usd = pricing.cost_usd(reply.model, reply.usage)
+    _record_usage(analysis, reply)
     last = house.analyses.filter(state=Analysis.State.DONE).aggregate(v=Max("version"))["v"]
     analysis.version = (last or 0) + 1
     analysis.state = Analysis.State.DONE
@@ -95,6 +95,15 @@ def analyse_house(house: House, analysis: Analysis | None = None) -> Analysis:
     analysis.finished_at = timezone.now()
     analysis.save()
     return analysis
+
+
+def _record_usage(analysis: Analysis, reply: AnalystReply) -> None:
+    analysis.model = reply.model
+    analysis.input_tokens = reply.usage.get("input_tokens", 0)
+    analysis.output_tokens = reply.usage.get("output_tokens", 0)
+    analysis.cache_read_tokens = reply.usage.get("cache_read_input_tokens", 0)
+    analysis.cache_write_tokens = reply.usage.get("cache_creation_input_tokens", 0)
+    analysis.cost_usd = pricing.cost_usd(reply.model, reply.usage)
 
 
 def request_analysis(house: House, trigger: str, today, user=None) -> Analysis | None:

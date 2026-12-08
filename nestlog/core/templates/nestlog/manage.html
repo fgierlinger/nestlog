@@ -19,10 +19,10 @@
 <section class="panel">
   <h2>Analysis costs</h2>
   <div class="totals">
-    <p>This month: {{ this_month.cost|usd0 }} · {{ this_month.count }} analyses</p>
-    <p>Overall: {{ overall.cost|usd0 }} · {{ overall.count }} analyses</p>
+    <p>This month: {{ this_month.cost|usd0 }} · {{ this_month.count }} analyses{% if this_month.failed %} + {{ this_month.failed }} failed{% endif %}</p>
+    <p>Overall: {{ overall.cost|usd0 }} · {{ overall.count }} analyses{% if overall.failed %} + {{ overall.failed }} failed{% endif %}</p>
   </div>
-  <p class="small muted">In US dollars, as the provider bills them, at the prices of the time. Failed analyses cost nothing.</p>
+  <p class="small muted">In US dollars, as the provider bills them, at the prices of the time. A failed analysis counts only when the provider billed it, for example when the answer was cut off.</p>
 </section>
 
 <div class="house-grid">
@@ -48,6 +48,7 @@
       <td class="num">{{ a.created_at|date:"d.m.Y, H:i" }}</td>
       <td><a href="{% url 'house' a.house_id %}">{{ a.house.title }}</a></td>
       {% if a.state == 'done' %}<td>v{{ a.version }}</td><td>{{ a.model|model_name }}</td><td>{{ a.get_trigger_display }}</td><td class="num">{{ a.input_tokens|num }} / {{ a.output_tokens|num }}</td>
+      {% elif a.input_tokens %}<td class="muted">{{ a.get_state_display|lower }}</td><td>{{ a.model|model_name }}</td><td>{{ a.get_trigger_display }}</td><td class="num">{{ a.input_tokens|num }} / {{ a.output_tokens|num }}</td>
       {% else %}<td colspan="4" class="muted">{{ a.get_state_display|lower }}</td>{% endif %}
       <td class="num">{{ a.cost_usd|usd0 }}</td>
     </tr>{% empty %}<tr><td colspan="7" class="muted">No analyses yet.</td></tr>{% endfor %}</tbody>
