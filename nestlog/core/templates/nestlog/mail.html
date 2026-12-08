@@ -1,5 +1,5 @@
 {% load nestlog %}<article class="mail">
-  <details>
+  <details{% if open %} open{% endif %}>
     <summary>
       <span class="mail-head"><b class="subject">{{ mail.subject|default:"(no subject)" }}</b><span class="when">{{ mail.date|date:"d.m.Y H:i" }}</span></span>
       <span class="from small muted">{% if mail.direction == "out" %}Sent · to {{ mail.to }}{% else %}{{ mail.sender }}{% endif %}</span>

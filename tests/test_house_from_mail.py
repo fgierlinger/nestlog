@@ -99,3 +99,22 @@ def test_a_willhaben_link_in_the_text_works_like_the_code(alex, listing):
 
     assert House.objects.get().listings.get().willhaben_id == "1234567890"
     assert listing.requests == [URL]
+
+
+def test_the_edit_page_shows_the_mail_next_to_the_form(alex):
+    mail = receive(makler_reply(subject="Exposé - Einfamilienhaus Leni"))
+
+    page = alex.get(create(alex, mail)["Location"]).text
+
+    form = page.index("<form")
+    side = page.index('id="mails"')
+    assert form < side
+    assert "Exposé - Einfamilienhaus Leni" in page[side:]
+    assert "Anbei erhalten Sie das Exposé." in page[side:]
+    assert "<details open>" in page[side:]
+
+
+def test_the_edit_page_has_no_mail_box_without_mails(alex):
+    url = alex.post("/houses/new/", {"title": "Haus"})["Location"]
+
+    assert 'id="mails"' not in alex.get(f"{url}edit/").text

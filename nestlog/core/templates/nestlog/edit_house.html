@@ -3,7 +3,9 @@
 {% block content %}
 <a class="back" href="{% url 'house' house.pk %}">← {{ house.title }}</a>
 <div class="page-head"><div><h1>Edit house</h1><p class="muted">The price changes through “Enter price” on the house page, so its history stays complete.</p></div></div>
-<form class="panel narrow form-grid" method="post" novalidate>
+{% with mails=house.mails.all %}
+<div class="{% if mails %}edit-grid{% else %}narrow{% endif %}">
+<form class="panel form-grid" method="post" novalidate>
   {% csrf_token %}
   {% include "nestlog/field.html" with field=form.title %}
   {% include "nestlog/field.html" with field=form.address %}
@@ -21,4 +23,12 @@
   {% include "nestlog/field.html" with field=form.notes %}
   <div class="actions"><button class="btn primary" type="submit">Save</button><a class="btn" href="{% url 'house' house.pk %}">Cancel</a></div>
 </form>
+{% if mails %}
+<aside class="panel mails side" id="mails" aria-label="Mails about this house">
+  <h2>Mail{{ mails|pluralize }}</h2>
+  {% for mail in mails %}{% include "nestlog/mail.html" with houses=None open=forloop.first %}{% endfor %}
+</aside>
+{% endif %}
+</div>
+{% endwith %}
 {% endblock %}

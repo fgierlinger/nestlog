@@ -99,6 +99,11 @@ details.more[open] summary { margin-bottom: 10px; }
 .house-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
 .col { display: grid; gap: 16px; min-width: 0; }
 @media (max-width: 900px) { .house-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Edit page: the form, and the house's mails beside it (below it on narrow screens). */
+.edit-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.edit-grid .side { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.edit-grid .side .mail-text { max-height: none; }
+@media (max-width: 900px) { .edit-grid { grid-template-columns: minmax(0, 1fr); } .edit-grid .side { position: static; max-height: none; } }
 .price-block { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .price-block .price { text-align: left; justify-items: start; grid-auto-flow: column; align-items: baseline; gap: 10px; }
 .price-block .now { font-size: 1.7rem; line-height: 1.1; }
