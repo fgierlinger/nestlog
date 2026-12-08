@@ -4,7 +4,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import connection
-from django.db.models import Count, Sum
+from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncMonth
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -454,23 +454,32 @@ def criteria(request):
 
 @login_required
 def manage(request):
-    done = Analysis.objects.filter(state=Analysis.State.DONE)
+    # Done analyses, and failed ones the provider still billed (an answer cut off, say).
+    billed = Analysis.objects.filter(Q(state=Analysis.State.DONE) | Q(cost_usd__gt=0))
     now = timezone.localtime()
-    this_month = done.filter(created_at__year=now.year, created_at__month=now.month)
+    this_month = billed.filter(created_at__year=now.year, created_at__month=now.month)
+    counts = {
+        "count": Count("id", filter=Q(state=Analysis.State.DONE)),
+        "failed": Count("id", filter=~Q(state=Analysis.State.DONE)),
+        "cost": Sum("cost_usd"),
+    }
     per_month = (
-        done.annotate(month=TruncMonth("created_at"))
+        billed.annotate(month=TruncMonth("created_at"))
         .values("month")
-        .annotate(count=Count("id"), cost=Sum("cost_usd"))
+        .annotate(**counts)
         .order_by("-month")
     )
     per_house = (
-        House.objects.filter(analyses__state=Analysis.State.DONE)
-        .annotate(count=Count("analyses"), cost=Sum("analyses__cost_usd"))
+        House.objects.filter(analyses__in=billed)
+        .annotate(
+            count=Count("analyses", filter=Q(analyses__state=Analysis.State.DONE)),
+            cost=Sum("analyses__cost_usd"),
+        )
         .order_by("-cost", "title")
     )
     context = {
-        "this_month": this_month.aggregate(count=Count("id"), cost=Sum("cost_usd")),
-        "overall": done.aggregate(count=Count("id"), cost=Sum("cost_usd")),
+        "this_month": this_month.aggregate(**counts),
+        "overall": billed.aggregate(**counts),
         "per_month": per_month,
         "per_house": per_house,
         "analyses": Analysis.objects.select_related("house")[:200],

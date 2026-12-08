@@ -140,7 +140,7 @@ def test_a_short_wait_is_not_explained(alex):
     assert "Waiting for the scheduler" not in alex.get(f"/houses/{house.pk}/").text
 
 
-def test_failed_analyses_are_not_counted_in_the_totals(alex, houses):
+def test_failed_analyses_cost_nothing_unless_billed(alex, houses):
     eins, _ = houses
     now = timezone.now()
     analysis(eins, now, "0.22")
@@ -148,6 +148,23 @@ def test_failed_analyses_are_not_counted_in_the_totals(alex, houses):
 
     page = alex.get("/manage/").text
 
-    assert "This month: $0.22 · 1 analyses" in page
+    assert "This month: $0.22 · 1 analyses<" in page
     assert f"{now:%B %Y} 1 $0.22" in text_between(page, 'id="per-month"', "</table>")
     assert "Haus Eins 1 $0.22" in text_between(page, 'id="per-house"', "</table>")
+
+
+def test_a_billed_failure_counts_in_the_cost(alex, houses):
+    eins, zwei = houses
+    now = timezone.now()
+    analysis(eins, now, "0.22")
+    cut_off = analysis(zwei, now, "0", state="failed")
+    Analysis.objects.filter(pk=cut_off.pk).update(
+        model="claude-opus-5-5", input_tokens=60000, output_tokens=16000, cost_usd=Decimal("0.56")
+    )
+
+    page = alex.get("/manage/").text
+
+    assert "This month: $0.78 · 1 analyses + 1 failed" in page
+    assert "Haus Zwei 0 $0.56" in text_between(page, 'id="per-house"', "</table>")
+    row = text_between(page, 'id="analyses"', "</table>")
+    assert "Haus Zwei failed Opus 5.5 New listing data 60.000 / 16.000 $0.56" in row

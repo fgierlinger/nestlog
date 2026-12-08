@@ -104,7 +104,16 @@ class AnalystReply:
 
 
 class AnalysisError(Exception):
-    """The analysis could not be made; the message is shown on the house."""
+    """The analysis could not be made; the message is shown on the house.
+
+    `model` and `usage` are set when the provider answered (and billed) but the answer
+    could not be used, so the cost can still be recorded.
+    """
+
+    def __init__(self, message: str, *, model: str = "", usage: dict | None = None):
+        super().__init__(message)
+        self.model = model
+        self.usage = usage or {}
 
 
 def build_request(analysis_input: AnalysisInput, model: str) -> dict:
@@ -169,24 +178,29 @@ class AnthropicAnalyst:
             ) from error
         except anthropic.APIConnectionError as error:
             raise AnalysisError("Could not reach the provider.") from error
+        model, usage = response.model, _usage(response.usage)
         if response.stop_reason == "refusal":
-            raise AnalysisError("The model declined to analyse this house.")
+            raise AnalysisError(
+                "The model declined to analyse this house.", model=model, usage=usage
+            )
         if response.stop_reason == "max_tokens":
-            raise AnalysisError("The answer was too long and got cut off.")
+            raise AnalysisError(
+                "The answer was too long and got cut off.", model=model, usage=usage
+            )
         text = next((b.text for b in response.content if b.type == "text"), "")
         try:
             data = json.loads(text)
         except ValueError as error:
-            raise AnalysisError("The answer was not valid JSON.") from error
-        usage = response.usage
-        return AnalystReply(
-            data=data,
-            model=response.model,
-            usage={
-                "input_tokens": usage.input_tokens or 0,
-                "output_tokens": usage.output_tokens or 0,
-                "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", 0) or 0,
-                "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", 0)
-                or 0,
-            },
-        )
+            raise AnalysisError(
+                "The answer was not valid JSON.", model=model, usage=usage
+            ) from error
+        return AnalystReply(data=data, model=model, usage=usage)
+
+
+def _usage(usage) -> dict:
+    return {
+        "input_tokens": usage.input_tokens or 0,
+        "output_tokens": usage.output_tokens or 0,
+        "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", 0) or 0,
+        "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", 0) or 0,
+    }

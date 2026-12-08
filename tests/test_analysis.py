@@ -6,6 +6,7 @@ from PIL import Image
 
 from nestlog.core.analysis import analyse_house
 from nestlog.core.listing_check import check_listings
+from nestlog.core.llm import AnalysisError
 from nestlog.core.models import House
 from tests.test_check_listings import DAY1, listing, watched_house  # noqa: F401
 from tests.willhaben_pages import PHOTOS, URL, listing_page
@@ -42,6 +43,38 @@ def test_tokens_and_cost_are_recorded(house, analyst):
 
     assert (analysis.input_tokens, analysis.output_tokens) == (40000, 3000)
     # Opus 5.5: $4 per million input, $20 per million output tokens.
+    assert analysis.cost_usd == Decimal("0.2200")
+
+
+def test_a_cut_off_answer_still_records_what_was_billed(house, analyst):
+    analyst.error = AnalysisError(
+        "The answer was too long and got cut off.",
+        model="claude-opus-5-5",
+        usage={"input_tokens": 60000, "output_tokens": 16000},
+    )
+
+    analysis = analyse_house(house)
+
+    assert analysis.state == "failed"
+    assert (analysis.input_tokens, analysis.output_tokens) == (60000, 16000)
+    assert analysis.cost_usd == Decimal("0.5600")
+    assert analysis.version is None
+
+
+def test_a_failure_without_an_answer_costs_nothing(house, analyst):
+    analyst.error = AnalysisError("Could not reach the provider.")
+
+    analysis = analyse_house(house)
+
+    assert analysis.cost_usd is None and analysis.input_tokens == 0
+
+
+def test_an_answer_missing_fields_still_records_what_was_billed(house, analyst):
+    analyst.reply = {"summary": "nur das"}
+
+    analysis = analyse_house(house)
+
+    assert analysis.state == "failed" and analysis.error == "Unexpected answer."
     assert analysis.cost_usd == Decimal("0.2200")
 
 
