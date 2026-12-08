@@ -76,14 +76,16 @@ def ago(moment):
 
 @register.filter
 def filesize(size) -> str:
-    """26 KB, 4,2 MB: whole kilobytes, megabytes with one decimal comma."""
+    """26 KB, 4,2 MB, 20,0 GB: whole kilobytes, larger sizes with one decimal comma."""
     if size is None:
         return ""
     if size < 1024:
         return f"{size} B"
     if size < 1024 * 1024:
         return f"{round(size / 1024)} KB"
-    return f"{size / (1024 * 1024):.1f} MB".replace(".", ",")
+    if size < 1024**3:
+        return f"{size / 1024**2:.1f} MB".replace(".", ",")
+    return f"{size / 1024**3:.1f} GB".replace(".", ",")
 
 
 @register.filter
