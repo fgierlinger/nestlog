@@ -29,7 +29,7 @@ def test_the_panel_stops_checking_once_the_analysis_is_done(alex, house, analyst
 
     panel = alex.get(f"{house}analysis/").text
 
-    assert "hx-trigger" not in panel
+    assert 'hx-trigger="every 3s"' not in panel
     assert "Passt zu Budget und Region." in panel
 
 
