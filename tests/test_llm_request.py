@@ -70,3 +70,15 @@ def test_the_valuation_assumptions_are_part_of_the_answer():
         {"type": "null"},
     ]
     assert valuation["additionalProperties"] is False
+
+
+def test_each_valuation_reason_comes_before_its_number():
+    order = list(SCHEMA["properties"]["valuation"]["properties"])
+
+    for name, reason in [
+        ("land_price_eur_m2", "land_price_reason"),
+        ("construction_cost_eur_m2", "construction_cost_reason"),
+        ("condition_factor", "condition_factor_reason"),
+    ]:
+        assert order.index(reason) < order.index(name), name
+    assert list(SCHEMA["properties"]["valuation"]["required"]) == order
