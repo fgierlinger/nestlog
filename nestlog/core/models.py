@@ -511,3 +511,20 @@ class Document(models.Model):
 
 
 ANALYSED_KINDS = {Document.Kind.EXPOSE, Document.Kind.FLOOR_PLAN, Document.Kind.ENERGY_CERTIFICATE}
+
+
+class MailSuggestion(models.Model):
+    """The house a small model suggests for a mail nestlog could not match; asked once."""
+
+    mail = models.OneToOneField(Mail, on_delete=models.CASCADE, related_name="suggestion")
+    house = models.ForeignKey(House, null=True, blank=True, on_delete=models.SET_NULL)
+    reason = models.CharField(max_length=300, blank=True)
+    model = models.CharField(max_length=100, blank=True)
+    input_tokens = models.PositiveIntegerField(default=0)
+    output_tokens = models.PositiveIntegerField(default=0)
+    cost_usd = models.DecimalField(max_digits=10, decimal_places=4, null=True, blank=True)
+    error = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.mail}: {self.house or 'no suggestion'}"

@@ -261,3 +261,59 @@ def _usage(usage) -> dict:
         "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", 0) or 0,
         "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", 0) or 0,
     }
+
+
+SUGGEST_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "reason": {"type": "string"},
+        "house_id": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+    },
+    "required": ["reason", "house_id"],
+    "additionalProperties": False,
+}
+
+SUGGEST_SYSTEM = """\
+A couple looking for a house in Austria gets mails from estate agents (makler). This \
+mail could not be matched to one of their houses automatically. Decide which of the \
+listed houses it is about, from the subject, the text, the attachment names, addresses \
+and titles. house_id is that house's number, or null when no house fits clearly. \
+reason: a few words in the language of the mail saying what points to the house, for \
+example "nennt die Wiesengasse"."""
+
+
+class AnthropicSuggester:
+    """Asks a small model which house a mail belongs to."""
+
+    def __init__(self, api_key: str, model: str):
+        self.client = anthropic.Anthropic(api_key=api_key)
+        self.model = model
+
+    def suggest(self, prompt: str) -> AnalystReply:
+        request = {
+            "model": self.model,
+            "max_tokens": 4000,
+            "system": SUGGEST_SYSTEM,
+            "output_config": {
+                "effort": "low",
+                "format": {"type": "json_schema", "schema": SUGGEST_SCHEMA},
+            },
+            "messages": [{"role": "user", "content": prompt}],
+        }
+        try:
+            response = self.client.messages.create(**request)
+        except anthropic.APIStatusError as error:
+            raise AnalysisError(
+                f"The provider answered with an error ({error.status_code})."
+            ) from error
+        except anthropic.APIConnectionError as error:
+            raise AnalysisError("Could not reach the provider.") from error
+        model, usage = response.model, _usage(response.usage)
+        if response.stop_reason in ("refusal", "max_tokens"):
+            raise AnalysisError("No usable answer.", model=model, usage=usage)
+        text = next((b.text for b in response.content if b.type == "text"), "")
+        try:
+            data = json.loads(text)
+        except ValueError as error:
+            raise AnalysisError("No usable answer.", model=model, usage=usage) from error
+        return AnalystReply(data=data, model=model, usage=usage)

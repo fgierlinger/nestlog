@@ -13,6 +13,13 @@
     <form method="post" action="{% url 'unassign_mail' mail.pk %}">{% csrf_token %}<button class="linklike" type="submit">Not this house</button></form>
   </div>
   {% endif %}
+  {% if not mail.house and mail.suggestion.house %}
+  <form class="mail-suggestion small" method="post" action="{% url 'assign_mail' mail.pk %}">{% csrf_token %}
+    <input type="hidden" name="house" value="{{ mail.suggestion.house.pk }}">
+    <span>Suggestion: <b>{{ mail.suggestion.house.title }}</b>{% if mail.suggestion.reason %} ({{ mail.suggestion.reason }}){% endif %}</span>
+    <button class="btn" type="submit">Assign</button>
+  </form>
+  {% endif %}
   {% if not mail.house %}<div class="mail-actions">{% endif %}
   {% if houses %}
   <form class="assign" method="post" action="{% url 'assign_mail' mail.pk %}">{% csrf_token %}
