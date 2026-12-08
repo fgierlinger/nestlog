@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.20.0 (2026-12-08)
+
+### Feat
+
+- take a nightly database snapshot for the host's backup (#34)
+
 ## v0.19.0 (2026-12-08)
 
 ### Feat
