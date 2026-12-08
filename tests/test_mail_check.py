@@ -9,6 +9,7 @@ import pytest
 from nestlog.core.mail import (
     CertificateMismatch,
     FolderNotFound,
+    StartTlsMissing,
     check_certificate,
     tls_context,
 )
@@ -123,8 +124,9 @@ def test_admin_shows_the_last_check_and_the_counts(mailbox, alex):
         (imaplib.IMAP4.error("AUTHENTICATIONFAILED"), "Sign-in failed: AUTHENTICATIONFAILED"),
         (CertificateMismatch("sha256:AB:CD"), "sha256:AB:CD"),
         (FolderNotFound("Folder 'nestlog' not found"), "Folder &#x27;nestlog&#x27; not found"),
+        (StartTlsMissing(), "The mail server does not offer STARTTLS"),
     ],
-    ids=["unreachable", "sign-in", "certificate", "folder"],
+    ids=["unreachable", "sign-in", "certificate", "folder", "starttls"],
 )
 def test_admin_shows_why_a_check_failed_until_one_works(mailbox, alex, error, shown):
     tick(at(10))

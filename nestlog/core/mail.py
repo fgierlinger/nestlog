@@ -31,6 +31,14 @@ class FolderNotFound(Exception):
     pass
 
 
+class StartTlsMissing(Exception):
+    def __str__(self):
+        return (
+            "The mail server does not offer STARTTLS; "
+            "check NESTLOG_IMAP_TLS (ssl or starttls) and the port."
+        )
+
+
 def check_mail_if_due(now: dt.datetime) -> None:
     """Called by the scheduler every minute; reads the folder every five minutes."""
     if not settings.IMAP_HOST:
@@ -52,7 +60,7 @@ def check_mail_if_due(now: dt.datetime) -> None:
 
 
 def describe(error: Exception) -> str:
-    if isinstance(error, (CertificateMismatch, FolderNotFound)):
+    if isinstance(error, (CertificateMismatch, FolderNotFound, StartTlsMissing)):
         return str(error)
     if isinstance(error, imaplib.IMAP4.error):
         return f"Sign-in failed: {_text(error)}"
@@ -103,6 +111,9 @@ class ImapMailbox:
             self.imap = imaplib.IMAP4_SSL(settings.IMAP_HOST, port, ssl_context=context, timeout=30)
         else:
             self.imap = imaplib.IMAP4(settings.IMAP_HOST, port, timeout=30)
+            if "STARTTLS" not in self.imap.capabilities:
+                self.imap.shutdown()
+                raise StartTlsMissing()
             self.imap.starttls(ssl_context=context)
         try:
             if settings.IMAP_TLS_FINGERPRINT:

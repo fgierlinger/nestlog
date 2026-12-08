@@ -166,6 +166,7 @@ Admin shows the reason next to the mail line:
 | Cannot reach the mail server | Host and port; is the Bridge container running? |
 | Sign-in failed | User and (app) password; for Bridge, the values from `info` |
 | Folder '…' not found on the server | The folder name as the server calls it (`Folders/nestlog` on Proton) |
+| The mail server does not offer STARTTLS | `NESTLOG_IMAP_TLS` and port don't fit: `ssl` on 993, `starttls` on 143 (Bridge) |
 | Secure connection failed: … CERTIFICATE_VERIFY_FAILED | A self-signed certificate: see [Certificates](#certificates) |
 | The mail server's certificate has the fingerprint … | The certificate changed (e.g. Bridge set up again): check and update the pin |
 
