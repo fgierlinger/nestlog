@@ -70,19 +70,26 @@ Proton plan. Bridge signs in to Proton once, keeps the session in its own
 volume, and offers the mailbox over IMAP with a password it generates; nestlog
 never sees your Proton password.
 
-There is no official Bridge image. A widely used community image is
-[`shenxn/protonmail-bridge`](https://hub.docker.com/r/shenxn/protonmail-bridge);
-pin a version tag from its Docker Hub page. Add it as a third service to the
-stack. It needs **no published ports**: nestlog reaches it by its service name
-on the stack's own network.
+There is no official Bridge image. Use the community image
+[`dancwilliams/protonmail-bridge`](https://github.com/dancwilliams/protonmail-bridge-docker),
+an actively maintained fork of the older `shenxn/protonmail-bridge`, which no
+longer works with current Bridge versions. Its tags follow the Proton Bridge
+version: pin an immutable `v3.x.x-N` tag (Bridge version, build number) from
+the repository's tag list rather than `latest`. Add it as a third service to
+the stack. It needs **no published ports**: nestlog reaches it by its service
+name on the stack's own network.
 
 ```yaml
 services:
   # web and scheduler as in deployment.md
   protonmail-bridge:
-    image: shenxn/protonmail-bridge:<version>   # pin a tag
-    volumes: [protonmail:/root]
+    image: dancwilliams/protonmail-bridge:v3.x.x-N   # pin a tag
+    volumes: [protonmail:/root]                       # must stay /root
     restart: unless-stopped
+    # Optional: encrypt the keyring that holds the Proton session.
+    # Set it before the first init; adding it later means signing in again.
+    # environment:
+    #   - KEYRING_PASSPHRASE=${BRIDGE_KEYRING_PASSPHRASE}
 volumes:
   data:
   protonmail:
@@ -101,8 +108,13 @@ Wait for the Bridge prompt, then:
    You type them into the Bridge only.
 2. `info`: shows the IMAP **user name and password** the Bridge generated, and
    its IMAP security (STARTTLS).
-3. `exit`, then start the stack again (`docker compose up -d`, or Deploy in
-   Dockge).
+3. `exit` (and `Ctrl+C` if the container does not stop), then start the stack
+   again (`docker compose up -d`, or Deploy in Dockge).
+
+Bridge's certificate is self-signed and issued for `127.0.0.1`, so the normal
+check fails for the host name `protonmail-bridge`: use
+`NESTLOG_IMAP_TLS_VERIFY=false` or a pinned fingerprint (see
+[Certificates](#certificates)).
 
 **In Proton** (web app, Settings → Filters): add a filter with the conditions
 "recipient is" and "sender is" each inquiry address ("if any condition is met")
