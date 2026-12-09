@@ -60,6 +60,9 @@ def houses(request):
     chosen = request.GET.get("view")
     view = chosen if chosen in ("list", "board") else request.COOKIES.get(VIEW_COOKIE, "list")
     all_houses = list(House.objects.all())
+    new = activity.new_per_house(request.user)
+    for house in all_houses:
+        house.new_count = new.get(house.pk, 0)
     rejected = [h for h in all_houses if h.status == House.Status.REJECTED]
     active = [h for h in all_houses if h.status != House.Status.REJECTED]
     columns = [
@@ -148,7 +151,9 @@ def _house_page(request, house, price_form=None, photo_form=None):
 
 @login_required
 def house_detail(request, pk):
-    return _house_page(request, get_object_or_404(House, pk=pk))
+    house = get_object_or_404(House, pk=pk)
+    activity.opened(request.user, house)
+    return _house_page(request, house)
 
 
 @login_required

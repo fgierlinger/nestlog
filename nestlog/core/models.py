@@ -592,3 +592,19 @@ class ActivityRead(models.Model):
 
     def __str__(self):
         return f"{self.user} read activity up to {self.at}"
+
+
+class HouseVisit(models.Model):
+    """When someone last opened a house: what happened to it after that is new to them."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    house = models.ForeignKey(House, on_delete=models.CASCADE, related_name="visits")
+    at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "house"], name="one_visit_per_user_and_house")
+        ]
+
+    def __str__(self):
+        return f"{self.user} opened {self.house} at {self.at}"

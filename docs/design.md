@@ -291,7 +291,8 @@ estimate       = land value + building value      (shown as a range of ±8 %)
    houses, analyses and listings gone offline, grouped by day. What the other
    person or nestlog did since your last visit is marked new and counted on the
    tab; your own actions never are. Admin's warnings (storage, the nightly
-   snapshot, mail, the scheduler, land prices) sit on top.
+   snapshot, mail, the scheduler, land prices) sit on top. In the houses list,
+   a dot marks each house with something new to you since you last opened it.
 3. **House detail**: summary, verdict, valuation, key facts, Maps link, price
    history, timeline, documents and links, status and votes.
 4. **Unassigned inbox.**
