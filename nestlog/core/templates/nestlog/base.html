@@ -18,6 +18,7 @@
       {% if user.is_authenticated %}
       <nav class="topnav" aria-label="Main">
         <a href="{% url 'houses' %}" {% if request.resolver_match.url_name == 'houses' %}aria-current="page"{% endif %}>Houses</a>
+        <a href="{% url 'activity' %}" {% if request.resolver_match.url_name == 'activity' %}aria-current="page"{% endif %}>Activity{% if activity_warn %} <span class="count warn" title="Something needs attention">{% if activity_count %}{{ activity_count }}{% else %}!{% endif %}</span>{% elif activity_count %} <span class="count">{{ activity_count }}</span>{% endif %}</a>
         <a href="{% url 'inbox' %}" {% if request.resolver_match.url_name == 'inbox' %}aria-current="page"{% endif %}>Inbox{% if inbox_count %} <span class="count">{{ inbox_count }}</span>{% endif %}</a>
         <a href="{% url 'criteria' %}" {% if request.resolver_match.url_name == 'criteria' %}aria-current="page"{% endif %}>Criteria</a>
         <a href="{% url 'manage' %}" {% if request.resolver_match.url_name == 'manage' %}aria-current="page"{% endif %}>Admin</a>

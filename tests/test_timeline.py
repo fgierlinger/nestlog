@@ -156,7 +156,7 @@ def test_after_30_entries_comes_show_all(alex, leni):
 
     html = timeline(alex, leni)
     assert html.count('class="tl ') == 30
-    total = 47  # 40 prices + 2 more prices + 1 mail + 3 status changes + 1 vote
+    total = 48  # 40 prices + 2 more prices + 1 mail + 3 status changes + 1 vote + added
     assert f"Show all ({total})" in text(html)
 
     assert timeline(alex, leni, "?all=1").count('class="tl ') == total
