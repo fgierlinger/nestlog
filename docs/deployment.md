@@ -75,6 +75,7 @@ read.
 | `NESTLOG_CSRF_TRUSTED_ORIGINS` | Full origins behind a TLS proxy, e.g. `https://nestlog.example.org`; needed for logins |
 | `NESTLOG_DATA_DIR` | Data directory; `/data` in the image |
 | `NESTLOG_DEBUG` | `true` only for local development |
+| `NESTLOG_CONTACT` | Optional: whom to tell when something is broken (a name, mail address or phone number), shown in the footer; a mail address becomes a link |
 | `NESTLOG_IMAP_HOST`, `NESTLOG_IMAP_PORT`, `NESTLOG_IMAP_TLS` | Mail server; without a host, nestlog reads no mail. See [mail.md](mail.md) |
 | `NESTLOG_IMAP_USER`, `NESTLOG_IMAP_PASSWORD`, `NESTLOG_IMAP_FOLDER` | Sign-in (an app password where possible) and the folder to read |
 | `NESTLOG_IMAP_TLS_VERIFY`, `NESTLOG_IMAP_TLS_FINGERPRINT` | For a self-signed certificate (Proton Mail Bridge): accept any, or exactly this one |

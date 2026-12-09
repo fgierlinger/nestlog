@@ -336,3 +336,9 @@ details.tl.mail[open] summary { margin-bottom: 8px; }
 .act .dot { color: var(--blueprint); font-size: .7rem; }
 .act .when { font-size: .76rem; color: var(--muted); }
 .unread-dot { color: var(--blueprint); font-size: .7rem; vertical-align: middle; }
+
+/* Footer */
+.footer { margin-top: 40px; padding-top: 14px; padding-bottom: 96px; border-top: 1px solid var(--line); font-size: .78rem; color: var(--muted); text-align: center; display: grid; gap: 2px; }
+.footer p { margin: 0; }
+.footer .heart { color: var(--bad); }
+.footer .sep { margin: 0 4px; }
