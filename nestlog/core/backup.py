@@ -12,6 +12,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.db import connection
+from django.utils import timezone
 
 KEEP = 14
 JOB = "snapshot_database"
@@ -54,4 +55,16 @@ def storage() -> dict:
         "used": used,
         # Little left: under a tenth of the disk, or under 2 GB however big the disk.
         "low": disk.free < disk.total / 10 or disk.free < 2 * 1024**3,
+    }
+
+
+def status() -> dict:
+    """The last snapshot, how many are kept, and whether last night's is missing."""
+    from nestlog.core.models import JobRun
+
+    last = JobRun.objects.filter(name=JOB).values_list("last_success", flat=True).first()
+    return {
+        "last": last,
+        "kept": len(snapshots()),
+        "late": not last or timezone.now() - last > dt.timedelta(days=2),
     }

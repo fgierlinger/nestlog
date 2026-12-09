@@ -1,0 +1,40 @@
+{% extends "nestlog/base.html" %}
+{% block title %}Activity · nestlog{% endblock %}
+{% block content %}
+<div id="activity">
+<div class="page-head"><div><h1>Activity</h1><p class="muted">What happened across all houses. New to you: what the other one and nestlog did since your last visit.</p></div></div>
+
+{% if problems %}
+<section class="warnings notice warn" aria-label="Needs attention">
+  <b>Needs attention</b>
+  <ul>{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+  <a href="{% url 'manage' %}">Details in Admin</a>
+</section>
+{% endif %}
+
+<nav class="filter-row" aria-label="Show in Activity">
+  <a href="?"{% if not group %} aria-current="true"{% endif %}>All</a>
+  {% for key, label in groups.items %}<a href="?group={{ key }}"{% if group == key %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+
+<div class="feed">
+{% for day, rows in days %}
+  <h2 class="day">{{ day }}</h2>
+  {% for e, new in rows %}
+  <a class="act{% if new %} new{% endif %}{% if e.house.status == 'rejected' %} rejected{% endif %}" href="{% url 'house' e.house_id %}#timeline">
+    <span class="pic">{% with house=e.house %}{% include "nestlog/thumb.html" %}{% endwith %}<span class="ico" aria-hidden="true">{% if e.kind == "mail" %}{% if e.item.direction == "out" %}↗{% else %}✉{% endif %}{% elif e.kind == "entry" %}{% if e.item.kind == "call" %}☎{% elif e.item.kind == "viewing" %}⌂{% else %}✎{% endif %}{% elif e.kind == "price" %}€{% elif e.kind == "vote" %}✋{% elif e.kind == "analysis" %}✦{% elif e.kind == "added" %}+{% elif e.kind == "offline" %}⦸{% else %}➜{% endif %}</span></span>
+    <span class="what">
+      <span class="house-name">{{ e.house.title }}</span>
+      <span class="title">{{ e.title }}</span>
+      <span class="small muted">{{ e.who }}{% if e.body %} · <span class="body">{{ e.body|truncatechars:140 }}</span>{% endif %}</span>
+    </span>
+    <span class="side">{% if new %}<span class="dot" title="New to you">●<span class="visually-hidden"> new</span></span>{% endif %}{% if e.kind != "price" %}<span class="when">{{ e.at|date:"H:i" }}</span>{% endif %}</span>
+  </a>
+  {% endfor %}
+{% empty %}
+  <p class="muted">Nothing here yet.</p>
+{% endfor %}
+</div>
+{% if more %}<p><a class="btn" href="?{% if group %}group={{ group }}&amp;{% endif %}shown={{ more }}">Show more</a></p>{% endif %}
+</div>
+{% endblock %}

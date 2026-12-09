@@ -39,9 +39,9 @@
     </div>
     {% endwith %}{% else %}
     <div class="tl {{ e.kind }}">
-      <span class="ico" aria-hidden="true">{% if e.kind == "price" %}€{% elif e.kind == "vote" %}✋{% else %}➜{% endif %}</span>
+      <span class="ico" aria-hidden="true">{% if e.kind == "price" %}€{% elif e.kind == "vote" %}✋{% elif e.kind == "analysis" %}✦{% elif e.kind == "added" %}+{% elif e.kind == "offline" %}⦸{% else %}➜{% endif %}</span>
       <div>
-        <div class="h"><b>{{ e.title }}</b><span class="when">{% if e.kind == "price" %}{{ e.at|date:"d.m.Y" }}{% else %}{{ e.at|date:"d.m.Y, H:i" }}{% endif %}</span></div>
+        <div class="h"><b>{{ e.title }}</b><span class="when">{% if e.kind == "price" or e.kind == "offline" %}{{ e.at|date:"d.m.Y" }}{% else %}{{ e.at|date:"d.m.Y, H:i" }}{% endif %}</span></div>
         <div class="small muted">{{ e.who }}</div>
         {% if e.body %}<div class="body">{{ e.body }}</div>{% endif %}
       </div>

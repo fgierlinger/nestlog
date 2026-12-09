@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 from django.core.files.base import ContentFile
 from django.db import transaction
+from django.utils import timezone
 
 from nestlog.core import facts, willhaben
 from nestlog.core.analysis import request_analysis
@@ -66,7 +67,7 @@ def update_from_listing(listing: Listing, today: dt.date, analyse: bool = True) 
     listing.read_failing_since = None
     if not data.active:
         return _offline(listing, today)
-    listing.offline_since = None
+    listing.offline_since = listing.offline_noticed_at = None
     listing.province, listing.district = data.province, data.district
     listing.municipality, listing.post_code = data.municipality, data.post_code
     with transaction.atomic():
@@ -84,7 +85,8 @@ def _read_failed(listing, today):
 
 
 def _offline(listing, today):
-    listing.offline_since = listing.offline_since or today
+    if listing.offline_since is None:
+        listing.offline_since, listing.offline_noticed_at = today, timezone.now()
     listing.save()
 
 

@@ -49,10 +49,18 @@ def known_house(listing_id: str) -> House | None:
 
 
 def house_from_listing(
-    url: str, listing_id: str, today, status=House.Status.WATCHING, analyse=True
+    url: str,
+    listing_id: str,
+    today,
+    status=House.Status.WATCHING,
+    analyse=True,
+    user=None,
+    origin=House.Origin.WILLHABEN,
 ) -> House:
     """A new house for a willhaben listing, read at once as by the daily check."""
-    house = House.objects.create(title=title_from_url(url), status=status)
+    house = House.objects.create(
+        title=title_from_url(url), status=status, created_by=user, origin=origin
+    )
     listing = house.listings.create(url=url, willhaben_id=listing_id)
     update_from_listing(listing, today, analyse=analyse)
     snapshot = listing.latest_snapshot
@@ -62,7 +70,7 @@ def house_from_listing(
     return house
 
 
-def house_for_mail(mail, today, analyse=True) -> House:
+def house_for_mail(mail, today, analyse=True, user=None) -> House:
     """A new house for a mail: from its willhaben listing if it names one, else from the mail.
 
     A listing that cannot be read (offline, sold) still gives a house, with what the
@@ -71,9 +79,19 @@ def house_for_mail(mail, today, analyse=True) -> House:
     found = listing_in_mail(mail)
     if not found:
         return House.objects.create(
-            title=title_from_subject(mail.subject), status=House.Status.INQUIRED
+            title=title_from_subject(mail.subject),
+            status=House.Status.INQUIRED,
+            created_by=user,
+            origin=House.Origin.MAIL,
         )
-    house = house_from_listing(*found, today, status=House.Status.INQUIRED, analyse=analyse)
+    house = house_from_listing(
+        *found,
+        today,
+        status=House.Status.INQUIRED,
+        analyse=analyse,
+        user=user,
+        origin=House.Origin.MAIL,
+    )
     if house.listing_snapshot is None:
         house.title = title_from_subject(mail.subject)
         address = ADDRESS.search(mail.text)

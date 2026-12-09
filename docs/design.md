@@ -286,7 +286,12 @@ estimate       = land value + building value      (shown as a range of ±8 %)
 1. **Houses** (start page): list / pipeline board toggle. Each house shows its
    first listing photo, price, original price struck through, m², plot,
    rooms, location, verdict and status.
-2. **Activity**: feed of what happened across all houses, in its own tab.
+2. **Activity**: feed of what happened across all houses, in its own tab:
+   mails, status changes, votes, price changes, calls, viewings and notes, new
+   houses, analyses and listings gone offline, grouped by day. What the other
+   person or nestlog did since your last visit is marked new and counted on the
+   tab; your own actions never are. Admin's warnings (storage, the nightly
+   snapshot, mail, the scheduler, land prices) sit on top.
 3. **House detail**: summary, verdict, valuation, key facts, Maps link, price
    history, timeline, documents and links, status and votes.
 4. **Unassigned inbox.**

@@ -65,6 +65,17 @@ class House(models.Model):
     photo = models.ImageField(upload_to=photo_path, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Origin(models.TextChoices):
+        HAND = "hand", "by hand"
+        WILLHABEN = "willhaben", "from willhaben"
+        MAIL = "mail", "from a mail"
+
+    # Who added the house and from what; empty for houses from before 0.23 (and nestlog).
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    origin = models.CharField(max_length=10, choices=Origin, blank=True)
+
     class Meta:
         ordering = ["-created_at", "-id"]
 
@@ -119,6 +130,7 @@ class Listing(models.Model):
     willhaben_id = models.CharField(max_length=20, null=True, blank=True, unique=True)
     checked_on = models.DateField(null=True, blank=True)
     offline_since = models.DateField(null=True, blank=True)
+    offline_noticed_at = models.DateTimeField(null=True, blank=True)
     read_failing_since = models.DateField(null=True, blank=True)
     # Where the listing says the house is; used to find the land price.
     province = models.CharField(max_length=50, blank=True)
@@ -568,3 +580,15 @@ class EntryPhoto(models.Model):
 
     def __str__(self):
         return self.file.name
+
+
+class ActivityRead(models.Model):
+    """When someone last opened Activity: what happened after that is new to them."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="activity_read"
+    )
+    at = models.DateTimeField()
+
+    def __str__(self):
+        return f"{self.user} read activity up to {self.at}"

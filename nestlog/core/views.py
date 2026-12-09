@@ -1,4 +1,3 @@
-import datetime as dt
 import mimetypes
 
 from django.conf import settings
@@ -12,8 +11,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
-from nestlog.core import analysis as analyses
 from nestlog.core import (
+    activity,
     backup,
     decisions,
     documents,
@@ -25,6 +24,7 @@ from nestlog.core import (
     timeline,
     valuation,
 )
+from nestlog.core import analysis as analyses
 from nestlog.core.forms import (
     AddHouseForm,
     EditHouseForm,
@@ -83,7 +83,9 @@ def add_house(request):
         if known:
             messages.info(request, "This listing is already in nestlog.")
             return redirect("house", pk=known.house_id)
-        house = form.save()
+        house = form.save(commit=False)
+        house.created_by, house.origin = request.user, House.Origin.HAND
+        house.save()
         facts.set_by_user(house, form.changed_data, request.user)
         if url:
             house.listings.create(url=url, willhaben_id=listing_id)
@@ -115,7 +117,7 @@ def add_from_link(request):
     if known:
         messages.info(request, "This listing is already in nestlog.")
         return redirect("house", pk=known.house_id)
-    house = intake.house_from_listing(url, listing_id, timezone.localdate())
+    house = intake.house_from_listing(url, listing_id, timezone.localdate(), user=request.user)
     return redirect("house", pk=house.pk)
 
 
@@ -276,7 +278,7 @@ def house_from_mail(request, pk):
         matching.assign(mail, known, Mail.Match.CODE, user=request.user)
         messages.info(request, "This listing is already in nestlog.")
         return redirect("house", pk=known.pk)
-    house = intake.house_for_mail(mail, timezone.localdate())
+    house = intake.house_for_mail(mail, timezone.localdate(), user=request.user)
     matching.assign(mail, house, Mail.Match.NEW_HOUSE, user=request.user)
     if found and house.listing_snapshot:
         return redirect("house", pk=house.pk)
@@ -449,8 +451,6 @@ def _analysis_context(house):
             waiting and timezone.now() - latest.created_at > health.WAIT_BEFORE_EXPLAINING
         ),
         "scheduler": health.scheduler(),
-        "snapshot": _snapshot_status(),
-        "storage": backup.storage(),
         "analysis": latest,
         "analysis_done": done,
         "analyses_enabled": analyses.analyses_enabled(),
@@ -563,13 +563,14 @@ def criteria(request):
     return render(request, "nestlog/criteria.html", {"form": form, "profile": profile})
 
 
-def _snapshot_status() -> dict:
-    last = JobRun.objects.filter(name=backup.JOB).values_list("last_success", flat=True).first()
-    return {
-        "last": last,
-        "kept": len(backup.snapshots()),
-        "late": not last or timezone.now() - last > dt.timedelta(days=2),
-    }
+@login_required
+def activity_page(request):
+    try:
+        shown = max(activity.SHOWN, int(request.GET.get("shown", activity.SHOWN)))
+    except ValueError:
+        shown = activity.SHOWN
+    context = activity.for_page(request.user, request.GET.get("group", ""), shown)
+    return render(request, "nestlog/activity.html", context)
 
 
 @login_required
@@ -604,7 +605,7 @@ def manage(request):
         "per_house": per_house,
         "analyses": Analysis.objects.select_related("house")[:200],
         "scheduler": health.scheduler(),
-        "snapshot": _snapshot_status(),
+        "snapshot": backup.status(),
         "storage": backup.storage(),
         "version": settings.NESTLOG_VERSION,
         "land_prices": LandPrice.objects.values("year")
