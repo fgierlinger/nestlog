@@ -19,7 +19,7 @@ def test_counts_the_houses_looked_at(alex):
     for n in range(3):
         House.objects.create(title=f"Haus {n}", status="rejected" if n == 0 else "watching")
 
-    assert "3 🏠 looked at, 1 nest to find" in footer(alex)
+    assert "3 🏡 looked at, 1 nest to find" in footer(alex)
 
 
 def test_a_bought_house_is_the_nest_found(alex):
