@@ -51,8 +51,8 @@ def test_totals_for_this_month_and_overall(alex, houses):
 
     page = alex.get("/manage/").text
 
-    assert "This month: $0.33 · 2 analyses" in page
-    assert "Overall: $0.83 · 3 analyses" in page
+    assert "This month: $0,33 · 2 analyses" in page
+    assert "Overall: $0,83 · 3 analyses" in page
 
 
 def test_costs_per_month_follow_vienna_time(alex, houses):
@@ -62,7 +62,7 @@ def test_costs_per_month_follow_vienna_time(alex, houses):
 
     months = text_between(alex.get("/manage/").text, 'id="per-month"', "</table>")
 
-    assert months.index("December 2026 1 $0.20") < months.index("November 2026 1 $0.10")
+    assert months.index("December 2026 1 $0,20") < months.index("November 2026 1 $0,10")
 
 
 def test_most_expensive_houses_first(alex, houses):
@@ -74,7 +74,7 @@ def test_most_expensive_houses_first(alex, houses):
 
     table = text_between(alex.get("/manage/").text, 'id="per-house"', "</table>")
 
-    assert table.index("Haus Zwei 2 $0.44") < table.index("Haus Eins 1 $0.10")
+    assert table.index("Haus Zwei 2 $0,44") < table.index("Haus Eins 1 $0,10")
     assert f'href="/houses/{zwei.pk}/"' in alex.get("/manage/").text
 
 
@@ -87,8 +87,8 @@ def test_every_analysis_is_listed_newest_first(alex, houses):
     rows = text_between(alex.get("/manage/").text, 'id="analyses"', "</table>")
 
     assert rows.index("Haus Zwei") < rows.index("Haus Eins")
-    assert "failed $0.00" in rows
-    assert "v1 Opus 5.5 Requested 40.000 / 3.000 $0.22" in rows
+    assert "failed $0,00" in rows
+    assert "v1 Opus 5.5 Requested 40.000 / 3.000 $0,22" in rows
 
 
 def test_admin_is_linked_from_the_top_bar(alex):
@@ -148,9 +148,9 @@ def test_failed_analyses_cost_nothing_unless_billed(alex, houses):
 
     page = alex.get("/manage/").text
 
-    assert "This month: $0.22 · 1 analyses<" in page
-    assert f"{now:%B %Y} 1 $0.22" in text_between(page, 'id="per-month"', "</table>")
-    assert "Haus Eins 1 $0.22" in text_between(page, 'id="per-house"', "</table>")
+    assert "This month: $0,22 · 1 analysis<" in page
+    assert f"{now:%B %Y} 1 $0,22" in text_between(page, 'id="per-month"', "</table>")
+    assert "Haus Eins 1 $0,22" in text_between(page, 'id="per-house"', "</table>")
 
 
 def test_a_billed_failure_counts_in_the_cost(alex, houses):
@@ -164,7 +164,26 @@ def test_a_billed_failure_counts_in_the_cost(alex, houses):
 
     page = alex.get("/manage/").text
 
-    assert "This month: $0.78 · 1 analyses + 1 failed" in page
-    assert "Haus Zwei 0 $0.56" in text_between(page, 'id="per-house"', "</table>")
+    assert "This month: $0,78 · 1 analysis + 1 failed" in page
+    assert "Haus Zwei 0 $0,56" in text_between(page, 'id="per-house"', "</table>")
     row = text_between(page, 'id="analyses"', "</table>")
-    assert "Haus Zwei failed Opus 5.5 New listing data 60.000 / 16.000 $0.56" in row
+    assert "Haus Zwei failed Opus 5.5 New listing data 60.000 / 16.000 $0,56" in row
+
+
+# Numbers in Admin: thousands with a dot, decimals with a comma, dollars too
+
+
+@pytest.mark.parametrize(
+    ("value", "shown"),
+    [("0", "$0,00"), ("0.006", "$0,006"), ("0.22", "$0,22"), ("1234.5", "$1.234,50")],
+)
+def test_dollars_use_the_same_separators_as_everything_else(value, shown):
+    from nestlog.core.templatetags.nestlog import usd
+
+    assert usd(Decimal(value)) == shown
+
+
+def test_the_panels_have_room_between_them(alex):
+    page = alex.get("/manage/").text
+
+    assert '<div class="stack">' in page

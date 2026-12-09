@@ -39,7 +39,7 @@ def test_the_result_shows_verdict_sections_and_cost(alex, house, analyst):
     page = alex.get(house).text
 
     today = timezone.localdate().strftime("%d.%m.%Y")
-    assert f"v1 · {today} · Opus 5.5 · $0.22" in page
+    assert f"v1 · {today} · Opus 5.5 · $0,22" in page
     assert '<span class="verdict plus"' in page
     for text in [
         "Passt zu Budget und Region.",
@@ -62,7 +62,7 @@ def test_the_house_shows_the_cost_of_all_its_analyses(alex, house, analyst):
     page = alex.get(house).text
 
     assert "v2 · " in page
-    assert "All analyses of this house: $0.44" in page
+    assert "All analyses of this house: $0,44" in page
 
 
 def test_changed_criteria_are_pointed_out(alex, house, analyst):
@@ -78,7 +78,7 @@ def test_cheap_analyses_show_a_fraction_of_a_cent(alex, house, analyst):
     analyst.model = "claude-haiku-5-5"
     run_pending_analyses()
 
-    assert "Haiku 5.5 · $0.006" in alex.get(house).text
+    assert "Haiku 5.5 · $0,006" in alex.get(house).text
 
 
 def test_list_and_board_show_the_verdict(alex, house, analyst):

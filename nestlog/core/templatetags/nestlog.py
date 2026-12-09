@@ -53,11 +53,13 @@ def model_name(model_id):
 
 @register.filter
 def usd(value):
-    """API costs in dollars, as Anthropic bills them: $0.22, $0.006."""
+    """API costs in dollars, to the cent or a tenth of one: $0,22, $0,006, $1.234,50."""
     if value in (None, ""):
         return "–"
     value = Decimal(value)
-    return f"${value:.2f}" if value >= Decimal("0.1") or value == 0 else f"${value:.3f}"
+    places = 2 if value >= Decimal("0.1") or value == 0 else 3
+    whole, _, frac = f"{value:.{places}f}".partition(".")
+    return f"${_group(int(whole))},{frac}"
 
 
 @register.filter

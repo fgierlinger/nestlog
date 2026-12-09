@@ -303,9 +303,11 @@ estimate       = land value + building value      (shown as a range of ±8 %)
 
 ## Backup
 
-A nightly job writes a consistent snapshot (SQLite `.backup` plus the file
-directories) to `backups/` in the data volume and keeps the last 14. Copying
-the snapshots off the host is the operator's job.
+Backing up is the host's job: it copies the whole data volume. So that the
+copy never catches the database mid-write, a nightly job writes a consistent
+database snapshot (SQLite's own backup) to `backups/` in the volume and keeps
+the last 14. Admin and Activity warn when it is missing or the volume runs out
+of space. See [backup.md](backup.md).
 
 ## Repository and release process
 
@@ -319,5 +321,3 @@ to `main` produces a release through commitizen (version bump,
 * **Share to nestlog** from the willhaben app: on Android as a share target of
   the installed web app (needs HTTPS), on iOS through a Shortcut that opens
   nestlog with the link.
-* **Footer** with the version, contact information and a cute line in the
-  spirit of "made with love, from husband for wife".
