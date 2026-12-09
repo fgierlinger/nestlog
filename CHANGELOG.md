@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.23.0 (2026-12-09)
+
+### Feat
+
+- show what happened across all houses in an Activity tab (#37)
+
 ## v0.22.0 (2026-12-09)
 
 ### Feat
