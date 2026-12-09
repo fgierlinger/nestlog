@@ -36,6 +36,9 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 DATA_DIR = Path(env("DATA_DIR", str(BASE_DIR / "data")))
 
+# Whom to tell when something is broken, shown in the footer: a name, mail or phone.
+CONTACT = env("CONTACT", "")
+
 # Mail intake (docs/mail.md). Without a host, nestlog reads no mail.
 IMAP_HOST = env("IMAP_HOST", "")
 IMAP_PORT = int(env("IMAP_PORT", "") or 0)  # 0: 993 for ssl, 143 for starttls
@@ -92,6 +95,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "nestlog.core.context.inbox",
+                "nestlog.core.context.footer",
             ],
         },
     },
