@@ -61,7 +61,8 @@ def test_on_every_page(alex):
     assert "nestlog" in footer(alex, "/manage/")
 
 
-def test_not_before_login(client, settings):
+def test_before_login_only_the_love_line(client, settings):
     settings.CONTACT = "alex@example.org"
+    House.objects.create(title="Haus")
 
-    assert footer(client, "/login/") == ""
+    assert footer(client, "/login/") == "made with ♥ by 🤵 for 👰"

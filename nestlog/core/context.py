@@ -23,7 +23,8 @@ def inbox(request):
 
 
 def footer(request):
-    """The footer: houses looked at, the version, and whom to tell."""
+    """The footer: houses looked at, the version, and whom to tell; before login only the
+    love line."""
     if not request.user.is_authenticated:
         return {}
     contact = settings.CONTACT.strip()
