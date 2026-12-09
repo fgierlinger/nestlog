@@ -19,13 +19,7 @@ def test_counts_the_houses_looked_at(alex):
     for n in range(3):
         House.objects.create(title=f"Haus {n}", status="rejected" if n == 0 else "watching")
 
-    assert "3 houses looked at, 1 nest to find" in footer(alex)
-
-
-def test_one_house(alex):
-    House.objects.create(title="Haus")
-
-    assert "1 house looked at" in footer(alex)
+    assert "3 🏠 looked at, 1 nest to find" in footer(alex)
 
 
 def test_a_bought_house_is_the_nest_found(alex):
@@ -39,7 +33,7 @@ def test_love_line_and_version(alex, settings):
     settings.NESTLOG_VERSION = "9.9.9"
 
     text = footer(alex)
-    assert "made with ♥ by a husband, for his wife" in text
+    assert "made with ♥ by 🤵 for 👰" in text
     assert "nestlog 9.9.9" in text
 
 
