@@ -210,12 +210,14 @@ price; the full history is on the house page and in the timeline.
   configurable), others when needed. Configured by API key, never in code.
   Structured outputs give a fixed JSON shape; server-side fallbacks cover a
   refusal on models that offer one.
-* Inputs: the latest listing snapshot with up to 20 photos (scaled to 1024 px;
-  floor plans and energy certificates are often photos), the house's facts,
+* Inputs: the latest listing snapshot with its photos (floor plans and energy
+  certificates are often photos), the couple's calls, viewings and notes with
+  their photos; at most 40 images in all, scaled to 1024 px: the couple's
+  photos first (newest viewing first), then ✦ images, then listing photos; the house's facts,
   notes and price history, and the search profile; the house's mails (20
   newest, quoted history cut, willhaben's copies left out) and its ✦ documents
   (exposé, floor plans, energy certificates as PDFs: first 15 pages each, 40 in
-  all, in that order; ✦ images count as photos). Later also timeline entries.
+  all, in that order; ✦ images count as photos).
   The analysis lists what it read ("Read: listing, 3 mails, 2 documents",
   opening to the details), and the Documents panel notes a document that is
   cut or skipped. A new ✦ document starts an automatic analysis; other new

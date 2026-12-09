@@ -117,8 +117,9 @@ per house and day; not for houses from mails older than
 again". Each house shows what its analyses cost; prices are kept in the code
 (`nestlog/core/pricing.py`) and each analysis stores its cost at the time.
 
-What is sent to the provider: the listing (text and up to 20 photos, scaled
-down to 1024 px), the facts, notes and price history of the house, the search
+What is sent to the provider: the listing (text and photos), the facts, notes
+and price history of the house, your **calls, viewings and notes** with their
+photos (up to 40 images in all, yours first, scaled down to 1024 px), the search
 criteria **including the financing notes**, the house's **mails** with the
 makler (the 20 newest, quoted history cut off; willhaben's copies of your
 inquiries, which carry your phone number, are left out) and its exposés, floor

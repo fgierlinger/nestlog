@@ -517,3 +517,54 @@ class Document(models.Model):
 
 
 ANALYSED_KINDS = {Document.Kind.EXPOSE, Document.Kind.FLOOR_PLAN, Document.Kind.ENERGY_CERTIFICATE}
+
+
+class Entry(models.Model):
+    """A call, viewing or note the couple logged; shown in the timeline, read by the analysis."""
+
+    class Kind(models.TextChoices):
+        CALL = "call", "Call"
+        VIEWING = "viewing", "Viewing"
+        NOTE = "note", "Note"
+
+    house = models.ForeignKey(House, on_delete=models.CASCADE, related_name="entries")
+    kind = models.CharField(max_length=10, choices=Kind, default=Kind.NOTE)
+    at = models.DateTimeField("when")
+    with_whom = models.CharField("with", max_length=200, blank=True)
+    text = models.TextField("what was said or seen")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    edited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-at", "-id"]
+        verbose_name_plural = "entries"
+
+    def __str__(self):
+        return f"{self.house}: {self.title}"
+
+    @property
+    def title(self) -> str:
+        if self.kind == self.Kind.CALL:
+            return f"Call with {self.with_whom}" if self.with_whom else "Call"
+        if self.kind == self.Kind.VIEWING:
+            return f"Viewing with {self.with_whom}" if self.with_whom else "Viewing"
+        return "Note"
+
+
+class EntryPhoto(models.Model):
+    """A photo of an entry, scaled to at most 2048 px, with a small thumbnail."""
+
+    entry = models.ForeignKey(Entry, on_delete=models.CASCADE, related_name="photos")
+    file = models.ImageField(upload_to="entries/%Y/%m/")
+    thumb = models.ImageField(upload_to="entries/%Y/%m/thumbs/")
+
+    class Meta:
+        ordering = ["id"]
+
+    def __str__(self):
+        return self.file.name

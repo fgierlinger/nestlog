@@ -1,6 +1,5 @@
-"""A house's history in one list: mails, status changes, votes and prices, newest first.
-
-Calls, viewings and notes join it with the quick entry; the activity feed reuses it.
+"""A house's history in one list, newest first: mails, status changes, votes, prices, and
+the calls, viewings and notes the couple logged. The activity feed will reuse it.
 """
 
 import datetime as dt
@@ -22,7 +21,7 @@ SHOWN = 30
 
 @dataclass
 class Entry:
-    kind: str  # mail, status, vote, price
+    kind: str  # mail, status, vote, price, entry
     group: str  # a key of GROUPS
     at: dt.datetime
     title: str
@@ -38,6 +37,7 @@ def entries(house: House) -> list[Entry]:
         *_status_changes(house),
         *_votes(house),
         *_prices(house),
+        *_entries(house),
     ]
     return sorted(found, key=lambda e: (e.at, e.order), reverse=True)
 
@@ -99,6 +99,23 @@ def _votes(house):
             who=f"while {vote.get_status_display()}",
             body=vote.reason,
             order=vote.pk,
+        )
+
+
+def _entries(house):
+    for entry in house.entries.select_related("author", "edited_by").prefetch_related("photos"):
+        who = entry.author.username if entry.author else "someone"
+        if entry.edited_by:
+            who += f" · edited by {entry.edited_by.username}"
+        yield Entry(
+            kind="entry",
+            group="notes",
+            at=entry.at,
+            title=entry.title,
+            who=who,
+            body=entry.text,
+            item=entry,
+            order=entry.pk,
         )
 
 
