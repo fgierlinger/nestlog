@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.25.1 (2026-12-09)
+
+### Fix
+
+- small layout fixes in house page and Admin; docs up to date (#33)
+
 ## v0.25.0 (2026-12-09)
 
 ### Feat
