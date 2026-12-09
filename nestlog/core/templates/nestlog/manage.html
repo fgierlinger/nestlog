@@ -1,8 +1,10 @@
 {% extends "nestlog/base.html" %}
 {% load nestlog %}
-{% block title %}Admin · nestlog{% endblock %}
+{% block title %}Admin · nestlog</div>
+{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Admin</h1><p class="muted">Version {{ version }} · <a href="/admin/">Django admin</a></p></div></div>
+<div class="stack">
 
 <section class="panel" id="status">
   <h2>Scheduler</h2>
@@ -21,8 +23,8 @@
 <section class="panel">
   <h2>Analysis costs</h2>
   <div class="totals">
-    <p>This month: {{ this_month.cost|usd0 }} · {{ this_month.count }} analyses{% if this_month.failed %} + {{ this_month.failed }} failed{% endif %}</p>
-    <p>Overall: {{ overall.cost|usd0 }} · {{ overall.count }} analyses{% if overall.failed %} + {{ overall.failed }} failed{% endif %}</p>
+    <p>This month: {{ this_month.cost|usd0 }} · {{ this_month.count }} analys{{ this_month.count|pluralize:"is,es" }}{% if this_month.failed %} + {{ this_month.failed }} failed{% endif %}</p>
+    <p>Overall: {{ overall.cost|usd0 }} · {{ overall.count }} analys{{ overall.count|pluralize:"is,es" }}{% if overall.failed %} + {{ overall.failed }} failed{% endif %}</p>
   </div>
   <p class="small muted">In US dollars, as the provider bills them, at the prices of the time. A failed analysis counts only when the provider billed it, for example when the answer was cut off.</p>
 </section>
@@ -57,4 +59,5 @@
   </table>
   </div>
 </section>
+</div>
 {% endblock %}
