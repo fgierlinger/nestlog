@@ -1,7 +1,8 @@
 """Activity: what happened across all houses, newest first, and what is new to whom.
 
-New to you is what someone else or nestlog did after you last opened Activity; what you
-did yourself never is. Admin's warnings sit on top.
+New to you is what someone else or nestlog did after you last opened Activity (for the
+tab) or the house (for its dot in the list); what you did yourself never is.
+Admin's warnings sit on top.
 """
 
 import datetime as dt
@@ -10,7 +11,7 @@ from itertools import groupby
 from django.utils import timezone
 
 from nestlog.core import problems, timeline
-from nestlog.core.models import ActivityRead
+from nestlog.core.models import ActivityRead, HouseVisit
 
 SHOWN = 50
 
@@ -32,6 +33,21 @@ def is_new(event: timeline.Entry, user, since: dt.datetime) -> bool:
 def unread(user) -> int:
     since = read_up_to(user)
     return sum(is_new(e, user, since) for e in events())
+
+
+def new_per_house(user) -> dict[int, int]:
+    """For each house: how much is new to the user since they last opened it."""
+    visits = dict(HouseVisit.objects.filter(user=user).values_list("house_id", "at"))
+    counts = {}
+    for event in events():
+        opened = visits.get(event.house_id)
+        if event.actor_id != user.pk and (opened is None or event.recorded > opened):
+            counts[event.house_id] = counts.get(event.house_id, 0) + 1
+    return counts
+
+
+def opened(user, house) -> None:
+    HouseVisit.objects.update_or_create(user=user, house=house, defaults={"at": timezone.now()})
 
 
 def for_page(user, group: str = "", shown: int = SHOWN) -> dict:

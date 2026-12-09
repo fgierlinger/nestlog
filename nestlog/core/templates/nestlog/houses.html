@@ -20,7 +20,7 @@
     {% for house in column %}
     <a class="card" href="{% url 'house' house.pk %}">
       {% include "nestlog/thumb.html" %}
-      <span class="t">{% include "nestlog/verdict.html" with verdict=house.verdict %} {{ house.title }}</span>
+      <span class="t">{% if house.new_count %}<span class="unread-dot" title="{{ house.new_count }} new">●<span class="visually-hidden"> {{ house.new_count }} new</span></span> {% endif %}{% include "nestlog/verdict.html" with verdict=house.verdict %} {{ house.title }}</span>
       {% if house.address %}<span class="small muted">{{ house.address }}</span>{% endif %}
       {% if house.current_price %}<span class="num small">{{ house.current_price|eur }}</span>{% endif %}
     </a>

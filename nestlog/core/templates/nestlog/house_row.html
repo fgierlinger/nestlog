@@ -1,7 +1,7 @@
 {% load nestlog %}<a class="house-row" href="{% url 'house' house.pk %}">
   {% include "nestlog/thumb.html" %}
   <div class="row-main">
-    <h3>{% include "nestlog/verdict.html" with verdict=house.verdict %} {{ house.title }}</h3>
+    <h3>{% if house.new_count %}<span class="unread-dot" title="{{ house.new_count }} new">●<span class="visually-hidden"> {{ house.new_count }} new</span></span> {% endif %}{% include "nestlog/verdict.html" with verdict=house.verdict %} {{ house.title }}</h3>
     <div class="facts">
       {% if house.address %}<span>{{ house.address }}</span>{% endif %}
       {% if house.living_area is not None %}<span class="num">{{ house.living_area|num }} m²</span>{% endif %}

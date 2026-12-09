@@ -335,3 +335,4 @@ details.tl.mail[open] summary { margin-bottom: 8px; }
 .act .side { display: grid; justify-items: end; gap: 2px; }
 .act .dot { color: var(--blueprint); font-size: .7rem; }
 .act .when { font-size: .76rem; color: var(--muted); }
+.unread-dot { color: var(--blueprint); font-size: .7rem; vertical-align: middle; }
