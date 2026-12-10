@@ -488,7 +488,7 @@ def _read_summary(done) -> str:
 
 
 def _new_since(house, done) -> str:
-    """ "1 mail, 1 document": what the analysis has not seen yet (empty when nothing)."""
+    """ "1 mail, listing changed": what the analysis has not seen yet (empty when nothing)."""
     if not done or not done.inputs or "mail_ids" not in done.inputs:
         return ""
     seen_mails, seen_docs = set(done.inputs["mail_ids"]), set(done.inputs["document_ids"])
@@ -497,7 +497,11 @@ def _new_since(house, done) -> str:
     seen_entries = set(done.inputs.get("entry_ids", []))
     new_entries = house.entries.exclude(pk__in=seen_entries).count()
     counts = [(len(mails), "mail"), (len(new_docs), "document"), (new_entries, "note")]
-    return ", ".join(f"{n} {word}{'s' if n != 1 else ''}" for n, word in counts if n)
+    found = [f"{n} {word}{'s' if n != 1 else ''}" for n, word in counts if n]
+    snapshot = house.listing_snapshot
+    if snapshot and f"{snapshot.taken_on:%d.%m.%Y}" != done.inputs.get("snapshot"):
+        found.append("listing changed")
+    return ", ".join(found)
 
 
 @login_required

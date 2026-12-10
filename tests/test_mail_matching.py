@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from nestlog.core.models import Analysis, House, Mail
+from nestlog.core.models import House, Mail
 from nestlog.core.scheduler import tick
 from tests.mail_samples import INQUIRY_ADDRESS, FakeMailbox, makler_reply, willhaben_copy
 from tests.willhaben_pages import URL, listing_page
@@ -166,7 +166,7 @@ def test_a_willhaben_mail_creates_a_new_house_from_its_listing(online, check):
     assert new.status == House.Status.INQUIRED
     assert new.listings.get().willhaben_id == "1234567890"
     assert mail("<1001.42@willhaben.at>").house == new
-    assert new.analyses.get().trigger == Analysis.Trigger.AUTO
+    assert not new.analyses.exists()  # only the makler's documents start one
 
 
 def test_a_willhaben_mail_for_a_house_created_before_is_assigned_to_it(alex, online, check):
@@ -180,7 +180,7 @@ def test_a_willhaben_mail_for_a_house_created_before_is_assigned_to_it(alex, onl
     assert BY_CODE not in online.requests  # the listing is not read again for the mail
 
 
-def test_a_willhaben_mail_for_a_listing_no_longer_online_starts_no_analysis(willhaben, check):
+def test_a_willhaben_mail_for_a_listing_no_longer_online(willhaben, check):
     willhaben[BY_CODE] = (404, b"gone")
 
     check(willhaben_copy(code="1234567890", date=NOW - dt.timedelta(days=1)))
@@ -193,19 +193,10 @@ def test_a_willhaben_mail_for_a_listing_no_longer_online_starts_no_analysis(will
     assert not new.analyses.exists()
 
 
-def test_an_old_mail_creates_the_house_without_an_analysis(online, check, settings):
+def test_an_old_mail_creates_the_house_from_its_listing(online, check, settings):
     check(willhaben_copy(code="1234567890", date=NOW - dt.timedelta(days=15)))
 
     assert House.objects.get().listings.get().latest_snapshot is not None
-    assert not Analysis.objects.exists()
-
-
-def test_the_age_limit_for_analyses_is_a_setting(online, check, settings):
-    settings.MAIL_ANALYSIS_MAX_AGE_DAYS = 30
-
-    check(willhaben_copy(code="1234567890", date=NOW - dt.timedelta(days=15)))
-
-    assert Analysis.objects.count() == 1
 
 
 # S3: the status follows the mails

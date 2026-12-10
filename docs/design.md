@@ -118,9 +118,10 @@ a suggestion (if any) is offered and assigned with one click.
 * Each assigned mail records how: willhaben code, reply, title, makler, by hand
   (who), or "new house from this mail". **Not this house** sends a mail back
   to the inbox and excludes it from automatic matching.
-* A house created from a mail gets an automatic analysis only when its listing
-  is online and the mail is at most `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` old
-  (default 14): a backlog of old inquiries must not start a pile of paid
+* A new house, from a mail or a link, gets no analysis by itself: the first one
+  starts when the makler's documents arrive, or when you press "Analyse". A ✦
+  document in a mail older than `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` (default
+  14) starts none, so a backlog of old inquiries does not start a pile of paid
   analyses.
 
 A new house is created only from a mail containing a willhaben listing ID (the
@@ -222,9 +223,10 @@ price; the full history is on the house page and in the timeline.
   opening to the details), and the Documents panel notes a document that is
   cut or skipped. A new ✦ document starts an automatic analysis; other new
   mails only show "New since this analysis: …".
-* Runs in the scheduler, never in a web request: automatically when the
-  listing brings new data (at most one automatic analysis per house and day,
-  for cost), and on demand ("Analyse again"). The house page shows progress
+* Runs in the scheduler, never in a web request: automatically only when a ✦
+  document arrives (at most one automatic analysis per house and day, for
+  cost), and on demand ("Analyse again"). A changed listing only shows "New
+  since this analysis: listing changed". The house page shows progress
   and updates itself (HTMX polling every 3 s). A failure is shown with its
   reason and can be retried.
 * Every version is kept with its inputs, model, tokens and cost (USD, at the

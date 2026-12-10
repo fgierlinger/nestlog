@@ -50,7 +50,7 @@ IMAP_TLS_VERIFY = (env("IMAP_TLS_VERIFY", "") or "true").lower() != "false"
 IMAP_TLS_FINGERPRINT = env("IMAP_TLS_FINGERPRINT", "")
 # Our own inquiry addresses: mails from them are ours (sent), the rest received.
 INQUIRY_ADDRESSES = env_list("INQUIRY_ADDRESSES")
-# Houses created from a mail older than this get no automatic analysis (cost).
+# Documents in a mail older than this start no automatic analysis (cost).
 MAIL_ANALYSIS_MAX_AGE_DAYS = int(env("MAIL_ANALYSIS_MAX_AGE_DAYS", "") or 14)
 
 # LLM analysis. Without an API key, nestlog works but makes no analyses.

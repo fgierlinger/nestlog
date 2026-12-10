@@ -80,7 +80,7 @@ read.
 | `NESTLOG_IMAP_USER`, `NESTLOG_IMAP_PASSWORD`, `NESTLOG_IMAP_FOLDER` | Sign-in (an app password where possible) and the folder to read |
 | `NESTLOG_IMAP_TLS_VERIFY`, `NESTLOG_IMAP_TLS_FINGERPRINT` | For a self-signed certificate (Proton Mail Bridge): accept any, or exactly this one |
 | `NESTLOG_INQUIRY_ADDRESSES` | Your inquiry addresses, comma-separated; mails from them count as sent |
-| `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` | Houses created from mails older than this (days, default 14) get no automatic analysis |
+| `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` | Documents in mails older than this (days, default 14) start no analysis |
 | `NESTLOG_LLM_PROVIDER` | `anthropic` (default; the only provider so far) |
 | `NESTLOG_LLM_API_KEY` | API key for that provider; without it, no analyses |
 | `NESTLOG_LLM_MODEL` | Model, default `claude-opus-5-5`; also `claude-sonnet-5-5` or `claude-haiku-5-5` |
@@ -119,11 +119,10 @@ providers.
 
 ## LLM analysis and privacy
 
-The scheduler runs analyses: automatically when a house's listing brings new
-data or a new exposé, floor plan or energy certificate arrives (at most once
-per house and day; not for houses from mails older than
-`NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS`), and whenever someone presses "Analyse
-again". Each house shows what its analyses cost; prices are kept in the code
+The scheduler runs analyses: automatically when a new exposé, floor plan or
+energy certificate arrives (at most once per house and day; not from mails
+older than `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS`), and whenever someone presses
+"Analyse". New houses and changed listings start none by themselves. Each house shows what its analyses cost; prices are kept in the code
 (`nestlog/core/pricing.py`) and each analysis stores its cost at the time.
 
 What is sent to the provider: the listing (text and photos), the facts, notes

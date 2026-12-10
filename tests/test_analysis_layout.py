@@ -13,6 +13,7 @@ pytestmark = pytest.mark.django_db
 def page(alex, listing, analyst):  # noqa: F811
     url = watched_house(alex)
     check_listings(DAY1)
+    alex.post(f"{url}analyse/")
     run_pending_analyses()
     return alex.get(url).text
 
