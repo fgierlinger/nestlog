@@ -43,8 +43,8 @@ check, so creating a house also pulls in the other mails about it.
   other), which you can correct on the house's edit page. Kinds marked ✦ are
   read by the analysis; "Other" is not. Pictures in the mail body (logos,
   signatures) are skipped. You can also upload PDFs and images by hand.
-* A house created from a mail gets an automatic LLM analysis only when its
-  listing is online and the mail is at most
+* A house created from a mail gets no LLM analysis by itself. The makler's
+  exposé, floor plan or energy certificate starts one, when its mail is at most
   `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` old (default 14), so a backlog of old
   inquiries does not start a pile of paid analyses. "Analyse" on the house
   always works.
@@ -95,7 +95,7 @@ Set these in the stack's `.env` (in Dockge: the environment of the stack).
 | `NESTLOG_IMAP_TLS_VERIFY` | `false` accepts any certificate. Only for a server on a private network, e.g. Bridge in the same stack |
 | `NESTLOG_IMAP_TLS_FINGERPRINT` | Instead of `TLS_VERIFY=false`: accept exactly this certificate, `sha256:AB:CD:…` |
 | `NESTLOG_INQUIRY_ADDRESSES` | Your inquiry addresses, comma-separated. Mails from them are shown as sent |
-| `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` | Houses created from older mails get no automatic analysis; default 14 |
+| `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` | Documents in older mails start no analysis; default 14 |
 
 ### Certificates
 

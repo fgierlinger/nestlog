@@ -290,7 +290,7 @@ class Analysis(models.Model):
         FAILED = "failed", "Failed"
 
     class Trigger(models.TextChoices):
-        AUTO = "auto", "New listing data"
+        AUTO = "auto", "Automatic"
         MANUAL = "manual", "Requested"
 
     house = models.ForeignKey(House, on_delete=models.CASCADE, related_name="analyses")

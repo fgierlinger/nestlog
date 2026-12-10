@@ -42,7 +42,7 @@ def match(mail: Mail, now: dt.datetime) -> House | None:
     if found:
         house = intake.known_house(found[1])
         if house is None:
-            house = intake.house_for_mail(mail, timezone.localdate(now), analyse=_recent(mail, now))
+            house = intake.house_for_mail(mail, timezone.localdate(now))
         return assign(mail, house, Mail.Match.CODE)
     for how, rule in [
         (Mail.Match.REPLY, _by_reply),

@@ -53,7 +53,6 @@ def house_from_listing(
     listing_id: str,
     today,
     status=House.Status.WATCHING,
-    analyse=True,
     user=None,
     origin=House.Origin.WILLHABEN,
 ) -> House:
@@ -62,7 +61,7 @@ def house_from_listing(
         title=title_from_url(url), status=status, created_by=user, origin=origin
     )
     listing = house.listings.create(url=url, willhaben_id=listing_id)
-    update_from_listing(listing, today, analyse=analyse)
+    update_from_listing(listing, today)
     snapshot = listing.latest_snapshot
     if snapshot and snapshot.title:
         house.title = snapshot.title[:TITLE_LENGTH]
@@ -70,7 +69,7 @@ def house_from_listing(
     return house
 
 
-def house_for_mail(mail, today, analyse=True, user=None) -> House:
+def house_for_mail(mail, today, user=None) -> House:
     """A new house for a mail: from its willhaben listing if it names one, else from the mail.
 
     A listing that cannot be read (offline, sold) still gives a house, with what the
@@ -88,7 +87,6 @@ def house_for_mail(mail, today, analyse=True, user=None) -> House:
         *found,
         today,
         status=House.Status.INQUIRED,
-        analyse=analyse,
         user=user,
         origin=House.Origin.MAIL,
     )

@@ -167,7 +167,7 @@ def test_a_billed_failure_counts_in_the_cost(alex, houses):
     assert "This month: $0,78 · 1 analysis + 1 failed" in page
     assert "Haus Zwei 0 $0,56" in text_between(page, 'id="per-house"', "</table>")
     row = text_between(page, 'id="analyses"', "</table>")
-    assert "Haus Zwei failed Opus 5.5 New listing data 60.000 / 16.000 $0,56" in row
+    assert "Haus Zwei failed Opus 5.5 Automatic 60.000 / 16.000 $0,56" in row
 
 
 # Numbers in Admin: thousands with a dot, decimals with a comma, dollars too

@@ -12,6 +12,7 @@ pytestmark = pytest.mark.django_db
 def house(alex, listing):  # noqa: F811
     url = watched_house(alex)
     check_listings(DAY1)
+    alex.post(f"{url}analyse/")
     return url
 
 
