@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.26.0 (2026-12-10)
+
+### Feat
+
+- start analyses by themselves only when the makler's documents arrive (#40)
+
 ## v0.25.1 (2026-12-09)
 
 ### Fix
