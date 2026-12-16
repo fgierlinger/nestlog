@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.29.0 (2026-12-16)
+
+### Feat
+
+- choose which pages of a PDF the analysis reads (#45)
+
 ## v0.28.0 (2026-12-16)
 
 ### Feat
