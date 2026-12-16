@@ -7,13 +7,17 @@ import re
 import time
 import uuid
 
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import transaction
+from django.db.models import OuterRef, Subquery
 from django.utils import timezone
 from PIL import Image, UnidentifiedImageError
 
-from nestlog.core import edikte
-from nestlog.core.models import Auction, EdictRead
+from nestlog.core import edikte, pricing
+from nestlog.core.analysis import CRITERIA, analyses_enabled
+from nestlog.core.llm import AnalysisError, AuctionJudge
+from nestlog.core.models import Auction, AuctionCheck, EdictRead, SearchProfile
 
 log = logging.getLogger(__name__)
 
@@ -44,9 +48,106 @@ def check_auctions(today: dt.date) -> None:
         Auction.objects.filter(edicts__edict_id__in=ids).update(listed=True)
 
 
-def upcoming():
-    """The auctions in the tab: still listed and not yet held, soonest first."""
-    return Auction.objects.filter(listed=True, auction_at__gte=timezone.now())
+def upcoming() -> list[Auction]:
+    """The auctions in the tab: still listed and not yet held, soonest first, each with its
+    newest verdict (`verdict`, `verdict_reason`) and whether it is `over_budget`."""
+    newest = AuctionCheck.objects.filter(auction=OuterRef("pk"), error="").order_by("-at", "-id")
+    found = Auction.objects.filter(listed=True, auction_at__gte=timezone.now()).annotate(
+        verdict=Subquery(newest.values("verdict")[:1]),
+        verdict_reason=Subquery(newest.values("verdict_reason")[:1]),
+    )
+    max_price = SearchProfile.load().max_price
+    found = list(found)
+    for auction in found:
+        auction.over_budget = bool(
+            max_price and auction.minimum_bid and auction.minimum_bid > max_price
+        )
+    return found
+
+
+def suitable(auction_list) -> list:
+    """Within budget and not judged unfit; one not checked yet counts as suitable."""
+    return [a for a in auction_list if not a.over_budget and a.verdict != "-"]
+
+
+def get_judge() -> AuctionJudge:
+    return AuctionJudge(settings.LLM_API_KEY)
+
+
+def judge_auctions(limit: int = 20) -> None:
+    """Give a verdict to upcoming auctions within budget that have none for the current
+    criteria. A failed check is tried again a day later. Called by the scheduler."""
+    if not analyses_enabled():
+        return
+    profile = SearchProfile.load()
+    retry_before = timezone.now() - dt.timedelta(days=1)
+    due = [
+        auction
+        for auction in upcoming()
+        if not auction.over_budget and _due(auction, profile, retry_before)
+    ]
+    for auction in due[:limit]:
+        _judge(auction, profile)
+
+
+def _due(auction, profile, retry_before) -> bool:
+    latest = auction.checks.first()
+    if latest is None:
+        return True
+    if latest.error:
+        return latest.at < retry_before
+    return latest.criteria_as_of != profile.changed_at
+
+
+def _judge(auction: Auction, profile: SearchProfile) -> None:
+    check = AuctionCheck(auction=auction, criteria_as_of=profile.changed_at)
+    judge = get_judge()
+    try:
+        reply = judge.judge(judge_input(auction, profile))
+    except AnalysisError as error:
+        check.error, check.model = str(error), error.model or judge.model
+        _bill(check, error.usage)
+    else:
+        check.model = reply.model
+        check.verdict = reply.data.get("verdict", "")
+        check.verdict_reason = reply.data.get("verdict_reason", "")
+        _bill(check, reply.usage)
+    check.save()
+
+
+def _bill(check: AuctionCheck, usage: dict) -> None:
+    check.input_tokens = usage.get("input_tokens", 0)
+    check.output_tokens = usage.get("output_tokens", 0)
+    check.cost_usd = pricing.cost_usd(check.model, usage) if usage else None
+
+
+def judge_input(auction: Auction, profile: SearchProfile) -> str:
+    criteria = [(label, getattr(profile, name)) for name, label in CRITERIA]
+    edict = [
+        ("Title", auction.title),
+        ("Category", auction.category),
+        ("Address", auction.address),
+        ("Auction", f"{timezone.localtime(auction.auction_at):%d.%m.%Y}"),
+        ("Living area (m²)", auction.living_area),
+        ("Plot (m²)", auction.plot_area),
+        ("Schätzwert", _eur(auction.estimate)),
+        ("Geringstes Gebot", _eur(auction.minimum_bid)),
+    ]
+    parts = [
+        "## Search criteria\n" + _lines(criteria),
+        "## The auction\n" + _lines(edict),
+    ]
+    if auction.description:
+        parts.append("## Description from the edict\n" + auction.description)
+    return "\n\n".join(parts)
+
+
+def _lines(pairs) -> str:
+    return "\n".join(f"- {label}: {value}" for label, value in pairs if value not in (None, ""))
+
+
+def _eur(value) -> str:
+    return f"€ {value:,}".replace(",", ".") if value is not None else ""
 
 
 def _read(row: edikte.SearchRow) -> None:

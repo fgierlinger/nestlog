@@ -676,3 +676,24 @@ class EdictRead(models.Model):
 
     def __str__(self):
         return f"{self.kind} {self.edict_id}"
+
+
+class AuctionCheck(models.Model):
+    """A cheap LLM verdict on an auction against the search criteria. The newest counts."""
+
+    auction = models.ForeignKey(Auction, on_delete=models.CASCADE, related_name="checks")
+    at = models.DateTimeField(auto_now_add=True)
+    criteria_as_of = models.DateTimeField(null=True, blank=True)
+    model = models.CharField(max_length=100, blank=True)
+    verdict = models.CharField(max_length=1, blank=True)
+    verdict_reason = models.TextField(blank=True)
+    input_tokens = models.PositiveIntegerField(default=0)
+    output_tokens = models.PositiveIntegerField(default=0)
+    cost_usd = models.DecimalField(max_digits=10, decimal_places=4, null=True, blank=True)
+    error = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-at", "-id"]
+
+    def __str__(self):
+        return f"{self.auction}: {self.verdict or self.error}"

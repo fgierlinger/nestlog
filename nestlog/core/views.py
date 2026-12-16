@@ -39,6 +39,7 @@ from nestlog.core.listings import willhaben_listing_id
 from nestlog.core.models import (
     Analysis,
     Auction,
+    AuctionCheck,
     Document,
     Entry,
     EntryPhoto,
@@ -586,7 +587,11 @@ def activity_page(request):
 
 @login_required
 def auctions_page(request):
-    return render(request, "nestlog/auctions.html", {"auctions": auctions.upcoming()})
+    everything = auctions.upcoming()
+    show = "all" if request.GET.get("show") == "all" else ""
+    shown = everything if show else auctions.suitable(everything)
+    context = {"auctions": shown, "show": show, "total": len(everything)}
+    return render(request, "nestlog/auctions.html", context)
 
 
 @login_required
@@ -628,6 +633,9 @@ def manage(request):
         "per_month": per_month,
         "per_house": per_house,
         "analyses": Analysis.objects.select_related("house")[:200],
+        "auction_checks": _auction_checks(now),
+        "auction_job": JobRun.objects.filter(name="check_auctions").first(),
+        "auctions_upcoming": len(auctions.upcoming()),
         "scheduler": health.scheduler(),
         "snapshot": backup.status(),
         "storage": backup.storage(),
@@ -645,6 +653,15 @@ def manage(request):
         "mail_unassigned": Mail.objects.filter(house=None).count(),
     }
     return render(request, "nestlog/manage.html", context)
+
+
+def _auction_checks(now) -> dict:
+    billed = AuctionCheck.objects.filter(Q(error="") | Q(cost_usd__gt=0))
+    counts = {"count": Count("id"), "cost": Sum("cost_usd")}
+    return {
+        "this_month": billed.filter(at__year=now.year, at__month=now.month).aggregate(**counts),
+        "overall": billed.aggregate(**counts),
+    }
 
 
 def healthz(request):

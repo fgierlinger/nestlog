@@ -221,6 +221,19 @@ price; the full history is on the house page and in the timeline.
   first. An auction is not a House until the couple decide to watch it.
 * The object label becomes the title unless it only names the case
   ("Exekutionssache …", "Objekt 1"); then category and town do.
+* Which auctions suit the couple:
+  1. Price rule, free: an auction whose Geringstes Gebot is above the maximum
+     price is not suitable and never goes to the LLM. Without prices the rule
+     is skipped.
+  2. A first verdict from Claude Haiku 5.5 (+ / ~ / − and one sentence),
+     whatever model the analyses use. It reads the search criteria and the
+     edict's text and numbers, not its files: about $0.0004 an auction. Up to
+     20 auctions per scheduler round; a failed check is tried again a day later.
+  3. When the criteria change, auctions nobody has decided on are judged again.
+* **Suitable** (the tab's default) shows auctions within budget whose verdict
+  is not −, including those not checked yet; **All** shows every upcoming
+  auction with the reason it does not fit. The tab counts the suitable ones.
+  Admin shows what the checks cost, apart from the analyses.
 
 ## LLM analysis
 
@@ -313,8 +326,8 @@ estimate       = land value + building value      (shown as a range of ±8 %)
    snapshot, mail, the scheduler, land prices) sit on top. In the houses list,
    a dot marks each house with something new to you since you last opened it.
 3. **Auctions**: upcoming court auctions from the Ediktsdatei, soonest first,
-   with photo, auction date, place, category, Schätzwert, Geringstes Gebot,
-   areas and a link to the edict.
+   with photo, verdict and reason, auction date, place, category, Schätzwert,
+   Geringstes Gebot, areas and a link to the edict; Suitable or All.
 4. **House detail**: summary, verdict, valuation, key facts, Maps link, price
    history, timeline, documents and links, status and votes.
 5. **Unassigned inbox.**

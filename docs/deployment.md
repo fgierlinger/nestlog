@@ -62,6 +62,7 @@ The scheduler runs the background jobs:
 | Land prices: downloads Statistik Austria's building plot prices (one small request a day for next year's file; the full file once a year) | daily at 05:00 |
 | Database snapshot: a consistent copy of the database for your backup, the last 14 kept ([backup.md](backup.md)) | daily at 03:00 |
 | Analyses: runs waiting LLM analyses | every minute |
+| Auction checks: a first verdict from Claude Haiku for up to 20 upcoming auctions within budget that have none for the current criteria | every minute |
 
 A job that missed its time (container stopped) runs once as soon as the
 scheduler is back. Its log shows each run and every listing that could not be

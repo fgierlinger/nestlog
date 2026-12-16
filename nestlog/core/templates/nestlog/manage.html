@@ -15,6 +15,7 @@
   <p class="notice warn">Scheduler: never seen. Without it there is no daily listing check and no analyses; add the scheduler service to the stack (see the deployment guide).</p>
   {% endif %}
   <p>Land prices: {% if land_prices %}Statistik Austria {{ land_prices.year }}, {{ land_prices.count }} entries{% if land_price_import %} · imported {{ land_price_import.at|date:"d.m.Y" }}{% endif %}{% else %}not loaded yet (the scheduler downloads them){% endif %}{% if land_price_check %} · last check {{ land_price_check.last_success|date:"d.m.Y H:i" }}{% endif %}{% if land_price_error %} · <span class="warn-text">{{ land_price_error.year }} {{ land_price_error.error }}</span>{% endif %}</p>
+  <p>Auctions: {% if auction_job %}last check {{ auction_job.last_success|date:"d.m.Y H:i" }} · {{ auctions_upcoming }} upcoming{% else %}not checked yet (daily at 06:30){% endif %}</p>
   <p>Storage: {% if storage.low %}<span class="bad-text">{% endif %}{{ storage.free|filesize }} free of {{ storage.total|filesize }}{% if storage.low %} – little space left; nestlog stores every mail, document and photo here</span>{% endif %} · nestlog uses {{ storage.used|filesize }}</p>
   <p>Database snapshot: {% if snapshot.last %}{{ snapshot.last|date:"d.m.Y H:i" }} · {{ snapshot.kept }} kept{% else %}none yet{% endif %}{% if snapshot.late %} · <span class="warn-text">the nightly snapshot at 03:00 is missing; your host backup needs it (see docs/backup.md)</span>{% endif %}</p>
   <p>Mail: {% if not mail_enabled %}not set up (see docs/mail.md){% else %}{% if mailbox.last_check %}last check {{ mailbox.last_check|date:"d.m.Y H:i" }}{% else %}not checked yet{% endif %} · {{ mail_count }} mail{{ mail_count|pluralize }} · {{ mail_unassigned }} unassigned{% if mailbox.error %} · <span class="warn-text">{{ mailbox.error }}</span>{% endif %}{% endif %}</p>
@@ -26,6 +27,7 @@
     <p>This month: {{ this_month.cost|usd0 }} · {{ this_month.count }} analys{{ this_month.count|pluralize:"is,es" }}{% if this_month.failed %} + {{ this_month.failed }} failed{% endif %}</p>
     <p>Overall: {{ overall.cost|usd0 }} · {{ overall.count }} analys{{ overall.count|pluralize:"is,es" }}{% if overall.failed %} + {{ overall.failed }} failed{% endif %}</p>
   </div>
+  <p>Auction checks: this month {{ auction_checks.this_month.cost|usd0 }} · {{ auction_checks.this_month.count }} check{{ auction_checks.this_month.count|pluralize }} <span class="sep">·</span> overall {{ auction_checks.overall.cost|usd0 }} · {{ auction_checks.overall.count }} check{{ auction_checks.overall.count|pluralize }}</p>
   <p class="small muted">In US dollars, as the provider bills them, at the prices of the time. A failed analysis counts only when the provider billed it, for example when the answer was cut off.</p>
 </section>
 

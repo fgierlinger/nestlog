@@ -4,14 +4,14 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 
-from nestlog.core import activity, problems
+from nestlog.core import activity, auctions, problems
 from nestlog.core.models import House, Mail
 
 
 def inbox(request):
-    """The counts in the nav: unassigned mails, and what is new in Activity.
+    """The counts in the nav: unassigned mails, what is new in Activity, suitable auctions.
 
-    Activity's are worked out only when a page shows the nav (templates call them).
+    All but the inbox's are worked out only when a page shows the nav (templates call them).
     """
     if not request.user.is_authenticated:
         return {}
@@ -19,6 +19,7 @@ def inbox(request):
         "inbox_count": Mail.objects.filter(house=None).count(),
         "activity_count": cache(lambda: activity.unread(request.user)),
         "activity_warn": cache(lambda: bool(problems.current())),
+        "auction_count": cache(lambda: len(auctions.suitable(auctions.upcoming()))),
     }
 
 

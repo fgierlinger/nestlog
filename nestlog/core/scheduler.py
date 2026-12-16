@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from nestlog.core import backup
 from nestlog.core.analysis import run_pending_analyses
-from nestlog.core.auctions import check_auctions
+from nestlog.core.auctions import check_auctions, judge_auctions
 from nestlog.core.land_prices import update_land_prices
 from nestlog.core.listing_check import check_listings
 from nestlog.core.mail import check_mail_if_due
@@ -62,9 +62,14 @@ def _last_due(local: dt.datetime, at: dt.time) -> dt.datetime:
 
 
 def tick(now: dt.datetime) -> None:
-    """One round of the scheduler: daily jobs, the mail check, waiting analyses."""
+    """One round of the scheduler: daily jobs, the mail check, waiting analyses and
+    auction checks."""
     run_due_jobs(now)
-    steps = [("Mail check", lambda: check_mail_if_due(now)), ("Analyses", run_pending_analyses)]
+    steps = [
+        ("Mail check", lambda: check_mail_if_due(now)),
+        ("Analyses", run_pending_analyses),
+        ("Auction checks", judge_auctions),
+    ]
     for name, step in steps:
         try:
             step()
