@@ -205,6 +205,55 @@ Viewed → Shortlisted → Offer made → Bought**, and **Rejected** from any st
 The house list shows the original price struck through next to the current
 price; the full history is on the house page and in the timeline.
 
+## Court auctions
+
+* Daily at 06:30 nestlog reads the Ediktsdatei's search for upcoming court
+  auctions (Zwangsversteigerungen) of houses and flats in all of Austria: Ein-,
+  Zwei- and Mehrfamilienhaus, Reihenhaus, Hausanteil and the flat categories.
+* Only edicts that announce an auction still to come are read: "Versteigerung"
+  and "Verschiebung" (postponed, with the new date). Each edict's page is read
+  once, with a pause between pages.
+* An Auction is one land register entry (KG and EZ, plus BLNr for a flat): a
+  postponement updates the auction it belongs to instead of adding one.
+* The first photo is downloaded and scaled to 1600 px; the other files stay on
+  the court's site until the couple watch the auction.
+* The Auctions tab shows the auctions still listed and not yet held, soonest
+  first. An auction is not a House until the couple decide to watch it.
+* The object label becomes the title unless it only names the case
+  ("Exekutionssache …", "Objekt 1"); then category and town do.
+* Which auctions suit the couple:
+  1. Price rule, free: an auction whose Geringstes Gebot is above the maximum
+     price is not suitable and never goes to the LLM. Without prices the rule
+     is skipped.
+  2. A first verdict from Claude Haiku 5.5 (+ / ~ / − and one sentence),
+     whatever model the analyses use. It reads the search criteria and the
+     edict's text and numbers, not its files: about $0.0004 an auction. Up to
+     20 auctions per scheduler round; a failed check is tried again a day later.
+  3. When the criteria change, auctions nobody has decided on are judged again.
+* **Suitable** (the tab's default) shows auctions within budget whose verdict
+  is not −, including those not checked yet; **All** shows every upcoming
+  auction with the reason it does not fit. The tab counts the suitable ones.
+  Admin shows what the checks cost, apart from the analyses.
+* Each auction has two buttons, shared between the two of you:
+  * **Watch** makes a House (status Watching, origin "from an auction") with
+    the title, exact address, areas, the first photo and the Schätzwert as its
+    price; the house page shows the auction date, Geringstes Gebot, court and
+    case. The scheduler then downloads the edict's files to the house
+    (Langgutachten as *Valuation report*, read by the analysis like an exposé;
+    floor plans; site plans and other files as *Other*) and asks for an
+    automatic analysis, which also gets the auction's data. A file that cannot
+    be read is tried again in the next round.
+  * **Not for us** sets the auction aside; it can be undone under the
+    *Not for us* filter.
+  Both show in Activity with who decided; decided auctions leave Suitable and
+  its count and are not judged again.
+* A watched auction is followed. Its edict's page is read again daily while
+  it is listed, and edicts at its address are read when they appear. A new
+  date (a Verschiebung), a corrected edict, a sale (Zuschlag, with the
+  Meistbot), a called-off auction (Entfall des Termins), or the auction
+  disappearing without a word shows in the house's timeline and in Activity,
+  from "Ediktsdatei". Auctions nobody watches change silently.
+
 ## LLM analysis
 
 * Provider behind a small interface; Anthropic (Claude Opus 5.5 by default,
@@ -295,12 +344,16 @@ estimate       = land value + building value      (shown as a range of ±8 %)
    tab; your own actions never are. Admin's warnings (storage, the nightly
    snapshot, mail, the scheduler, land prices) sit on top. In the houses list,
    a dot marks each house with something new to you since you last opened it.
-3. **House detail**: summary, verdict, valuation, key facts, Maps link, price
+3. **Auctions**: upcoming court auctions from the Ediktsdatei, soonest first,
+   with photo, verdict and reason, auction date, place, category, Schätzwert,
+   Geringstes Gebot, areas and a link to the edict; Suitable, All or Not for
+   us; Watch or Not for us on each.
+4. **House detail**: summary, verdict, valuation, key facts, Maps link, price
    history, timeline, documents and links, status and votes.
-4. **Unassigned inbox.**
-5. **Add house**: paste a willhaben link, or enter by hand.
-6. **Quick entry**: call, viewing or note, one-handed on a phone, with photos.
-7. **Search criteria**: one shared set for the household; either person can
+5. **Unassigned inbox.**
+6. **Add house**: paste a willhaben link, or enter by hand.
+7. **Quick entry**: call, viewing or note, one-handed on a phone, with photos.
+8. **Search criteria**: one shared set for the household; either person can
    change it and the change applies to both.
 
 ## Backup

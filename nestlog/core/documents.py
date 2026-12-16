@@ -109,7 +109,7 @@ def for_house(house) -> list[Document]:
 # What the analysis reads (cost): ✦ kinds only, each cut to its first pages, all within a total.
 PAGES_PER_DOCUMENT = 15
 PAGES_IN_ALL = 40
-READING_ORDER = [Kind.EXPOSE, Kind.FLOOR_PLAN, Kind.ENERGY_CERTIFICATE]
+READING_ORDER = [Kind.EXPOSE, Kind.VALUATION_REPORT, Kind.FLOOR_PLAN, Kind.ENERGY_CERTIFICATE]
 
 
 @dataclass
@@ -131,7 +131,8 @@ class Reading:
 
 
 def reading_plan(house) -> list[Reading]:
-    """The ✦ documents in reading order (exposé, floor plans, energy certificates)."""
+    """The ✦ documents in reading order (exposé, Gutachten, floor plans, energy
+    certificates)."""
     starred = [d for d in for_house(house) if d.read_by_analysis]
     starred.sort(key=lambda d: (READING_ORDER.index(d.kind), d.added_at, d.pk))
     left, plan = PAGES_IN_ALL, []

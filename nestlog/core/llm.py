@@ -104,9 +104,10 @@ SYSTEM = """\
 You help a couple who are looking for a house to buy in Austria. You receive what is \
 known about one house: the listing (text and photos, which may include floor plans and \
 the energy certificate), documents from the makler (exposé, floor plans, energy \
-certificate; long ones only in part), the mails with the makler, facts and notes the \
-couple entered, their own notes from calls and viewings with their photos (these come \
-first among the images and often show what the listing photos leave out: weigh them \
+certificate; long ones only in part) or, for a court auction, the court expert's \
+valuation report (Gutachten) with the auction's data, the mails with the makler, facts \
+and notes the couple entered, their own notes from calls and viewings with their photos \
+(these come first among the images and often show what the listing photos leave out: weigh them \
 accordingly), the price history, and their search criteria.
 
 Write every text field in the same language as the listing (usually German).
@@ -275,3 +276,73 @@ def _usage(usage) -> dict:
         "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", 0) or 0,
         "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", 0) or 0,
     }
+
+
+# A first look at a court auction: is it worth a closer look? Cheap on purpose.
+AUCTION_MODEL = "claude-haiku-5-5"
+AUCTION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "verdict": {"type": "string", "enum": ["+", "~", "-"]},
+        "verdict_reason": {"type": "string"},
+    },
+    "required": ["verdict", "verdict_reason"],
+    "additionalProperties": False,
+}
+AUCTION_SYSTEM = """\
+You help a couple who are looking for a house to buy in Austria. You receive their search \
+criteria and one upcoming court auction (Zwangsversteigerung) from the Ediktsdatei: what \
+the court's edict says about the property, with the Schätzwert (the court expert's \
+valuation) and the Geringstes Gebot (the lowest bid the court accepts; usually half the \
+Schätzwert, and the final price often ends up well above it).
+
+Decide whether the couple should take a closer look:
+- verdict: "+" if it fits the criteria well, "~" if it is mixed or too much is unknown, \
+"-" if it clearly does not fit (wrong region, wrong kind of property, a deal-breaker, or \
+even the Geringstes Gebot is beyond their budget). Judge the region from the postcode \
+and town.
+- verdict_reason: one short sentence in German that names the deciding point.
+
+Base everything on the information given; the edict is often brief.
+"""
+
+
+class AuctionJudge:
+    """Gives a court auction a first verdict against the search criteria."""
+
+    def __init__(self, api_key: str, model: str = AUCTION_MODEL):
+        self.client = anthropic.Anthropic(api_key=api_key)
+        self.model = model
+
+    def judge(self, text: str) -> AnalystReply:
+        try:
+            response = self.client.messages.create(
+                model=self.model,
+                max_tokens=1024,
+                system=AUCTION_SYSTEM,
+                output_config={"format": {"type": "json_schema", "schema": AUCTION_SCHEMA}},
+                messages=[{"role": "user", "content": text}],
+            )
+        except anthropic.AuthenticationError as error:
+            raise AnalysisError("The API key was not accepted.") from error
+        except anthropic.RateLimitError as error:
+            raise AnalysisError("Rate limited by the provider; try again later.") from error
+        except anthropic.APIStatusError as error:
+            raise AnalysisError(
+                f"The provider answered with an error ({error.status_code})."
+            ) from error
+        except anthropic.APIConnectionError as error:
+            raise AnalysisError("Could not reach the provider.") from error
+        model, usage = response.model, _usage(response.usage)
+        if response.stop_reason != "end_turn":
+            raise AnalysisError(
+                f"The answer stopped early ({response.stop_reason}).", model=model, usage=usage
+            )
+        text = next((b.text for b in response.content if b.type == "text"), "")
+        try:
+            data = json.loads(text)
+        except ValueError as error:
+            raise AnalysisError(
+                "The answer was not valid JSON.", model=model, usage=usage
+            ) from error
+        return AnalystReply(data=data, model=model, usage=usage)

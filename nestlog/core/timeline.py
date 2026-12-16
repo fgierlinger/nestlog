@@ -9,7 +9,16 @@ from email.utils import getaddresses
 
 from django.utils import timezone
 
-from nestlog.core.models import Analysis, House, Listing, Mail, PricePoint, StatusChange, Vote
+from nestlog.core.models import (
+    Analysis,
+    AuctionNews,
+    House,
+    Listing,
+    Mail,
+    PricePoint,
+    StatusChange,
+    Vote,
+)
 from nestlog.core.models import Entry as Logged
 
 GROUPS = {
@@ -24,7 +33,7 @@ VERDICTS = {"+": "fits", "~": "mixed", "-": "does not fit"}
 
 @dataclass
 class Entry:
-    kind: str  # mail, status, vote, price, entry, added, analysis, offline
+    kind: str  # mail, status, vote, price, entry, added, analysis, offline, auction, set_aside
     group: str  # a key of GROUPS
     at: dt.datetime
     title: str
@@ -60,6 +69,7 @@ def collect(scope: dict) -> list[Entry]:
         *_entries(scope),
         *_analyses(scope),
         *_offline(scope),
+        *_auction_news(scope),
     ]
     for entry in found:
         entry.house = houses.get(entry.house_id)
@@ -86,7 +96,7 @@ def _event(source, **fields) -> Entry:
 def _added(houses):
     for house in houses.values():
         title = "House added"
-        if house.origin in (House.Origin.WILLHABEN, House.Origin.MAIL):
+        if house.origin in (House.Origin.WILLHABEN, House.Origin.MAIL, House.Origin.AUCTION):
             title += f" {house.get_origin_display()}"
         yield Entry(
             kind="added",
@@ -236,6 +246,33 @@ def _offline(scope):
             at=listing.offline_noticed_at or _noon(listing.offline_since),
             title="Listing offline",
             who=str(listing) if not listing.willhaben_id else "willhaben",
+        )
+
+
+def _auction_news(scope):
+    query = {"auction__house": scope["house"]} if "house" in scope else {}
+    news = AuctionNews.objects.filter(auction__house__isnull=False, **query)
+    for item in news.select_related("auction"):
+        if item.kind == AuctionNews.Kind.MOVED:
+            when = timezone.localtime(item.auction_at)
+            title = f"Auction moved to {when:%d.%m.%Y %H:%M}"
+        elif item.kind == AuctionNews.Kind.SOLD:
+            title = "Auction: sold" + (f" for {_eur(item.sale_price)}" if item.sale_price else "")
+        elif item.kind == AuctionNews.Kind.CALLED_OFF:
+            title = "Auction called off"
+        elif item.kind == AuctionNews.Kind.CORRECTED:
+            title = "Edict corrected"
+        else:
+            title = "Auction no longer listed"
+        yield Entry(
+            kind="auction",
+            group="price",
+            at=item.at,
+            title=title,
+            who="Ediktsdatei",
+            item=item,
+            order=item.pk,
+            house_id=item.auction.house_id,
         )
 
 

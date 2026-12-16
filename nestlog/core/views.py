@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from nestlog.core import (
     activity,
+    auctions,
     backup,
     decisions,
     documents,
@@ -37,6 +38,8 @@ from nestlog.core.forms import (
 from nestlog.core.listings import willhaben_listing_id
 from nestlog.core.models import (
     Analysis,
+    Auction,
+    AuctionCheck,
     Document,
     Entry,
     EntryPhoto,
@@ -583,6 +586,61 @@ def activity_page(request):
 
 
 @login_required
+def auctions_page(request):
+    everything = auctions.upcoming()
+    show = request.GET.get("show", "")
+    dismissed = [a for a in everything if a.decision == Auction.Decision.DISMISS]
+    if show == "all":
+        shown = [a for a in everything if a.decision != Auction.Decision.DISMISS]
+    elif show == "dismissed":
+        shown = dismissed
+    else:
+        show, shown = "", auctions.suitable(everything)
+    context = {
+        "auctions": shown,
+        "show": show,
+        "total": len(everything) - len(dismissed),
+        "dismissed": len(dismissed),
+    }
+    return render(request, "nestlog/auctions.html", context)
+
+
+@login_required
+def watch_auction(request, pk):
+    if request.method != "POST":
+        return redirect("auctions")
+    house = auctions.watch(get_object_or_404(Auction, pk=pk), request.user)
+    return redirect("house", pk=house.pk)
+
+
+@login_required
+def dismiss_auction(request, pk):
+    if request.method == "POST":
+        auctions.dismiss(get_object_or_404(Auction, pk=pk), request.user)
+    return redirect(_back_to_auctions(request))
+
+
+@login_required
+def undo_auction(request, pk):
+    if request.method == "POST":
+        auctions.undo(get_object_or_404(Auction, pk=pk))
+    return redirect(_back_to_auctions(request))
+
+
+def _back_to_auctions(request) -> str:
+    show = request.POST.get("show", "")
+    return reverse("auctions") + (f"?show={show}" if show in ("all", "dismissed") else "")
+
+
+@login_required
+def auction_photo(request, pk):
+    auction = get_object_or_404(Auction, pk=pk)
+    if not auction.photo:
+        raise Http404
+    return _file_response(auction.photo)
+
+
+@login_required
 def manage(request):
     # Done analyses, and failed ones the provider still billed (an answer cut off, say).
     billed = Analysis.objects.filter(Q(state=Analysis.State.DONE) | Q(cost_usd__gt=0))
@@ -613,6 +671,9 @@ def manage(request):
         "per_month": per_month,
         "per_house": per_house,
         "analyses": Analysis.objects.select_related("house")[:200],
+        "auction_checks": _auction_checks(now),
+        "auction_job": JobRun.objects.filter(name="check_auctions").first(),
+        "auctions_upcoming": len(auctions.upcoming()),
         "scheduler": health.scheduler(),
         "snapshot": backup.status(),
         "storage": backup.storage(),
@@ -630,6 +691,15 @@ def manage(request):
         "mail_unassigned": Mail.objects.filter(house=None).count(),
     }
     return render(request, "nestlog/manage.html", context)
+
+
+def _auction_checks(now) -> dict:
+    billed = AuctionCheck.objects.filter(Q(error="") | Q(cost_usd__gt=0))
+    counts = {"count": Count("id"), "cost": Sum("cost_usd")}
+    return {
+        "this_month": billed.filter(at__year=now.year, at__month=now.month).aggregate(**counts),
+        "overall": billed.aggregate(**counts),
+    }
 
 
 def healthz(request):

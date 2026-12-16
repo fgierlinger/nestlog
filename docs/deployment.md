@@ -49,7 +49,7 @@ a house whose analysis waits more than two minutes says that the scheduler has
 not picked it up.
 
 Both services run the same image and share one data volume:
-`db.sqlite3`, `photos/`, `listing-photos/`, `mails/`, `documents/` and
+`db.sqlite3`, `photos/`, `listing-photos/`, `auction-photos/`, `mails/`, `documents/` and
 `backups/`. The web service applies database migrations on start; the
 scheduler waits for them.
 
@@ -58,9 +58,12 @@ The scheduler runs the background jobs:
 | Job | When |
 | --- | --- |
 | Listing check: reads every house's willhaben listing, records price changes, keeps a snapshot with photos when the listing changed, marks offline listings | daily at 06:00 (Europe/Vienna) |
+| Auction check: reads the Ediktsdatei's upcoming court auctions of houses and flats in Austria, each new edict once, about one page every 1.5 seconds; for watched auctions also their own edict and new edicts at their address (sale, new date, cancellation) | daily at 06:30 |
 | Land prices: downloads Statistik Austria's building plot prices (one small request a day for next year's file; the full file once a year) | daily at 05:00 |
 | Database snapshot: a consistent copy of the database for your backup, the last 14 kept ([backup.md](backup.md)) | daily at 03:00 |
 | Analyses: runs waiting LLM analyses | every minute |
+| Files of watched auctions: downloads the Gutachten, plans and other files of an auction you chose to watch, then queues its analysis | every minute |
+| Auction checks: a first verdict from Claude Haiku for up to 20 upcoming auctions within budget that have none for the current criteria | every minute |
 
 A job that missed its time (container stopped) runs once as soon as the
 scheduler is back. Its log shows each run and every listing that could not be
