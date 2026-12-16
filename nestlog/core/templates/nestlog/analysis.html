@@ -1,5 +1,5 @@
 {% load nestlog %}
-<div class="analysis-area" id="analysis-area"{% if analysis.state == 'pending' or analysis.state == 'running' %} hx-get="{% url 'analysis_panel' house.pk %}" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
+<div class="analysis-area" id="analysis-area"{% if fetching_files %} hx-get="{% url 'analysis_panel' house.pk %}?fetching=1" hx-trigger="every 5s" hx-swap="outerHTML"{% elif analysis.state == 'pending' or analysis.state == 'running' %} hx-get="{% url 'analysis_panel' house.pk %}" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
   {% if analysis_done %}
   <section class="panel" id="verdict">
     <div class="panel-head"><h2>Verdict</h2><a class="small" href="{% url 'criteria' %}">against your search criteria</a></div>
@@ -12,7 +12,9 @@
 
   <section class="panel" id="analysis">
     <div class="panel-head"><h2>Analysis</h2>{% if analysis_done %}<span class="small muted">v{{ analysis_done.version }} · {{ analysis_done.finished_at|date:"d.m.Y" }} · {{ analysis_done.model|model_name }} · {{ analysis_done.cost_usd|usd }}</span>{% endif %}</div>
-    {% if analysis.state == 'pending' or analysis.state == 'running' %}<p class="analysing" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Analysis in progress…</p>
+    {% if fetching_files %}<p class="analysing" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Fetching the court's documents (Gutachten, plans)… The analysis starts once they are here.</p>
+    {% if waiting_long %}<p class="notice warn">Waiting for the scheduler, which {% if scheduler %}was last seen {{ scheduler.last_seen|timesince }} ago{% else %}has never been seen{% endif %}. It may still be busy reading the day's edicts; if this stays, see Admin.</p>{% endif %}
+    {% elif analysis.state == 'pending' or analysis.state == 'running' %}<p class="analysing" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Analysis in progress…</p>
     {% if waiting_long %}<p class="notice warn">Waiting for the scheduler, which {% if scheduler %}was last seen {{ scheduler.last_seen|timesince }} ago{% else %}has never been seen{% endif %}. Is the scheduler service running, with the same version as the web app? See Admin.</p>{% endif %}{% endif %}
     {% if analysis.state == 'failed' %}<p class="notice warn" role="status">The last analysis failed: {{ analysis.error }}</p>{% endif %}
     {% if analysis_done %}
@@ -24,12 +26,12 @@
     <div role="tabpanel" id="panel-summary-{{ house.pk }}" aria-labelledby="tab-summary-{{ house.pk }}" class="prose"><p>{{ analysis_done.summary|linebreaksbr }}</p></div>
     <div role="tabpanel" id="panel-questions-{{ house.pk }}" aria-labelledby="tab-questions-{{ house.pk }}" class="prose" hidden><ul>{% for q in analysis_done.questions %}<li>{{ q }}</li>{% empty %}<li class="muted">No questions.</li>{% endfor %}</ul></div>
     <div role="tabpanel" id="panel-advice-{{ house.pk }}" aria-labelledby="tab-advice-{{ house.pk }}" class="prose" hidden><ul>{% for a in analysis_done.advice %}<li>{{ a }}</li>{% empty %}<li class="muted">No advice.</li>{% endfor %}</ul></div>
-    {% elif analysis.state != 'pending' and analysis.state != 'running' %}
+    {% elif not fetching_files and analysis.state != 'pending' and analysis.state != 'running' %}
     <p class="muted small">No analysis yet.</p>
     {% endif %}
     {% if not analyses_enabled %}
     <p class="small muted">Analyses need an API key (NESTLOG_LLM_API_KEY); see the deployment guide.</p>
-    {% elif analysis.state != 'pending' and analysis.state != 'running' %}
+    {% elif not fetching_files and analysis.state != 'pending' and analysis.state != 'running' %}
     <form method="post" action="{% url 'request_analysis' house.pk %}" id="analysis-again">{% csrf_token %}<button class="btn" type="submit">{% if analysis_done %}Analyse again{% else %}Analyse now{% endif %}</button></form>
     {% endif %}
     {% with i=analysis_done.inputs %}{% if read_summary %}
