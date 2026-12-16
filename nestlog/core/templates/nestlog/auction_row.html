@@ -20,6 +20,6 @@
   </div>
   <div class="price">
     {% if auction.estimate is not None %}<span class="label">Schätzwert</span> <span class="now">{{ auction.estimate|eur }}</span>{% endif %}
-    {% if auction.minimum_bid is not None %}<span class="label">Geringstes Gebot {{ auction.minimum_bid|eur }}</span>{% endif %}
+    {% if auction.minimum_bid is not None %}<span class="label">Geringstes Gebot</span> <span class="bid">{{ auction.minimum_bid|eur }}</span>{% endif %}
   </div>
 </article>
