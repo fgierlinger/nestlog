@@ -476,10 +476,12 @@ def _analysis_context(house):
     done = house.analyses.filter(state="done").first()
     profile = SearchProfile.load()
     waiting = latest and latest.state in ("pending", "running")
+    auction = getattr(house, "auction", None)
+    fetching = bool(auction and not auction.files_fetched)  # the court's files are on their way
+    since = auction.decided_at if fetching else latest.created_at if waiting else None
     return {
-        "waiting_long": bool(
-            waiting and timezone.now() - latest.created_at > health.WAIT_BEFORE_EXPLAINING
-        ),
+        "fetching_files": fetching,
+        "waiting_long": bool(since and timezone.now() - since > health.WAIT_BEFORE_EXPLAINING),
         "scheduler": health.scheduler(),
         "analysis": latest,
         "analysis_done": done,
@@ -549,6 +551,9 @@ def analysis_panel(request, pk):
     if context["analysis"] and context["analysis"].state == Analysis.State.DONE:
         # The last poll: the analysis may have filled facts, price, address and the
         # estimate too, so the open house page reloads once.
+        response["HX-Refresh"] = "true"
+    if request.GET.get("fetching") and not context["fetching_files"]:
+        # The court's files are in: reload so they show under Documents.
         response["HX-Refresh"] = "true"
     return response
 

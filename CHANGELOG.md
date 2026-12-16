@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.28.0 (2026-12-16)
+
+### Feat
+
+- show on the house page that the court's documents are being fetched (#44)
+
 ## v0.27.2 (2026-12-16)
 
 ### Fix

@@ -245,7 +245,9 @@ price; the full history is on the house page and in the timeline.
     (Langgutachten as *Valuation report*, read by the analysis like an exposé;
     floor plans; site plans and other files as *Other*) and asks for an
     automatic analysis, which also gets the auction's data. A file that cannot
-    be read is tried again in the next round.
+    be read is tried again in the next round. Until the files are in, the
+    house page says they are being fetched (instead of offering "Analyse now",
+    which would run without the Gutachten) and reloads once they arrive.
   * **Not for us** sets the auction aside; it can be undone under the
     *Not for us* filter.
   Both show in Activity with who decided; decided auctions leave Suitable and

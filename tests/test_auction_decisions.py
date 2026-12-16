@@ -107,6 +107,28 @@ def test_the_files_come_with_the_next_scheduler_round_and_start_the_analysis(
     assert house.documents.count() == 3  # once
 
 
+def test_the_house_page_says_the_files_are_on_their_way(alex, leni, court_files):
+    house = watch(alex, leni)
+
+    page = alex.get(f"/houses/{house.pk}/").text
+
+    assert "Fetching the court's documents" in page
+    assert f'hx-get="/houses/{house.pk}/analysis/?fetching=1"' in page
+    assert "Analyse now" not in page
+
+
+def test_the_page_reloads_once_the_files_are_in(alex, leni, court_files):
+    house = watch(alex, leni)
+    panel = f"/houses/{house.pk}/analysis/?fetching=1"
+    assert "HX-Refresh" not in alex.get(panel).headers
+
+    auctions.fetch_watched_files()
+
+    response = alex.get(panel)
+    assert response.headers["HX-Refresh"] == "true"
+    assert "Analysis in progress" in response.text
+
+
 def test_a_file_that_cannot_be_read_is_tried_again(alex, leni, court_files):
     court_files[REPORT] = (503, b"busy")
     house = watch(alex, leni)
