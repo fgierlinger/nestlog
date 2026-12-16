@@ -514,6 +514,9 @@ class Document(models.Model):
     added_at = models.DateTimeField(auto_now_add=True)
     page_count = models.PositiveIntegerField(null=True, blank=True)  # PDFs; counted once
     unreadable = models.BooleanField(default=False)  # a PDF that cannot be opened
+    # The pages of a PDF the analysis reads; both empty = the first PAGES_PER_DOCUMENT.
+    pages_from = models.PositiveIntegerField(null=True, blank=True)
+    pages_to = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ["added_at", "id"]

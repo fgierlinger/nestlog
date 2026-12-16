@@ -31,11 +31,15 @@
   {% if documents %}
   <fieldset class="doc-kinds" id="documents">
     <legend>Documents</legend>
-    <p class="small muted">✦ The analysis reads exposés, floor plans and energy certificates; “Other” is not sent to it.</p>
-    {% for d in documents %}<label class="doc-kind">
-      <span class="name">{{ d.name }}</span>
-      <select class="input" name="kind-{{ d.pk }}">{% for value, label in kinds.choices %}<option value="{{ value }}"{% if value == d.kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-    </label>{% endfor %}
+    <p class="small muted">✦ The analysis reads exposés, Gutachten, floor plans and energy certificates; “Other” is not sent to it. Of a PDF it reads the first {{ pages_per_document }} pages, or the pages you set.</p>
+    {% for d in documents %}<div class="doc-kind">
+      <label class="name" for="kind-{{ d.pk }}">{{ d.name }}{% if d.page_count %} <span class="small muted">· {{ d.page_count }} page{{ d.page_count|pluralize }}</span>{% endif %}</label>
+      <select class="input" id="kind-{{ d.pk }}" name="kind-{{ d.pk }}">{% for value, label in kinds.choices %}<option value="{{ value }}"{% if value == d.kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      {% if not d.is_image and not d.unreadable %}<span class="doc-pages small"><span class="muted">Pages</span>
+        <input class="input" type="number" min="1" inputmode="numeric" name="pages-from-{{ d.pk }}" value="{{ d.pages_from|default_if_none:'' }}" placeholder="1" aria-label="{{ d.name }}: first page to read">
+        <span aria-hidden="true">–</span>
+        <input class="input" type="number" min="1" inputmode="numeric" name="pages-to-{{ d.pk }}" value="{{ d.pages_to|default_if_none:'' }}" placeholder="{{ pages_per_document }}" aria-label="{{ d.name }}: last page to read"></span>{% endif %}
+    </div>{% endfor %}
   </fieldset>
   {% endif %}
   <div class="actions"><button class="btn primary" type="submit">Save</button><a class="btn" href="{% url 'house' house.pk %}">Cancel</a></div>

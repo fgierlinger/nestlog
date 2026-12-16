@@ -106,7 +106,8 @@ def for_house(house) -> list[Document]:
     return result
 
 
-# What the analysis reads (cost): ✦ kinds only, each cut to its first pages, all within a total.
+# What the analysis reads (cost): ✦ kinds only, each cut to its first pages (or the range
+# set on the edit page), all within a total.
 PAGES_PER_DOCUMENT = 15
 PAGES_IN_ALL = 40
 READING_ORDER = [Kind.EXPOSE, Kind.VALUATION_REPORT, Kind.FLOOR_PLAN, Kind.ENERGY_CERTIFICATE]
@@ -114,12 +115,17 @@ READING_ORDER = [Kind.EXPOSE, Kind.VALUATION_REPORT, Kind.FLOOR_PLAN, Kind.ENERG
 
 @dataclass
 class Reading:
-    """How much of one ✦ document the analysis reads."""
+    """How much of one ✦ document the analysis reads: `read` pages from page `first`."""
 
     document: Document
     pages: int | None  # all pages of a PDF; None for an image
     read: int  # pages read; 0 = not read
     note: str = ""  # shown next to the document when it is cut or skipped
+    first: int = 1
+
+    @property
+    def last(self) -> int:
+        return self.first + self.read - 1
 
     @property
     def summary(self) -> str:
@@ -127,7 +133,9 @@ class Reading:
             return f"{self.document.name} · image"
         if self.read == self.pages:
             return f"{self.document.name} · {self.pages} page{'s' if self.pages != 1 else ''}"
-        return f"{self.document.name} · first {self.read} of {self.pages} pages"
+        if self.first == 1:
+            return f"{self.document.name} · first {self.read} of {self.pages} pages"
+        return f"{self.document.name} · pages {self.first}–{self.last} of {self.pages}"
 
 
 def reading_plan(house) -> list[Reading]:
@@ -144,16 +152,26 @@ def reading_plan(house) -> list[Reading]:
         if pages is None:
             plan.append(Reading(document, None, 0, "not read: the PDF cannot be opened"))
             continue
-        read = min(pages, PAGES_PER_DOCUMENT, left)
+        first, last = page_range(document, pages)
+        read = min(last - first + 1, left)
         left -= read
+        reading = Reading(document, pages, read, first=first)
         if read == 0:
-            note = f"not read: {PAGES_IN_ALL}-page limit reached"
+            reading.note = f"not read: {PAGES_IN_ALL}-page limit reached"
         elif read < pages:
-            note = f"reads pages 1–{read} of {pages}"
-        else:
-            note = ""
-        plan.append(Reading(document, pages, read, note))
+            reading.note = f"reads pages {first}–{reading.last} of {pages}"
+        plan.append(reading)
     return plan
+
+
+def page_range(document: Document, pages: int) -> tuple[int, int]:
+    """The first and last page to read: the range set on the edit page, kept within the
+    document; without one, the first PAGES_PER_DOCUMENT."""
+    if document.pages_from is None and document.pages_to is None:
+        return 1, min(pages, PAGES_PER_DOCUMENT)
+    first = min(max(document.pages_from or 1, 1), pages)
+    last = min(document.pages_to or pages, pages)
+    return first, max(first, last)
 
 
 def page_count(document: Document) -> int | None:
@@ -172,14 +190,15 @@ def page_count(document: Document) -> int | None:
     return document.page_count
 
 
-def first_pages(document: Document, count: int) -> bytes:
+def pages(document: Document, first: int, count: int) -> bytes:
+    """`count` pages from page `first` (1-based) as a PDF of their own."""
     with document.file.open("rb") as source:
         data = source.read()
-    if count >= (document.page_count or 0):
+    if first == 1 and count >= (document.page_count or 0):
         return data
     reader = PdfReader(io.BytesIO(data))
     writer = PdfWriter()
-    for page in reader.pages[:count]:
+    for page in reader.pages[first - 1 : first - 1 + count]:
         writer.add_page(page)
     out = io.BytesIO()
     writer.write(out)

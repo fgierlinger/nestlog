@@ -202,7 +202,7 @@ def collect_input(house: House) -> tuple[AnalysisInput, dict]:
 
     plan = docs.reading_plan(house)
     read = [r for r in plan if r.read]
-    pdfs = [(r.document.name, docs.first_pages(r.document, r.read)) for r in read if r.pages]
+    pdfs = [(r.document.name, docs.pages(r.document, r.first, r.read)) for r in read if r.pages]
     starred_images = [_downscaled(r.document.file) for r in read if r.pages is None]
     if read:
         listed = "\n".join(f"- {r.summary}" for r in read)
