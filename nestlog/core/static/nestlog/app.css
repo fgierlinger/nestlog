@@ -196,10 +196,12 @@ details.more[open] summary { margin-bottom: 10px; }
 @media (prefers-reduced-motion: reduce) { .dots i { animation: none; opacity: .7; } }
 .table-scroll { overflow-x: auto; min-width: 0; }
 .table-scroll table { min-width: 640px; }
-/* Phones: the nav gets its own row under the brand and "Log out". */
+/* Phones: the nav gets its own rows under the brand and "Log out", three links a row, so
+   six links and their counts never push the page sideways. */
 @media (max-width: 520px) {
   .topbar .wrap { flex-wrap: wrap; row-gap: 8px; }
-  .topnav { order: 3; flex: 1 0 100%; justify-content: space-between; }
+  .topnav { order: 3; flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .topnav a { text-align: center; }
 }
 .topbar a, .topbar .btn { white-space: nowrap; }
 .totals { display: grid; gap: 4px; font-family: var(--font-mono); font-weight: 500; }
