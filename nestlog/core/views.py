@@ -362,14 +362,36 @@ def edit_house(request, pk):
             if kind in Document.Kind.values and kind != document.kind:
                 document.kind = kind
                 document.save(update_fields=["kind"])
+            if f"pages-from-{document.pk}" in request.POST:
+                _set_page_range(document, request.POST)
         return redirect("house", pk=pk)
+    for document in house_documents:  # counted once, shown next to the page range
+        if not document.is_image:
+            documents.page_count(document)
     context = {
         "house": house,
         "form": form,
         "documents": house_documents,
         "kinds": Document.Kind,
+        "pages_per_document": documents.PAGES_PER_DOCUMENT,
     }
     return render(request, "nestlog/edit_house.html", context)
+
+
+def _set_page_range(document, data) -> None:
+    """The pages the analysis reads, from the edit page's from–to fields. An empty or
+    invalid field is no limit; a backwards range is turned around."""
+
+    def page(name):
+        value = data.get(f"{name}-{document.pk}", "").strip()
+        return int(value) if value.isdigit() and int(value) > 0 else None
+
+    first, last = page("pages-from"), page("pages-to")
+    if first and last and first > last:
+        first, last = last, first
+    if (first, last) != (document.pages_from, document.pages_to):
+        document.pages_from, document.pages_to = first, last
+        document.save(update_fields=["pages_from", "pages_to"])
 
 
 @login_required
