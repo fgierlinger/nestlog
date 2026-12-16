@@ -230,9 +230,12 @@ price; the full history is on the house page and in the timeline.
      edict's text and numbers, not its files: about $0.0004 an auction. Up to
      20 auctions per scheduler round; a failed check is tried again a day later.
   3. When the criteria change, auctions nobody has decided on are judged again.
-* **Suitable** (the tab's default) shows auctions within budget whose verdict
-  is not −, including those not checked yet; **All** shows every upcoming
-  auction with the reason it does not fit. The tab counts the suitable ones.
+* **Suitable** (the tab's default) shows auctions within budget judged + or ~.
+  An auction waiting for its check is not suitable yet, so a fresh batch never
+  floods the tab with houses in the wrong region; the tab says how many wait.
+  Without an API key nothing is checked and the price rule alone decides.
+  **All** shows every upcoming auction with the reason it does not fit. The tab
+  counts the suitable ones.
   Admin shows what the checks cost, apart from the analyses.
 * Each auction has two buttons, shared between the two of you:
   * **Watch** makes a House (status Watching, origin "from an auction") with

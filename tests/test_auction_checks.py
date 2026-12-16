@@ -49,8 +49,9 @@ def criteria():
     return profile
 
 
-def auction(title="Einfamilienhaus mit Garten", minimum_bid=160000, n=1, **fields):
-    return Auction.objects.create(
+def auction(title="Einfamilienhaus mit Garten", minimum_bid=160000, n=1, verdict="", **fields):
+    """An upcoming auction; with a `verdict`, already checked."""
+    found = Auction.objects.create(
         register_key=f"99001/{n}",
         edict_id=f"{n:032x}",
         edict_kind="Versteigerung",
@@ -69,6 +70,9 @@ def auction(title="Einfamilienhaus mit Garten", minimum_bid=160000, n=1, **field
         minimum_bid=minimum_bid,
         **fields,
     )
+    if verdict:
+        found.checks.create(verdict=verdict, verdict_reason="Passt.", model="claude-haiku-5-5")
+    return found
 
 
 def test_an_auction_within_budget_gets_a_verdict(judge, criteria):
@@ -209,11 +213,23 @@ def test_all_shows_every_upcoming_auction_with_why(alex, three):
     assert "Geringstes Gebot above your maximum price" in text
 
 
-def test_a_waiting_check_counts_as_suitable(alex, judge, criteria):
+def test_an_auction_waiting_for_its_check_is_not_suitable_yet(alex, judge, criteria):
     auction("Haus Leni")
 
+    assert "Haus Leni" not in tab(alex)
+    assert "1 auction is still waiting for its check" in tab(alex)
+    assert "Not checked yet" in tab(alex, "?show=all")
+    assert 'Auctions <span class="count"' not in alex.get("/").text
+
+
+def test_without_an_api_key_the_price_rule_alone_decides(alex, criteria, settings):
+    settings.LLM_API_KEY = ""
+    auction("Haus Leni")
+    auction("Villa am See", minimum_bid=900000, n=2)
+
     assert "Haus Leni" in tab(alex)
-    assert "Not checked yet" in tab(alex)
+    assert "Villa am See" not in tab(alex)
+    assert "waiting for its check" not in tab(alex)
 
 
 def test_the_tab_counts_the_suitable_ones(alex, three):

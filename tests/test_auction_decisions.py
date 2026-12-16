@@ -29,6 +29,7 @@ def text(html):
 def leni():
     found = auction(
         "Haus Leni",
+        verdict="+",
         files=[
             ["Langgutachten", "Gutachten Wiesenweg.pdf", REPORT],
             ["Grundriss", "Grundriss EG.jpg", PLAN],
@@ -157,7 +158,7 @@ def test_not_for_us_hides_it_and_can_be_undone(alex, leni, user):
 
 
 def test_decided_auctions_leave_suitable_and_its_count(alex, leni):
-    auction("Waldhaus", n=2)
+    auction("Waldhaus", n=2, verdict="+")
     alex.post(f"/auctions/{leni.pk}/dismiss/")
 
     assert re.search(r'Auctions <span class="count"[^>]*>1</span>', alex.get("/").text)
@@ -175,6 +176,7 @@ def test_a_watched_auction_shows_its_house_in_all(alex, leni):
 def test_decided_auctions_are_not_judged_again(alex, leni, judge, settings):  # noqa: F811
     from nestlog.core.models import SearchProfile
 
+    leni.checks.all().delete()
     auctions.judge_auctions()
     alex.post(f"/auctions/{leni.pk}/dismiss/")
     profile = SearchProfile.load()
