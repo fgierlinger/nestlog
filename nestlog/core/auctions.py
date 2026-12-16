@@ -21,6 +21,7 @@ from nestlog.core.models import (
     Analysis,
     Auction,
     AuctionCheck,
+    AuctionNews,
     Document,
     EdictRead,
     House,
@@ -29,6 +30,7 @@ from nestlog.core.models import (
 )
 
 log = logging.getLogger(__name__)
+News = AuctionNews
 
 PAUSE = 1.5  # seconds between two pages, to go easy on the court's server
 PHOTO_EDGE = 1600
@@ -37,24 +39,45 @@ _USELESS_LABEL = re.compile(r"^(exekutionssache|exs\b|objekt\s*\d|\d|e\s*\d)", r
 
 
 def check_auctions(today: dt.date) -> None:
-    """Read the search, then each upcoming edict not read before."""
+    """Read the search, then each upcoming edict not read before, and every edict that may
+    concern a watched auction; read a watched auction's own edict again for corrections."""
     status, body = edikte.http_get(edikte.search_url())
     if status != 200:
         raise edikte.EdictParseError(f"The search answered HTTP {status}.")
-    rows = [row for row in edikte.parse_search(body.decode("utf-8", "replace")) if row.upcoming]
+    rows = edikte.parse_search(body.decode("utf-8", "replace"))
+    watched = list(Auction.objects.filter(house__isnull=False))
     ids = [row.edict_id for row in rows]
     known = set(EdictRead.objects.filter(edict_id__in=ids).values_list("edict_id", flat=True))
     for row in rows:
-        if row.edict_id in known:
+        if row.edict_id in known or not (row.upcoming or _concerns(row, watched)):
             continue
         time.sleep(PAUSE)
         try:
             _read(row)
         except Exception:
             log.exception("Reading edict %s failed", row.edict_id)
+    for auction in watched:
+        try:
+            _read_again(auction)
+        except Exception:
+            log.exception("Reading the edict of auction %s again failed", auction.pk)
+    upcoming_ids = [row.edict_id for row in rows if row.upcoming]
     with transaction.atomic():
+        was_listed = set(Auction.objects.filter(listed=True).values_list("pk", flat=True))
         Auction.objects.update(listed=False)
-        Auction.objects.filter(edicts__edict_id__in=ids).update(listed=True)
+        Auction.objects.filter(edicts__edict_id__in=upcoming_ids).update(listed=True)
+        gone = Auction.objects.filter(pk__in=was_listed, listed=False, house__isnull=False)
+        for auction in gone.exclude(news__kind__in=[News.Kind.SOLD, News.Kind.CALLED_OFF]):
+            News.objects.create(auction=auction, kind=News.Kind.UNLISTED)
+
+
+def _concerns(row: edikte.SearchRow, watched: list[Auction]) -> bool:
+    """Whether a row at this address could be about a watched auction."""
+    return any(
+        auction.street and auction.post_code
+        and row.address.startswith(auction.post_code) and auction.street in row.address
+        for auction in watched
+    )  # fmt: skip
 
 
 def upcoming() -> list[Auction]:
@@ -160,22 +183,63 @@ def _eur(value) -> str:
 
 
 def _read(row: edikte.SearchRow) -> None:
-    try:
-        status, body = edikte.http_get(edikte.edict_url(row.edict_id))
-    except OSError as error:
-        log.warning("Edict %s: %s", row.edict_id, error)
+    edict = _fetch_edict(row.edict_id)
+    if edict is None:
         return
-    if status != 200:
-        log.warning("Edict %s: HTTP %s", row.edict_id, status)
-        return
-    edict = edikte.parse_edict(body.decode("utf-8", "replace"), row.edict_id)
     with transaction.atomic():
         auction = Auction.objects.filter(register_key=edict.register_key).first()
-        if auction is None or _newer(edict, auction):
-            auction = _apply(auction or Auction(register_key=edict.register_key), edict)
+        if row.upcoming:
+            if auction is None or _newer(edict, auction):
+                auction = _update(auction or Auction(register_key=edict.register_key), edict)
+        elif auction and auction.house_id:
+            kind = News.Kind.SOLD if edict.kind.startswith("Zuschlag") else News.Kind.CALLED_OFF
+            if not edict.kind.startswith(("Zuschlag", "Entfall")):
+                kind = None  # Schriftliche Anbote: nothing the couple need to hear
+            if kind:
+                News.objects.create(
+                    auction=auction, kind=kind, sale_price=edict.sale_price, edict_id=row.edict_id
+                )
         EdictRead.objects.create(edict_id=row.edict_id, kind=row.kind, auction=auction)
-    if not auction.photo and edict.photo_urls:
+    if auction and not auction.photo and edict.photo_urls:
         _store_photo(auction, edict.photo_urls[0])
+
+
+def _read_again(auction: Auction) -> None:
+    """A watched auction's edict, for a correction to the same edict."""
+    if not auction.listed:
+        return
+    time.sleep(PAUSE)
+    edict = _fetch_edict(auction.edict_id)
+    if edict and edict.changed_on and auction.changed_on and edict.changed_on > auction.changed_on:
+        with transaction.atomic():
+            _update(auction, edict)
+
+
+def _fetch_edict(edict_id: str) -> edikte.Edict | None:
+    try:
+        status, body = edikte.http_get(edikte.edict_url(edict_id))
+    except OSError as error:
+        log.warning("Edict %s: %s", edict_id, error)
+        return None
+    if status != 200:
+        log.warning("Edict %s: HTTP %s", edict_id, status)
+        return None
+    return edikte.parse_edict(body.decode("utf-8", "replace"), edict_id)
+
+
+def _update(auction: Auction, edict: edikte.Edict) -> Auction:
+    """Apply a newer edict; for a watched auction, tell the couple what changed."""
+    if auction.pk and auction.house_id:
+        if edict.auction_at and edict.auction_at != auction.auction_at:
+            News.objects.create(
+                auction=auction,
+                kind=News.Kind.MOVED,
+                auction_at=edict.auction_at,
+                edict_id=edict.edict_id,
+            )
+        else:
+            News.objects.create(auction=auction, kind=News.Kind.CORRECTED, edict_id=edict.edict_id)
+    return _apply(auction, edict)
 
 
 def _newer(edict: edikte.Edict, auction: Auction) -> bool:

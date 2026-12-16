@@ -247,6 +247,12 @@ price; the full history is on the house page and in the timeline.
     *Not for us* filter.
   Both show in Activity with who decided; decided auctions leave Suitable and
   its count and are not judged again.
+* A watched auction is followed. Its edict's page is read again daily while
+  it is listed, and edicts at its address are read when they appear. A new
+  date (a Verschiebung), a corrected edict, a sale (Zuschlag, with the
+  Meistbot), a called-off auction (Entfall des Termins), or the auction
+  disappearing without a word shows in the house's timeline and in Activity,
+  from "Ediktsdatei". Auctions nobody watches change silently.
 
 ## LLM analysis
 

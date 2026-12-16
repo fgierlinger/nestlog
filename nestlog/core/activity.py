@@ -29,7 +29,7 @@ def _dismissed_auctions():
     )
     for auction in dismissed:
         yield timeline.Entry(
-            kind="auction",
+            kind="set_aside",
             group="decisions",
             at=auction.decided_at,
             recorded=auction.decided_at,

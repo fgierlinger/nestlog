@@ -118,3 +118,14 @@ def test_missing_values_are_none():
 def test_an_edict_page_without_a_register_entry_is_an_error():
     with pytest.raises(edikte.EdictParseError):
         edikte.parse_edict("<html><body>Dokument nicht gefunden</body></html>", ID)
+
+
+def test_a_sale_names_the_property_and_the_winning_bid():
+    from tests.edikte_pages import sale_page
+
+    edict = edikte.parse_edict(sale_page(blnr="22").decode(), ID)
+
+    assert edict.kind == "Zuschlag ohne Überbot"
+    assert edict.register_key == "99001/123/22"
+    assert edict.sale_price == 330000
+    assert edict.changed_on == dt.date(2036, 1, 20)

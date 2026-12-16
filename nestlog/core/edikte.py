@@ -89,6 +89,7 @@ class Edict:
     living_area: Decimal | None = None
     estimate: int | None = None
     minimum_bid: int | None = None
+    sale_price: int | None = None  # the Meistbot of a Zuschlag
     files: list[tuple[str, str, str]] = field(default_factory=list)  # (kind, name, url)
     photo_urls: list[str] = field(default_factory=list)
 
@@ -129,6 +130,12 @@ _FIELD = re.compile(
 )
 _HEADING = re.compile(r'<div class="page-header[^"]*"><h1><small>(.*?)</small>', re.S)
 _LINK = re.compile(r'<a href="(/edikte/[^"]*/\$file/[^"]*)"[^>]*>(.*?)</a>', re.S)
+# A Zuschlag names the property in one line:
+# "<strong>01008&nbsp;KG</strong> EZ <strong>2240</strong><br>BLNr. 22".
+_SOLD_PROPERTY = re.compile(
+    r"<strong>(\d+)&nbsp;[^<]*</strong>\s*EZ\s*<strong>(\d+)</strong>(?:\s*<br>\s*BLNr\.\s*(\d+))?"
+)
+_SALE_PRICE = re.compile(r"Meistbot von\s*<strong>([\d.,]+)</strong>")
 _WHEN = re.compile(r"(\d{2}\.\d{2}\.\d{4})(?:\s+um\s+(\d{1,2})[:.](\d{2}))?")
 # Upload rows whose files are worth keeping, and the kind nestlog files them under.
 FILE_KINDS = {
@@ -147,11 +154,15 @@ def parse_edict(page: str, edict_id: str) -> Edict:
     for label, value in _FIELD.findall(page):
         fields.setdefault(_text(label).rstrip(":").strip(), value)
     register, ez = _text(fields.get("Grundbuch", "")), _text(fields.get("EZ", ""))
+    blnr = _text(fields.get("BLNr", ""))
+    sold = _SOLD_PROPERTY.search(page)
+    if (not register or not ez) and sold:
+        register, ez, blnr = sold.group(1), sold.group(2), sold.group(3) or ""
     if not register or not ez:
         raise EdictParseError("No land register entry on the edict page.")
+    sale_price = _SALE_PRICE.search(page)
     heading = _HEADING.search(page)
     kind, _, title = _text(heading.group(1) if heading else "").partition(" - ")
-    blnr = _text(fields.get("BLNr", ""))
     post_code, _, town = _text(fields.get("PLZ/Ort", "")).partition(" ")
     description = next(
         (value for label, value in fields.items() if label.startswith("Beschreibung")), ""
@@ -170,7 +181,7 @@ def parse_edict(page: str, edict_id: str) -> Edict:
         court=re.sub(r"\s*\(\d+\)$", "", _text(fields.get("Dienststelle", ""))),
         case_number=_text(fields.get("Aktenzeichen", "")),
         register_key="/".join(part for part in (register.split(" ")[0], ez, blnr) if part),
-        changed_on=_date(fields.get("Letzte Änderung am", "")),
+        changed_on=_date(fields.get("Letzte Änderung am") or fields.get("Bekannt gemacht am", "")),
         auction_at=_when(
             fields.get("Neuer Versteigerungstermin") or fields.get("Versteigerungstermin", "")
         ),
@@ -184,6 +195,7 @@ def parse_edict(page: str, edict_id: str) -> Edict:
         living_area=_area(fields.get("Objektgröße")),
         estimate=_euros(fields.get("Schätzwert")),
         minimum_bid=_euros(fields.get("Geringstes Gebot")),
+        sale_price=_euros(sale_price.group(1)) if sale_price else None,
         files=files,
         photo_urls=photos,
     )

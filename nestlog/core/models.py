@@ -720,3 +720,28 @@ class AuctionCheck(models.Model):
 
     def __str__(self):
         return f"{self.auction}: {self.verdict or self.error}"
+
+
+class AuctionNews(models.Model):
+    """What the Ediktsdatei said about a watched auction after the couple chose to watch it."""
+
+    class Kind(models.TextChoices):
+        MOVED = "moved", "moved"
+        CORRECTED = "corrected", "corrected"
+        SOLD = "sold", "sold"
+        CALLED_OFF = "called_off", "called off"
+        UNLISTED = "unlisted", "no longer listed"
+
+    auction = models.ForeignKey(Auction, on_delete=models.CASCADE, related_name="news")
+    kind = models.CharField(max_length=12, choices=Kind)
+    at = models.DateTimeField(auto_now_add=True)
+    auction_at = models.DateTimeField(null=True, blank=True)  # the new date, when moved
+    sale_price = models.PositiveIntegerField(null=True, blank=True)
+    edict_id = models.CharField(max_length=32, blank=True)
+
+    class Meta:
+        ordering = ["-at", "-id"]
+        verbose_name_plural = "auction news"
+
+    def __str__(self):
+        return f"{self.auction}: {self.get_kind_display()}"

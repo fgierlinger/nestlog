@@ -58,7 +58,7 @@ The scheduler runs the background jobs:
 | Job | When |
 | --- | --- |
 | Listing check: reads every house's willhaben listing, records price changes, keeps a snapshot with photos when the listing changed, marks offline listings | daily at 06:00 (Europe/Vienna) |
-| Auction check: reads the Ediktsdatei's upcoming court auctions of houses and flats in Austria, each new edict once, about one page every 1.5 seconds | daily at 06:30 |
+| Auction check: reads the Ediktsdatei's upcoming court auctions of houses and flats in Austria, each new edict once, about one page every 1.5 seconds; for watched auctions also their own edict and new edicts at their address (sale, new date, cancellation) | daily at 06:30 |
 | Land prices: downloads Statistik Austria's building plot prices (one small request a day for next year's file; the full file once a year) | daily at 05:00 |
 | Database snapshot: a consistent copy of the database for your backup, the last 14 kept ([backup.md](backup.md)) | daily at 03:00 |
 | Analyses: runs waiting LLM analyses | every minute |

@@ -138,3 +138,27 @@ def edict_page(
 {"".join(uploads)}
 <!-- Weiter Edikte zum Fall --><hr><p><strong>Alle Edikte zum Fall:</strong></p>
 </div></body></html>""".encode()
+
+
+def sale_page(
+    register="99001",
+    ez="123",
+    blnr="",
+    price="330.000,00",
+    published="20.01.2036",
+    kind="Zuschlag ohne Überbot",
+) -> bytes:
+    """A Zuschlag: the property went to the highest bidder."""
+    share = f"\n<br>BLNr. {blnr}\n" if blnr else "\n"
+    return f"""<html><head><meta charset="utf-8"></head><body>
+<div id="druckbereich">
+<div class="page-header text-center"><h1><small>{kind} - Einfamilienhaus</small></h1></div>
+{_row("Dienststelle:", "<strong>BG Beispielstadt (999)</strong>")}
+{_row("Aktenzeichen:", "<strong>12 E 34/26k</strong>")}
+{_row("Bekannt gemacht am:", published)}
+<!-- Zuschlag --><hr><p>Die Liegenschaft(en) Grundbuch</p>
+<div class="row"><span class="col-sm-3 text-right"></span><p class="col-sm-9">
+<strong>{register}&nbsp;Beispielsdorf</strong> EZ <strong>{ez}</strong>{share}</p></div>
+<p>samt Zubehör wird/werden dem Meistbietenden um das Meistbot von <strong>{price}</strong>&nbsp;EUR
+zugeschlagen.</p>
+</div></body></html>""".encode()
