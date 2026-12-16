@@ -57,12 +57,22 @@ def no_network(monkeypatch):
         raise AssertionError(f"A test tried to fetch {url}; use the willhaben fixture.")
 
     monkeypatch.setattr("nestlog.core.willhaben.http_get", refuse)
+    monkeypatch.setattr("nestlog.core.edikte.http_get", refuse)
+    monkeypatch.setattr("nestlog.core.auctions.PAUSE", 0)
 
 
 @pytest.fixture
 def willhaben(monkeypatch):
     fake = FakeWillhaben()
     monkeypatch.setattr("nestlog.core.willhaben.http_get", fake.http_get)
+    return fake
+
+
+@pytest.fixture
+def edikte(monkeypatch):
+    """Answers for the Ediktsdatei, like `willhaben` for willhaben."""
+    fake = FakeWillhaben()
+    monkeypatch.setattr("nestlog.core.edikte.http_get", fake.http_get)
     return fake
 
 

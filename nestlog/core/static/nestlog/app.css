@@ -343,3 +343,7 @@ details.tl.mail[open] summary { margin-bottom: 8px; }
 .footer p { margin: 0; }
 .footer .heart { color: var(--bad); }
 .footer .sep { margin: 0 4px; }
+
+/* Auctions */
+.auction-row:hover { border-color: var(--line); }
+.auction-row .price .label { font-size: .75rem; color: var(--muted); }

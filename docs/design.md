@@ -205,6 +205,23 @@ Viewed → Shortlisted → Offer made → Bought**, and **Rejected** from any st
 The house list shows the original price struck through next to the current
 price; the full history is on the house page and in the timeline.
 
+## Court auctions
+
+* Daily at 06:30 nestlog reads the Ediktsdatei's search for upcoming court
+  auctions (Zwangsversteigerungen) of houses and flats in all of Austria: Ein-,
+  Zwei- and Mehrfamilienhaus, Reihenhaus, Hausanteil and the flat categories.
+* Only edicts that announce an auction still to come are read: "Versteigerung"
+  and "Verschiebung" (postponed, with the new date). Each edict's page is read
+  once, with a pause between pages.
+* An Auction is one land register entry (KG and EZ, plus BLNr for a flat): a
+  postponement updates the auction it belongs to instead of adding one.
+* The first photo is downloaded and scaled to 1600 px; the other files stay on
+  the court's site until the couple watch the auction.
+* The Auctions tab shows the auctions still listed and not yet held, soonest
+  first. An auction is not a House until the couple decide to watch it.
+* The object label becomes the title unless it only names the case
+  ("Exekutionssache …", "Objekt 1"); then category and town do.
+
 ## LLM analysis
 
 * Provider behind a small interface; Anthropic (Claude Opus 5.5 by default,
@@ -295,12 +312,15 @@ estimate       = land value + building value      (shown as a range of ±8 %)
    tab; your own actions never are. Admin's warnings (storage, the nightly
    snapshot, mail, the scheduler, land prices) sit on top. In the houses list,
    a dot marks each house with something new to you since you last opened it.
-3. **House detail**: summary, verdict, valuation, key facts, Maps link, price
+3. **Auctions**: upcoming court auctions from the Ediktsdatei, soonest first,
+   with photo, auction date, place, category, Schätzwert, Geringstes Gebot,
+   areas and a link to the edict.
+4. **House detail**: summary, verdict, valuation, key facts, Maps link, price
    history, timeline, documents and links, status and votes.
-4. **Unassigned inbox.**
-5. **Add house**: paste a willhaben link, or enter by hand.
-6. **Quick entry**: call, viewing or note, one-handed on a phone, with photos.
-7. **Search criteria**: one shared set for the household; either person can
+5. **Unassigned inbox.**
+6. **Add house**: paste a willhaben link, or enter by hand.
+7. **Quick entry**: call, viewing or note, one-handed on a phone, with photos.
+8. **Search criteria**: one shared set for the household; either person can
    change it and the change applies to both.
 
 ## Backup

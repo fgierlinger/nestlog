@@ -1,0 +1,16 @@
+{% extends "nestlog/base.html" %}
+{% load nestlog %}
+{% block title %}Auctions · nestlog{% endblock %}
+{% block content %}
+<div id="auctions">
+<div class="page-head"><div><h1>Auctions</h1><p class="muted">Upcoming court auctions of houses and flats in Austria, from the Ediktsdatei. Checked once a day.</p></div></div>
+
+<div class="houses">
+{% for auction in auctions %}
+  {% include "nestlog/auction_row.html" %}
+{% empty %}
+  <p class="muted">No upcoming auctions.</p>
+{% endfor %}
+</div>
+</div>
+{% endblock %}

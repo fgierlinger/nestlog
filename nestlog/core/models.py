@@ -608,3 +608,71 @@ class HouseVisit(models.Model):
 
     def __str__(self):
         return f"{self.user} opened {self.house} at {self.at}"
+
+
+def auction_photo_path(auction, filename):
+    return f"auction-photos/{uuid.uuid4().hex[:12]}{PurePath(filename).suffix.lower()}"
+
+
+class Auction(models.Model):
+    """An upcoming court foreclosure sale of one property, from the Ediktsdatei.
+
+    One per land register entry (KG/EZ, and BLNr for a flat): a postponement is a new edict
+    for the same auction. It becomes a House only when the couple decide to watch it.
+    """
+
+    register_key = models.CharField(max_length=50, unique=True)
+    edict_id = models.CharField(max_length=32)  # the newest edict about it
+    edict_kind = models.CharField(max_length=50)
+    title = models.CharField(max_length=300)
+    court = models.CharField(max_length=200)
+    case_number = models.CharField(max_length=50)
+    changed_on = models.DateField(null=True, blank=True)
+    auction_at = models.DateTimeField(null=True, blank=True)
+    place = models.CharField(max_length=300, blank=True)
+    street = models.CharField(max_length=300, blank=True)
+    post_code = models.CharField(max_length=10, blank=True)
+    town = models.CharField(max_length=200, blank=True)
+    category = models.CharField(max_length=200, blank=True)
+    description = models.TextField(blank=True)
+    plot_area = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    living_area = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    estimate = models.PositiveIntegerField("Schätzwert (€)", null=True, blank=True)
+    minimum_bid = models.PositiveIntegerField("Geringstes Gebot (€)", null=True, blank=True)
+    files = models.JSONField(default=list)  # [[kind, name, url], …]
+    photo_urls = models.JSONField(default=list)
+    photo = models.ImageField(upload_to=auction_photo_path, blank=True)
+    # In the newest search: an auction the site no longer lists has been sold or called off.
+    listed = models.BooleanField(default=True)
+    first_seen_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["auction_at", "id"]
+
+    def __str__(self):
+        return f"{self.title} ({self.court} {self.case_number})"
+
+    @property
+    def edict_url(self) -> str:
+        return (
+            f"https://edikte.justiz.gv.at/edikte/ex/exedi3.nsf/alldoc/{self.edict_id}!OpenDocument"
+        )
+
+    @property
+    def address(self) -> str:
+        town = " ".join(part for part in (self.post_code, self.town) if part)
+        return ", ".join(part for part in (self.street, town) if part)
+
+
+class EdictRead(models.Model):
+    """An edict nestlog has read, so each edict's page is read only once."""
+
+    edict_id = models.CharField(max_length=32, unique=True)
+    kind = models.CharField(max_length=50)
+    auction = models.ForeignKey(
+        Auction, null=True, blank=True, on_delete=models.SET_NULL, related_name="edicts"
+    )
+    read_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.kind} {self.edict_id}"

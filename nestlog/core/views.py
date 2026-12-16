@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from nestlog.core import (
     activity,
+    auctions,
     backup,
     decisions,
     documents,
@@ -37,6 +38,7 @@ from nestlog.core.forms import (
 from nestlog.core.listings import willhaben_listing_id
 from nestlog.core.models import (
     Analysis,
+    Auction,
     Document,
     Entry,
     EntryPhoto,
@@ -580,6 +582,19 @@ def activity_page(request):
         shown = activity.SHOWN
     context = activity.for_page(request.user, request.GET.get("group", ""), shown)
     return render(request, "nestlog/activity.html", context)
+
+
+@login_required
+def auctions_page(request):
+    return render(request, "nestlog/auctions.html", {"auctions": auctions.upcoming()})
+
+
+@login_required
+def auction_photo(request, pk):
+    auction = get_object_or_404(Auction, pk=pk)
+    if not auction.photo:
+        raise Http404
+    return _file_response(auction.photo)
 
 
 @login_required
