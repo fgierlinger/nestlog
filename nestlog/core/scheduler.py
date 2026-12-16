@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from nestlog.core import backup
 from nestlog.core.analysis import run_pending_analyses
-from nestlog.core.auctions import check_auctions, judge_auctions
+from nestlog.core.auctions import check_auctions, fetch_watched_files, judge_auctions
 from nestlog.core.land_prices import update_land_prices
 from nestlog.core.listing_check import check_listings
 from nestlog.core.mail import check_mail_if_due
@@ -67,6 +67,7 @@ def tick(now: dt.datetime) -> None:
     run_due_jobs(now)
     steps = [
         ("Mail check", lambda: check_mail_if_due(now)),
+        ("Files of watched auctions", fetch_watched_files),
         ("Analyses", run_pending_analyses),
         ("Auction checks", judge_auctions),
     ]

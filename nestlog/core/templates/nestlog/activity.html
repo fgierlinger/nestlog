@@ -21,10 +21,11 @@
 {% for day, rows in days %}
   <h2 class="day">{{ day }}</h2>
   {% for e, new in rows %}
-  <a class="act{% if new %} new{% endif %}{% if e.house.status == 'rejected' %} rejected{% endif %}" href="{% url 'house' e.house_id %}#timeline">
-    <span class="pic">{% with house=e.house %}{% include "nestlog/thumb.html" %}{% endwith %}<span class="ico" aria-hidden="true">{% if e.kind == "mail" %}{% if e.item.direction == "out" %}↗{% else %}✉{% endif %}{% elif e.kind == "entry" %}{% if e.item.kind == "call" %}☎{% elif e.item.kind == "viewing" %}⌂{% else %}✎{% endif %}{% elif e.kind == "price" %}€{% elif e.kind == "vote" %}✋{% elif e.kind == "analysis" %}✦{% elif e.kind == "added" %}+{% elif e.kind == "offline" %}⦸{% else %}➜{% endif %}</span></span>
+  {% if e.kind == "auction" %}<a class="act{% if new %} new{% endif %} rejected" href="{% url 'auctions' %}?show=dismissed">
+    <span class="pic">{% if e.item.photo %}<span class="thumb"><img class="thumb-img" src="{% url 'auction_photo' e.item.pk %}" alt="" loading="lazy"></span>{% else %}{% include "nestlog/thumb.html" %}{% endif %}{% else %}<a class="act{% if new %} new{% endif %}{% if e.house.status == 'rejected' %} rejected{% endif %}" href="{% url 'house' e.house_id %}#timeline">
+    <span class="pic">{% with house=e.house %}{% include "nestlog/thumb.html" %}{% endwith %}{% endif %}<span class="ico" aria-hidden="true">{% if e.kind == "mail" %}{% if e.item.direction == "out" %}↗{% else %}✉{% endif %}{% elif e.kind == "entry" %}{% if e.item.kind == "call" %}☎{% elif e.item.kind == "viewing" %}⌂{% else %}✎{% endif %}{% elif e.kind == "price" %}€{% elif e.kind == "vote" %}✋{% elif e.kind == "analysis" %}✦{% elif e.kind == "added" %}+{% elif e.kind == "offline" %}⦸{% elif e.kind == "auction" %}⚖{% else %}➜{% endif %}</span></span>
     <span class="what">
-      <span class="house-name">{{ e.house.title }}</span>
+      <span class="house-name">{% if e.kind == "auction" %}{{ e.item.title }}{% else %}{{ e.house.title }}{% endif %}</span>
       <span class="title">{{ e.title }}</span>
       <span class="small muted">{{ e.who }}{% if e.body %} · <span class="body">{{ e.body|truncatechars:140 }}</span>{% endif %}</span>
     </span>

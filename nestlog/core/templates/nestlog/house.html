@@ -30,6 +30,13 @@
 {% endif %}{% endwith %}
 <div class="house-grid">
   <div class="col">
+    {% with auction=house.auction %}{% if auction %}
+    <section class="panel auction-panel" id="auction">
+      <div class="panel-head"><h2>Court auction {{ auction.auction_at|date:"d.m.Y H:i" }}</h2><a class="small" href="{{ auction.edict_url }}" target="_blank" rel="noopener">Edict ↗</a></div>
+      <p>{% if auction.minimum_bid is not None %}Geringstes Gebot {{ auction.minimum_bid|eur }}{% endif %}{% if auction.estimate is not None %} <span class="sep">·</span> Schätzwert {{ auction.estimate|eur }}{% endif %}</p>
+      <p class="small muted">{{ auction.court }} {{ auction.case_number }}{% if auction.place %} <span class="sep">·</span> {{ auction.place }}{% endif %}{% if not auction.listed %} <span class="sep">·</span> <span class="warn-text">no longer listed</span>{% endif %}</p>
+    </section>
+    {% endif %}{% endwith %}
     <section class="panel">
       <div class="price-block">
         <div><div class="label">Asking price</div><div class="price">{% include "nestlog/price.html" %}</div>{% include "nestlog/fact_hint.html" with hint=fact_hints.price %}</div>

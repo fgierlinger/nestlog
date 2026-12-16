@@ -24,7 +24,7 @@ VERDICTS = {"+": "fits", "~": "mixed", "-": "does not fit"}
 
 @dataclass
 class Entry:
-    kind: str  # mail, status, vote, price, entry, added, analysis, offline
+    kind: str  # mail, status, vote, price, entry, added, analysis, offline, auction
     group: str  # a key of GROUPS
     at: dt.datetime
     title: str
@@ -86,7 +86,7 @@ def _event(source, **fields) -> Entry:
 def _added(houses):
     for house in houses.values():
         title = "House added"
-        if house.origin in (House.Origin.WILLHABEN, House.Origin.MAIL):
+        if house.origin in (House.Origin.WILLHABEN, House.Origin.MAIL, House.Origin.AUCTION):
             title += f" {house.get_origin_display()}"
         yield Entry(
             kind="added",

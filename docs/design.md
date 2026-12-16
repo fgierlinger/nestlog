@@ -234,6 +234,19 @@ price; the full history is on the house page and in the timeline.
   is not −, including those not checked yet; **All** shows every upcoming
   auction with the reason it does not fit. The tab counts the suitable ones.
   Admin shows what the checks cost, apart from the analyses.
+* Each auction has two buttons, shared between the two of you:
+  * **Watch** makes a House (status Watching, origin "from an auction") with
+    the title, exact address, areas, the first photo and the Schätzwert as its
+    price; the house page shows the auction date, Geringstes Gebot, court and
+    case. The scheduler then downloads the edict's files to the house
+    (Langgutachten as *Valuation report*, read by the analysis like an exposé;
+    floor plans; site plans and other files as *Other*) and asks for an
+    automatic analysis, which also gets the auction's data. A file that cannot
+    be read is tried again in the next round.
+  * **Not for us** sets the auction aside; it can be undone under the
+    *Not for us* filter.
+  Both show in Activity with who decided; decided auctions leave Suitable and
+  its count and are not judged again.
 
 ## LLM analysis
 
@@ -327,7 +340,8 @@ estimate       = land value + building value      (shown as a range of ±8 %)
    a dot marks each house with something new to you since you last opened it.
 3. **Auctions**: upcoming court auctions from the Ediktsdatei, soonest first,
    with photo, verdict and reason, auction date, place, category, Schätzwert,
-   Geringstes Gebot, areas and a link to the edict; Suitable or All.
+   Geringstes Gebot, areas and a link to the edict; Suitable, All or Not for
+   us; Watch or Not for us on each.
 4. **House detail**: summary, verdict, valuation, key facts, Maps link, price
    history, timeline, documents and links, status and votes.
 5. **Unassigned inbox.**

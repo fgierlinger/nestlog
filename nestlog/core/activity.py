@@ -11,13 +11,34 @@ from itertools import groupby
 from django.utils import timezone
 
 from nestlog.core import problems, timeline
-from nestlog.core.models import ActivityRead, HouseVisit
+from nestlog.core.models import ActivityRead, Auction, HouseVisit
 
 SHOWN = 50
 
 
 def events(group: str = "") -> list[timeline.Entry]:
-    return [e for e in timeline.collect({}) if not e.routine and (not group or e.group == group)]
+    found = [*timeline.collect({}), *_dismissed_auctions()]
+    found.sort(key=lambda e: (e.at, e.order), reverse=True)
+    return [e for e in found if not e.routine and (not group or e.group == group)]
+
+
+def _dismissed_auctions():
+    """Auctions set aside: they have no house, so only Activity shows them."""
+    dismissed = Auction.objects.filter(decision=Auction.Decision.DISMISS).select_related(
+        "decided_by"
+    )
+    for auction in dismissed:
+        yield timeline.Entry(
+            kind="auction",
+            group="decisions",
+            at=auction.decided_at,
+            recorded=auction.decided_at,
+            title="Auction: not for us",
+            who=auction.decided_by.username if auction.decided_by else "someone",
+            item=auction,
+            order=auction.pk,
+            actor_id=auction.decided_by_id,
+        )
 
 
 def read_up_to(user) -> dt.datetime:
@@ -40,6 +61,8 @@ def new_per_house(user) -> dict[int, int]:
     visits = dict(HouseVisit.objects.filter(user=user).values_list("house_id", "at"))
     counts = {}
     for event in events():
+        if event.house_id is None:
+            continue
         opened = visits.get(event.house_id)
         if event.actor_id != user.pk and (opened is None or event.recorded > opened):
             counts[event.house_id] = counts.get(event.house_id, 0) + 1

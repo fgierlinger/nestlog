@@ -10,6 +10,13 @@
       {% if auction.plot_area is not None %}<span class="num">{{ auction.plot_area|num }} m² plot</span>{% endif %}
     </div>
     <div class="row-meta"><span class="pill">Auction {{ auction.auction_at|date:"d.m.Y H:i" }}</span> <a class="small" href="{{ auction.edict_url }}" target="_blank" rel="noopener">Edict ↗</a></div>
+    <div class="auction-actions">
+      {% if auction.house_id %}<a class="btn ghost" href="{% url 'house' auction.house_id %}">Watching · open house</a>
+      {% elif auction.decision == "dismiss" %}<span class="small muted">Not for us · {{ auction.decided_by.username }}</span>
+      <form method="post" action="{% url 'undo_auction' auction.pk %}">{% csrf_token %}<input type="hidden" name="show" value="{{ show }}"><button class="btn ghost" type="submit">Undo</button></form>
+      {% else %}<form method="post" action="{% url 'watch_auction' auction.pk %}">{% csrf_token %}<button class="btn primary" type="submit">Watch</button></form>
+      <form method="post" action="{% url 'dismiss_auction' auction.pk %}">{% csrf_token %}<input type="hidden" name="show" value="{{ show }}"><button class="btn ghost" type="submit">Not for us</button></form>{% endif %}
+    </div>
   </div>
   <div class="price">
     {% if auction.estimate is not None %}<span class="label">Schätzwert</span> <span class="now">{{ auction.estimate|eur }}</span>{% endif %}

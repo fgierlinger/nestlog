@@ -69,6 +69,7 @@ class House(models.Model):
         HAND = "hand", "by hand"
         WILLHABEN = "willhaben", "from willhaben"
         MAIL = "mail", "from a mail"
+        AUCTION = "auction", "from an auction"
 
     # Who added the house and from what; empty for houses from before 0.23 (and nestlog).
     created_by = models.ForeignKey(
@@ -190,6 +191,7 @@ class PricePoint(models.Model):
         FETCHER = "fetcher", "Listing"
         MAIL = "mail", "Mail"
         DOCUMENT = "document", "Document"
+        AUCTION = "auction", "Court valuation (Schätzwert)"
         MANUAL = "manual", "Entered by hand"
 
     house = models.ForeignKey(House, on_delete=models.CASCADE, related_name="prices")
@@ -490,6 +492,7 @@ class Document(models.Model):
         EXPOSE = "expose", "Exposé"
         FLOOR_PLAN = "floor_plan", "Floor plan"
         ENERGY_CERTIFICATE = "energy_certificate", "Energy certificate"
+        VALUATION_REPORT = "valuation_report", "Valuation report (Gutachten)"
         OTHER = "other", "Other"
 
     # An attachment belongs to its mail and shows on the mail's house; an upload to a house.
@@ -528,7 +531,12 @@ class Document(models.Model):
         return self.kind in ANALYSED_KINDS
 
 
-ANALYSED_KINDS = {Document.Kind.EXPOSE, Document.Kind.FLOOR_PLAN, Document.Kind.ENERGY_CERTIFICATE}
+ANALYSED_KINDS = {
+    Document.Kind.EXPOSE,
+    Document.Kind.FLOOR_PLAN,
+    Document.Kind.ENERGY_CERTIFICATE,
+    Document.Kind.VALUATION_REPORT,
+}
 
 
 class Entry(models.Model):
@@ -645,6 +653,21 @@ class Auction(models.Model):
     # In the newest search: an auction the site no longer lists has been sold or called off.
     listed = models.BooleanField(default=True)
     first_seen_at = models.DateTimeField(auto_now_add=True)
+
+    class Decision(models.TextChoices):
+        WATCH = "watch", "Watch"
+        DISMISS = "dismiss", "Not for us"
+
+    decision = models.CharField(max_length=10, choices=Decision, blank=True)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    house = models.OneToOneField(
+        House, null=True, blank=True, on_delete=models.SET_NULL, related_name="auction"
+    )
+    # Watched: the edict's files are downloaded to the house by the scheduler.
+    files_fetched = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["auction_at", "id"]

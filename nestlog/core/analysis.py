@@ -175,6 +175,10 @@ def collect_input(house: House) -> tuple[AnalysisInput, dict]:
     if house.notes:
         parts.append("## The couple's notes\n" + house.notes)
 
+    auction = getattr(house, "auction", None)
+    if auction:
+        parts.append("## Court auction\n" + _lines(auction_lines(auction)))
+
     prices = list(house.prices.order_by("date", "id"))
     if prices:
         rows = [f"- {p.date:%d.%m.%Y}: € {p.price} ({p.get_source_display()})" for p in prices]
@@ -264,6 +268,23 @@ def _entry(entry) -> str:
     photos = f" ({entry.photos.count()} photos attached)" if entry.photos.all() else ""
     when = f"{timezone.localtime(entry.at):%d.%m.%Y %H:%M}"
     return f"### {when} · {entry.title} ({who}){photos}\n\n{entry.text}"
+
+
+def auction_lines(auction) -> list[tuple[str, object]]:
+    """What the edict says about a court auction, for the LLM."""
+
+    def eur(value):
+        return f"€ {value:,}".replace(",", ".") if value is not None else None
+
+    when = timezone.localtime(auction.auction_at) if auction.auction_at else None
+    return [
+        ("Auction date", f"{when:%d.%m.%Y %H:%M}" if when else None),
+        ("Court and case", f"{auction.court} {auction.case_number}"),
+        ("Category", auction.category),
+        ("Schätzwert (court valuation)", eur(auction.estimate)),
+        ("Geringstes Gebot (lowest accepted bid)", eur(auction.minimum_bid)),
+        ("Description from the edict", auction.description),
+    ]
 
 
 def _lines(pairs) -> str:

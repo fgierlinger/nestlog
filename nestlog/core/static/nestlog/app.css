@@ -347,3 +347,5 @@ details.tl.mail[open] summary { margin-bottom: 8px; }
 /* Auctions */
 .auction-row:hover { border-color: var(--line); }
 .auction-row .price .label { font-size: .75rem; color: var(--muted); }
+.auction-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.auction-actions form { margin: 0; }

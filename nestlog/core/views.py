@@ -588,10 +588,48 @@ def activity_page(request):
 @login_required
 def auctions_page(request):
     everything = auctions.upcoming()
-    show = "all" if request.GET.get("show") == "all" else ""
-    shown = everything if show else auctions.suitable(everything)
-    context = {"auctions": shown, "show": show, "total": len(everything)}
+    show = request.GET.get("show", "")
+    dismissed = [a for a in everything if a.decision == Auction.Decision.DISMISS]
+    if show == "all":
+        shown = [a for a in everything if a.decision != Auction.Decision.DISMISS]
+    elif show == "dismissed":
+        shown = dismissed
+    else:
+        show, shown = "", auctions.suitable(everything)
+    context = {
+        "auctions": shown,
+        "show": show,
+        "total": len(everything) - len(dismissed),
+        "dismissed": len(dismissed),
+    }
     return render(request, "nestlog/auctions.html", context)
+
+
+@login_required
+def watch_auction(request, pk):
+    if request.method != "POST":
+        return redirect("auctions")
+    house = auctions.watch(get_object_or_404(Auction, pk=pk), request.user)
+    return redirect("house", pk=house.pk)
+
+
+@login_required
+def dismiss_auction(request, pk):
+    if request.method == "POST":
+        auctions.dismiss(get_object_or_404(Auction, pk=pk), request.user)
+    return redirect(_back_to_auctions(request))
+
+
+@login_required
+def undo_auction(request, pk):
+    if request.method == "POST":
+        auctions.undo(get_object_or_404(Auction, pk=pk))
+    return redirect(_back_to_auctions(request))
+
+
+def _back_to_auctions(request) -> str:
+    show = request.POST.get("show", "")
+    return reverse("auctions") + (f"?show={show}" if show in ("all", "dismissed") else "")
 
 
 @login_required

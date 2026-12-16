@@ -14,10 +14,19 @@ from django.db.models import OuterRef, Subquery
 from django.utils import timezone
 from PIL import Image, UnidentifiedImageError
 
-from nestlog.core import edikte, pricing
-from nestlog.core.analysis import CRITERIA, analyses_enabled
+from nestlog.core import documents, edikte, pricing
+from nestlog.core.analysis import CRITERIA, analyses_enabled, request_analysis
 from nestlog.core.llm import AnalysisError, AuctionJudge
-from nestlog.core.models import Auction, AuctionCheck, EdictRead, SearchProfile
+from nestlog.core.models import (
+    Analysis,
+    Auction,
+    AuctionCheck,
+    Document,
+    EdictRead,
+    House,
+    PricePoint,
+    SearchProfile,
+)
 
 log = logging.getLogger(__name__)
 
@@ -66,8 +75,8 @@ def upcoming() -> list[Auction]:
 
 
 def suitable(auction_list) -> list:
-    """Within budget and not judged unfit; one not checked yet counts as suitable."""
-    return [a for a in auction_list if not a.over_budget and a.verdict != "-"]
+    """Undecided, within budget and not judged unfit; one not checked yet counts."""
+    return [a for a in auction_list if not a.decision and not a.over_budget and a.verdict != "-"]
 
 
 def get_judge() -> AuctionJudge:
@@ -84,7 +93,7 @@ def judge_auctions(limit: int = 20) -> None:
     due = [
         auction
         for auction in upcoming()
-        if not auction.over_budget and _due(auction, profile, retry_before)
+        if not auction.decision and not auction.over_budget and _due(auction, profile, retry_before)
     ]
     for auction in due[:limit]:
         _judge(auction, profile)
@@ -196,13 +205,8 @@ def title(edict: edikte.Edict) -> str:
 
 
 def _store_photo(auction: Auction, url: str) -> None:
-    time.sleep(PAUSE)
-    try:
-        status, body = edikte.http_get(url)
-    except OSError as error:
-        log.warning("Auction photo %s: %s", url, error)
-        return
-    if status != 200:
+    body = _download(url)
+    if body is None:
         return
     try:
         image = Image.open(io.BytesIO(body)).convert("RGB")
@@ -212,3 +216,107 @@ def _store_photo(auction: Auction, url: str) -> None:
     out = io.BytesIO()
     image.save(out, "JPEG", quality=85)
     auction.photo.save(f"{uuid.uuid4().hex[:12]}.jpg", ContentFile(out.getvalue()))
+
+
+# The couple's decision
+
+FILE_KINDS = {
+    "Langgutachten": Document.Kind.VALUATION_REPORT,
+    "Grundriss": Document.Kind.FLOOR_PLAN,
+}
+
+
+def watch(auction: Auction, user) -> House:
+    """A house for the auction, with what the edict says; its files follow with the next
+    scheduler round. Watching it again gives the same house."""
+    with transaction.atomic():
+        auction = Auction.objects.select_for_update().get(pk=auction.pk)
+        if auction.house:
+            return auction.house
+        house = House.objects.create(
+            title=auction.title[:200],
+            address=auction.address,
+            address_precision=House.Precision.EXACT if auction.street else "",
+            living_area=auction.living_area,
+            plot_area=auction.plot_area,
+            created_by=user,
+            origin=House.Origin.AUCTION,
+        )
+        if auction.estimate:
+            house.prices.create(
+                date=timezone.localdate(), price=auction.estimate, source=PricePoint.Source.AUCTION
+            )
+        if auction.photo:
+            with auction.photo.open("rb") as photo:
+                house.photo.save("auction.jpg", ContentFile(photo.read()))
+        _decide(auction, Auction.Decision.WATCH, user, house=house)
+    return house
+
+
+def dismiss(auction: Auction, user) -> None:
+    if not auction.decision:
+        _decide(auction, Auction.Decision.DISMISS, user)
+
+
+def undo(auction: Auction) -> None:
+    """Take back "Not for us"; a watched auction keeps its house."""
+    if auction.decision == Auction.Decision.DISMISS:
+        auction.decision, auction.decided_by, auction.decided_at = "", None, None
+        auction.save(update_fields=["decision", "decided_by", "decided_at"])
+
+
+def _decide(auction, decision, user, house=None):
+    auction.decision, auction.decided_by, auction.decided_at = decision, user, timezone.now()
+    auction.house = house or auction.house
+    auction.save(update_fields=["decision", "decided_by", "decided_at", "house"])
+
+
+def fetch_watched_files() -> None:
+    """Download the files of watched auctions to their houses, then ask for an analysis.
+    A file that cannot be read now is tried again in the next round."""
+    for auction in Auction.objects.filter(house__isnull=False, files_fetched=False):
+        house = auction.house
+        have = set(house.documents.values_list("name", flat=True))
+        missing = False
+        for kind, name, url in auction.files:
+            if name in have:
+                continue
+            data = _download(url)
+            if data is None:
+                missing = True
+                continue
+            documents.add(
+                data,
+                documents.clean_name(name),
+                _content_type(name),
+                house=house,
+                kind=FILE_KINDS.get(kind, Document.Kind.OTHER),
+            )
+        if not missing:
+            auction.files_fetched = True
+            auction.save(update_fields=["files_fetched"])
+            request_analysis(house, Analysis.Trigger.AUTO, timezone.localdate())
+
+
+def _download(url) -> bytes | None:
+    time.sleep(PAUSE)
+    try:
+        status, body = edikte.http_get(url)
+    except OSError as error:
+        log.warning("Auction file %s: %s", url, error)
+        return None
+    if status != 200:
+        log.warning("Auction file %s: HTTP %s", url, status)
+        return None
+    return body
+
+
+def _content_type(name: str) -> str:
+    lower = name.lower()
+    if lower.endswith(".pdf"):
+        return "application/pdf"
+    if lower.endswith((".jpg", ".jpeg")):
+        return "image/jpeg"
+    if lower.endswith(".png"):
+        return "image/png"
+    return "application/octet-stream"

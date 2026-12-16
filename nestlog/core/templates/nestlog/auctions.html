@@ -8,13 +8,14 @@
 <nav class="filter-row" aria-label="Show auctions">
   <a href="?"{% if not show %} aria-current="true"{% endif %}>Suitable</a>
   <a href="?show=all"{% if show == "all" %} aria-current="true"{% endif %}>All ({{ total }})</a>
+  <a href="?show=dismissed"{% if show == "dismissed" %} aria-current="true"{% endif %}>Not for us{% if dismissed %} ({{ dismissed }}){% endif %}</a>
 </nav>
 
 <div class="houses">
 {% for auction in auctions %}
   {% include "nestlog/auction_row.html" %}
 {% empty %}
-  <p class="muted">{% if show %}No upcoming auctions.{% else %}No suitable auctions right now. <a href="?show=all">Show all</a>{% endif %}</p>
+  <p class="muted">{% if show == "dismissed" %}Nothing set aside.{% elif show %}No upcoming auctions.{% else %}No suitable auctions right now. <a href="?show=all">Show all</a>{% endif %}</p>
 {% endfor %}
 </div>
 </div>
