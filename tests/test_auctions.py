@@ -85,7 +85,8 @@ def test_the_first_photo_is_kept_small(court):
     assert f"{FILES}/c2/$file/IMG_0002.JPG" not in court.requests
 
 
-def test_a_useless_label_gives_way_to_category_and_town(court):
+@pytest.mark.parametrize("label", ["Exekutionssache Maria Muster", "EZ 235 KG 23012", "Objekt 1"])
+def test_a_useless_label_gives_way_to_category_and_town(court, label):
     court[site.search_url()] = (200, search_page(row(HOUSE)))
     court[site.edict_url(HOUSE)] = (
         200,

@@ -129,3 +129,9 @@ def test_a_sale_names_the_property_and_the_winning_bid():
     assert edict.register_key == "99001/123/22"
     assert edict.sale_price == 330000
     assert edict.changed_on == dt.date(2036, 1, 20)
+
+
+def test_dates_without_leading_zeros():
+    edict = edikte.parse_edict(edict_page(when="am 8.1.2027 um 8:30 Uhr").decode(), ID)
+
+    assert edict.auction_at == dt.datetime(2027, 1, 8, 8, 30, tzinfo=VIENNA)

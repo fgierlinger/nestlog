@@ -35,7 +35,7 @@ News = AuctionNews
 PAUSE = 1.5  # seconds between two pages, to go easy on the court's server
 PHOTO_EDGE = 1600
 # Labels that name the case or a number rather than the property.
-_USELESS_LABEL = re.compile(r"^(exekutionssache|exs\b|objekt\s*\d|\d|e\s*\d)", re.I)
+_USELESS_LABEL = re.compile(r"^(exekutionssache|exs\b|objekt\s*\d|\d|e\s*\d|ez\s*\d)", re.I)
 
 
 def check_auctions(today: dt.date) -> None:

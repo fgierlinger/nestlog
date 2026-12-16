@@ -136,7 +136,7 @@ _SOLD_PROPERTY = re.compile(
     r"<strong>(\d+)&nbsp;[^<]*</strong>\s*EZ\s*<strong>(\d+)</strong>(?:\s*<br>\s*BLNr\.\s*(\d+))?"
 )
 _SALE_PRICE = re.compile(r"Meistbot von\s*<strong>([\d.,]+)</strong>")
-_WHEN = re.compile(r"(\d{2}\.\d{2}\.\d{4})(?:\s+um\s+(\d{1,2})[:.](\d{2}))?")
+_WHEN = re.compile(r"(\d{1,2}\.\d{1,2}\.\d{4})(?:\s+um\s+(\d{1,2})[:.](\d{2}))?")
 # Upload rows whose files are worth keeping, and the kind nestlog files them under.
 FILE_KINDS = {
     "Langgutachten": "Langgutachten",
