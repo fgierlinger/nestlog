@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.27.1 (2026-12-16)
+
+### Fix
+
+- show auctions as suitable only once checked, and keep the nav on screen on phones (#42)
+
 ## v0.27.0 (2026-12-16)
 
 ### Feat
