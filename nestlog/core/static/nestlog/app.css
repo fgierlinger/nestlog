@@ -349,5 +349,11 @@ details.tl.mail[open] summary { margin-bottom: 8px; }
 /* Auctions */
 .auction-row:hover { border-color: var(--line); }
 .auction-row .price .label { font-size: .75rem; color: var(--muted); }
+.auction-row .price .now, .auction-row .price .bid { white-space: nowrap; }
+.auction-row .price .bid { font-family: var(--font-mono); font-size: .85rem; }
+/* Phones: one line per price, label before value, so both fit the card. */
+@media (max-width: 520px) {
+  .auction-row .price { grid-auto-flow: row; grid-template-columns: auto auto; justify-content: start; align-items: baseline; gap: 2px 10px; }
+}
 .auction-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .auction-actions form { margin: 0; }
