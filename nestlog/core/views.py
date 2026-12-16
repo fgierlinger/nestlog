@@ -601,6 +601,7 @@ def auctions_page(request):
         "show": show,
         "total": len(everything) - len(dismissed),
         "dismissed": len(dismissed),
+        "waiting": auctions.waiting(everything) if not show else 0,
     }
     return render(request, "nestlog/auctions.html", context)
 

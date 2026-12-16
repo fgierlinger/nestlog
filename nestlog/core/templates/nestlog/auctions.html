@@ -11,6 +11,8 @@
   <a href="?show=dismissed"{% if show == "dismissed" %} aria-current="true"{% endif %}>Not for us{% if dismissed %} ({{ dismissed }}){% endif %}</a>
 </nav>
 
+{% if waiting %}<p class="muted small">{{ waiting }} auction{{ waiting|pluralize:" is,s are" }} still waiting for {{ waiting|pluralize:"its,their" }} check. <a href="?show=all">Show all</a></p>{% endif %}
+
 <div class="houses">
 {% for auction in auctions %}
   {% include "nestlog/auction_row.html" %}

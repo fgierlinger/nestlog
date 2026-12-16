@@ -98,8 +98,23 @@ def upcoming() -> list[Auction]:
 
 
 def suitable(auction_list) -> list:
-    """Undecided, within budget and not judged unfit; one not checked yet counts."""
-    return [a for a in auction_list if not a.decision and not a.over_budget and a.verdict != "-"]
+    """Undecided, within budget and judged + or ~. Without an API key nothing is checked,
+    so the price rule alone decides."""
+    checked = analyses_enabled()
+    return [
+        a
+        for a in auction_list
+        if not a.decision
+        and not a.over_budget
+        and (a.verdict in ("+", "~") if checked else a.verdict != "-")
+    ]
+
+
+def waiting(auction_list) -> int:
+    """How many undecided auctions within budget still wait for their check."""
+    if not analyses_enabled():
+        return 0
+    return sum(1 for a in auction_list if not a.decision and not a.over_budget and not a.verdict)
 
 
 def get_judge() -> AuctionJudge:

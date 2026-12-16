@@ -164,7 +164,7 @@ def tab(client, query=""):
 def test_the_tab_lists_upcoming_auctions_soonest_first(alex, court):
     check_auctions(TODAY)
 
-    html = tab(alex)
+    html = tab(alex, "?show=all")
 
     assert html.index("Einfamilienhaus mit Garten") < html.index("Wohnung Top 3")
     text = " ".join(re.sub(r"<[^>]+>", " ", html).split())
@@ -180,7 +180,7 @@ def test_the_tab_shows_the_photo(alex, court):
     check_auctions(TODAY)
     house = Auction.objects.get(edict_id=HOUSE)
 
-    assert f'src="/auctions/{house.pk}/photo/' in tab(alex)
+    assert f'src="/auctions/{house.pk}/photo/' in tab(alex, "?show=all")
     assert alex.get(f"/auctions/{house.pk}/photo/").status_code == 200
 
 
@@ -189,7 +189,7 @@ def test_past_and_unlisted_auctions_leave_the_tab(alex, court):
     Auction.objects.filter(edict_id=HOUSE).update(auction_at=timezone.now() - dt.timedelta(hours=1))
     Auction.objects.filter(edict_id=FLAT).update(listed=False)
 
-    html = tab(alex)
+    html = tab(alex, "?show=all")
 
     assert "Einfamilienhaus mit Garten" not in html and "Wohnung Top 3" not in html
 
