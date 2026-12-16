@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.27.2 (2026-12-16)
+
+### Fix
+
+- stack an auction's prices on phones so the Geringstes Gebot stays on the card (#43)
+
 ## v0.27.1 (2026-12-16)
 
 ### Fix
