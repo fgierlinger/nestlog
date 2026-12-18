@@ -51,6 +51,19 @@ def test_a_willhaben_copy_creates_the_house_from_its_listing(alex, listing):
     assert "No mails waiting." in alex.get("/inbox/").text
 
 
+def test_a_listing_no_longer_online_still_makes_the_house_from_the_mail(alex, willhaben):
+    willhaben[BY_CODE] = (404, b"gone")
+    mail = receive(willhaben_copy(code="1234567890"))
+
+    create(alex, mail)
+
+    house = House.objects.get()
+    assert house.title == "Haus mit Garten in Beispielsdorf"
+    assert house.address == "2511 Beispielsdorf"
+    assert house.current_price == 554000
+    assert house.listings.get().offline_since is not None
+
+
 def test_a_listing_already_in_nestlog_gets_the_mail_instead_of_a_second_house(alex, listing):
     alex.post("/houses/new/link/", {"url": URL})
     known = House.objects.get()

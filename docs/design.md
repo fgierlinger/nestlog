@@ -97,9 +97,11 @@ How to run it is described in [`deployment.md`](deployment.md).
 
 Tried in order; the first confident match wins:
 
-1. A willhaben listing ID or URL in subject or body. willhaben's copy of an
-   inquiry ("Anfrage zu …" from `no-reply@willhaben.at`) carries it as
-   `willhaben-Code: <id>` and counts as our outgoing inquiry.
+1. A willhaben listing ID or URL in subject or body, of a listing nestlog
+   already follows. willhaben's copy of an inquiry ("Anfrage zu …" from
+   `no-reply@willhaben.at`) carries it as `willhaben-Code: <id>` and counts as
+   our outgoing inquiry. A mail naming a listing nestlog does not know stays in
+   the inbox.
 2. `In-Reply-To` / `References` pointing to a mail already assigned. (A
    makler's first answer refers to willhaben's relay mail, which we never see,
    so this only matches later replies.)
@@ -119,18 +121,23 @@ a suggestion (if any) is offered and assigned with one click.
 * Each assigned mail records how: willhaben code, reply, title, makler, by hand
   (who), or "new house from this mail". **Not this house** sends a mail back
   to the inbox and excludes it from automatic matching.
+* A mail about no house (willhaben's newsletters, search-agent tips, ads) goes
+  in the bin from the inbox: it leaves the inbox and its count and is never
+  matched, but is kept under "Discarded" and can be restored.
 * A new house, from a mail or a link, gets no analysis by itself: the first one
   starts when the makler's documents arrive, or when you press "Analyse". A ✦
   document in a mail older than `NESTLOG_MAIL_ANALYSIS_MAX_AGE_DAYS` (default
   14) starts none, so a backlog of old inquiries does not start a pile of paid
   analyses.
 
-A new house is created only from a mail containing a willhaben listing ID (the
-listing is read as for a pasted link; the house starts as **Inquired**), or by
-hand: by pasting a willhaben link or fully manual for houses from other
-sources. A house's willhaben link can also be added or replaced later on its
-edit page (the listing is then read at once); a listing that already belongs
-to another house is refused.
+A new house is only ever created by hand: "New house from this mail" in the
+inbox (with a willhaben listing ID the listing is read as for a pasted link and
+the house starts as **Inquired**), a pasted willhaben link, or fully manual for
+houses from other sources. Mails never create houses by themselves, because
+the inquiry address also receives willhaben's newsletters and tips. A house's
+willhaben link can also be added or replaced later on its edit page (the
+listing is then read at once); a listing that already belongs to another house
+is refused.
 
 ## Data model
 

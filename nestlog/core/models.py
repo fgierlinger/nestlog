@@ -457,6 +457,11 @@ class Mail(models.Model):
     )
     # Sent back with "Not this house": nestlog leaves it for a person to assign.
     no_auto_match = models.BooleanField(default=False)
+    # Put in the bin from the Inbox: about no house (newsletters, tips, ads); never matched.
+    discarded_at = models.DateTimeField(null=True, blank=True)
+    discarded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     documents_extracted = models.BooleanField(default=False)
     fetched_at = models.DateTimeField(auto_now_add=True)
 

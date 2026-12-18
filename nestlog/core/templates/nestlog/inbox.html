@@ -1,8 +1,16 @@
 {% extends "nestlog/base.html" %}
 {% block title %}Inbox · nestlog{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Inbox</h1><p class="muted">Mails that nestlog could not match to a house. Assign each to its house.</p></div></div>
+<div class="page-head"><div><h1>Inbox</h1><p class="muted">Mails that nestlog could not match to a house. Assign each to its house, make a new house from it, or put it in the bin if it is about no house.</p></div></div>
 <section class="panel narrow mails">
   {% for mail in mails %}{% include "nestlog/mail.html" %}{% empty %}<p class="muted">No mails waiting.</p>{% endfor %}
 </section>
+{% if discarded %}
+<details class="more discarded narrow"><summary>Discarded ({{ discarded|length }})</summary>
+  <ul class="discarded-list">
+    {% for mail in discarded %}<li><span><b>{{ mail.subject|default:"(no subject)" }}</b> <span class="small muted">{{ mail.date|date:"d.m.Y" }} · {{ mail.sender }} · discarded by {{ mail.discarded_by.username|default:"someone" }}</span></span>
+      <form method="post" action="{% url 'restore_mail' mail.pk %}">{% csrf_token %}<button class="btn ghost" type="submit">Restore</button></form></li>{% endfor %}
+  </ul>
+</details>
+{% endif %}
 {% endblock %}
