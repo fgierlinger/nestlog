@@ -5,7 +5,8 @@
       <span class="from small muted">{% if mail.direction == "out" %}Sent · to {{ mail.to }}{% else %}{{ mail.sender }}{% endif %}</span>
       {% with attached=mail.documents.all %}{% if attached %}<span class="attached small muted">📎 {% for d in attached %}{{ d.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}{% endwith %}
     </summary>
-    <div class="mail-text">{{ mail.text|linebreaksbr }}</div>
+    <div class="mail-text">{{ mail.text|urlizetrunc:60|linebreaksbr }}</div>
+    {% include "nestlog/mail_links.html" %}
   </details>
   {% if mail.house and mail.matched_by %}
   <div class="mail-match small muted">

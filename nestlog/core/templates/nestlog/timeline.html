@@ -18,7 +18,8 @@
       <div class="tl-mail">
         <p class="small"><b>{{ e.title }}</b><br><span class="muted">{% if mail.direction == "out" %}To {{ mail.to }}{% else %}From {{ mail.sender }}{% endif %} · {{ e.at|date:"d.m.Y, H:i" }}</span></p>
         {% with attached=mail.documents.all %}{% if attached %}<p class="small muted">📎 {% for d in attached %}<a href="{% url 'document_file' d.pk %}" target="_blank" rel="noopener">{{ d.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}{% endwith %}
-        <div class="mail-text">{{ mail.text|linebreaksbr }}</div>
+        <div class="mail-text">{{ mail.text|urlizetrunc:60|linebreaksbr }}</div>
+        {% include "nestlog/mail_links.html" %}
         {% if mail.matched_by %}
         <div class="mail-match small muted">
           <span>{% if mail.matched_by == "hand" %}assigned by {{ mail.assigned_by.username|default:"someone" }}{% else %}{{ mail.get_matched_by_display }}{% endif %}</span>

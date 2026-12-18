@@ -2,6 +2,7 @@
 
 import datetime as dt
 from decimal import Decimal
+from urllib.parse import urlsplit
 
 from django import template
 from django.utils import timezone
@@ -101,3 +102,9 @@ def tel(number):
     number = str(number or "").strip()
     digits = "".join(c for c in number if c.isdigit())
     return f"+{digits}" if number.startswith("+") else digits
+
+
+@register.filter
+def site(url):
+    """The site a link leads to: "https://www.willhaben.at/iad/…" → "www.willhaben.at"."""
+    return urlsplit(str(url or "")).hostname or ""

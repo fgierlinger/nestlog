@@ -16,7 +16,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from nestlog.core.documents import extract_pending
-from nestlog.core.mail_text import mail_text
+from nestlog.core.mail_text import mail_links, mail_text
 from nestlog.core.matching import match_waiting
 from nestlog.core.models import Mail, MailboxState
 
@@ -58,6 +58,7 @@ def check_mail_if_due(now: dt.datetime) -> None:
         return
     MailboxState.objects.filter(pk=state.pk).update(last_check=now, error="")
     extract_pending()
+    read_pending_links()
     placed = match_waiting(now)
     if new or placed:
         log.info("Stored %d new mails, matched %d to houses", new, placed)
@@ -191,6 +192,7 @@ def store(raw: bytes) -> bool:
         subject=str(message["Subject"] or "")[:500],
         date=_date(message),
         text=mail_text(message),
+        links=mail_links(message),
     )
     with transaction.atomic():
         mail.file.save(
@@ -200,6 +202,18 @@ def store(raw: bytes) -> bool:
         )
         mail.save()
     return True
+
+
+def read_pending_links() -> None:
+    """The links of mails stored before nestlog kept them."""
+    for mail in Mail.objects.filter(links__isnull=True).order_by("id"):
+        try:
+            with mail.file.open("rb") as raw:
+                mail.links = mail_links(BytesParser(policy=policy.default).parse(raw))
+        except Exception:  # one broken mail must not stop the others
+            log.exception("Links of mail %s could not be read", mail.pk)
+            mail.links = []
+        mail.save(update_fields=["links"])
 
 
 def _ours(sender: str) -> bool:
