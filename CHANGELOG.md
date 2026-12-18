@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.31.0 (2026-12-18)
+
+### Feat
+
+- upload several documents at once, with drag and drop (#49)
+
 ## v0.30.0 (2026-12-18)
 
 ### Feat

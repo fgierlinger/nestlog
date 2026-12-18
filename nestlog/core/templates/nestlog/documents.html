@@ -1,11 +1,13 @@
-{% load nestlog %}<section class="panel" id="documents">
+{% load nestlog %}<section class="panel" id="documents" data-drop-upload="upload-{{ house.pk }}">
   <div class="panel-head">
     <h2>Documents</h2>
     <form method="post" action="{% url 'add_document' house.pk %}" enctype="multipart/form-data">{% csrf_token %}
       <label class="btn ghost" for="upload-{{ house.pk }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Upload</label>
-      <input id="upload-{{ house.pk }}" class="visually-hidden" type="file" name="file" accept="application/pdf,image/*" onchange="this.form.submit()">
+      <input id="upload-{{ house.pk }}" class="visually-hidden" type="file" name="file" accept="application/pdf,image/*" multiple onchange="this.form.submit()">
     </form>
   </div>
+  <label class="drop-zone" for="upload-{{ house.pk }}"><span>Drop PDFs or images here, or <u>choose files</u></span><span class="small muted">Several at once · up to 50 MB each</span></label>
+  <p class="drop-busy small muted" role="status" hidden>Uploading…</p>
   {% if documents %}
   <ul class="documents">
     {% for d in documents %}<li class="doc">
