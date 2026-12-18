@@ -115,6 +115,20 @@ def test_the_links_are_listed_under_the_mail(alex, check):
     assert "www.willhaben.at" in links
 
 
+def test_the_links_show_on_the_house_page_too(alex, check):
+    from nestlog.core.models import House
+
+    leni = House.objects.create(title="Haus Leni", status=House.Status.INQUIRED)
+    check(html_mail(f'Zur <a href="{LISTING}">Anzeige</a>'))
+    Mail.objects.update(house=leni)
+
+    page = alex.get(f"/houses/{leni.pk}/").text
+    edit = alex.get(f"/houses/{leni.pk}/edit/").text
+
+    for html in (page, edit):
+        assert f'href="{LISTING.replace("&", "&amp;")}" target="_blank"' in html
+
+
 def test_the_text_itself_stays_as_it_was(check):
     check(html_mail(f'Zur <a href="{LISTING}">Anzeige</a>'))
 

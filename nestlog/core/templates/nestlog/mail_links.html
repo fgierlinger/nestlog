@@ -1,0 +1,3 @@
+{% load nestlog %}{% if mail.links %}<ul class="mail-links small">{% for link in mail.links %}
+  <li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.text }}</a>{% if link.url|slice:":4" == "http" %} <span class="muted">{{ link.url|site }} ↗</span>{% endif %}</li>{% endfor %}
+</ul>{% endif %}

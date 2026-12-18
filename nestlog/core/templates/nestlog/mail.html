@@ -6,9 +6,7 @@
       {% with attached=mail.documents.all %}{% if attached %}<span class="attached small muted">📎 {% for d in attached %}{{ d.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}{% endwith %}
     </summary>
     <div class="mail-text">{{ mail.text|urlizetrunc:60|linebreaksbr }}</div>
-    {% if mail.links %}<ul class="mail-links small">{% for link in mail.links %}
-      <li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.text }}</a>{% if link.url|slice:":4" == "http" %} <span class="muted">{{ link.url|site }} ↗</span>{% endif %}</li>{% endfor %}
-    </ul>{% endif %}
+    {% include "nestlog/mail_links.html" %}
   </details>
   {% if mail.house and mail.matched_by %}
   <div class="mail-match small muted">
