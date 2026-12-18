@@ -69,6 +69,26 @@ def house_from_listing(
     return house
 
 
+def set_listing(house: House, url: str, today) -> None:
+    """Follow the willhaben listing at `url` for an existing house: a new or different
+    listing replaces the house's willhaben listing and is read at once, as by the daily
+    check."""
+    listing_id = willhaben_listing_id(url)
+    listing = house.willhaben_listing
+    if listing and listing.willhaben_id == listing_id:
+        if listing.url != url:
+            listing.url = url
+            listing.save(update_fields=["url"])
+        return
+    if listing is None:
+        listing = house.listings.create(url=url, willhaben_id=listing_id)
+    else:
+        listing.url, listing.willhaben_id = url, listing_id
+        listing.offline_since = listing.offline_noticed_at = listing.read_failing_since = None
+        listing.save()
+    update_from_listing(listing, today)
+
+
 def house_for_mail(mail, today, user=None) -> House:
     """A new house for a mail: from its willhaben listing if it names one, else from the mail.
 

@@ -65,7 +65,7 @@
     {% include "nestlog/timeline.html" %}
     {% with snapshot=house.listing_snapshot %}{% if snapshot %}
     <section class="panel">
-      <div class="panel-head"><h2>From the listing</h2><span class="small muted">as of {{ snapshot.taken_on }} · checked {{ house.willhaben_listing.checked_on }}</span></div>
+      <div class="panel-head"><h2>From the listing</h2><span class="small muted">as of {{ snapshot.taken_on }} · checked {{ house.willhaben_listing.checked_on }} · <a class="small" href="{{ house.willhaben_listing.url }}" target="_blank" rel="noopener">willhaben ↗</a></span></div>
       {% with photos=snapshot.photos.all %}{% if photos %}<div class="photo-strip">{% for photo in photos %}<a href="{% url 'listing_photo' house.pk photo.position %}" target="_blank"><img src="{% url 'listing_photo' house.pk photo.position %}?v={{ snapshot.pk }}" alt="Listing photo {{ photo.position }}" loading="lazy"></a>{% endfor %}</div>{% endif %}{% endwith %}
       {% if snapshot.description %}<details class="more"><summary>Description</summary><p class="prose">{{ snapshot.description|linebreaksbr }}</p></details>{% endif %}
     </section>

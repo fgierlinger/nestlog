@@ -128,7 +128,9 @@ a suggestion (if any) is offered and assigned with one click.
 A new house is created only from a mail containing a willhaben listing ID (the
 listing is read as for a pasted link; the house starts as **Inquired**), or by
 hand: by pasting a willhaben link or fully manual for houses from other
-sources.
+sources. A house's willhaben link can also be added or replaced later on its
+edit page (the listing is then read at once); a listing that already belongs
+to another house is refused.
 
 ## Data model
 
