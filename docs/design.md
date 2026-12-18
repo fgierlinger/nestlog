@@ -87,7 +87,8 @@ How to run it is described in [`deployment.md`](deployment.md).
    everything else → other) and can be corrected on the house's edit page;
    the house page shows it as a label. The analysis reads exposés, floor plans
    and energy certificates (marked ✦); "Other" (contracts, expert reports) is
-   not sent, for cost. PDFs and images can also be uploaded by hand. Links in
+   not sent, for cost. PDFs and images can also be uploaded by hand, several at once: chosen, or
+   dropped on the Documents panel (one analysis for the lot). Links in
    mails are not listed or fetched.
    Mails stored before documents existed are read again at the next check.
 7. Prices in mails are ignored; the daily listing check records prices.
