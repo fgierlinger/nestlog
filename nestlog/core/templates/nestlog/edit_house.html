@@ -8,6 +8,8 @@
 <form class="panel form-grid" method="post" novalidate>
   {% csrf_token %}
   {% include "nestlog/field.html" with field=form.title %}
+  {% include "nestlog/field.html" with field=form.listing_url %}
+  <span class="small muted">{{ form.listing_url.help_text }}{% with listing=house.willhaben_listing %}{% if listing %} <a href="{{ listing.url }}" target="_blank" rel="noopener">Open on willhaben ↗</a>{% endif %}{% endwith %}</span>
   {% include "nestlog/field.html" with field=form.address %}
   {% include "nestlog/field.html" with field=form.municipality %}
   <span class="small muted">{{ form.municipality.help_text }}</span>

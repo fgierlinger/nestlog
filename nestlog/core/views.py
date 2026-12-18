@@ -358,6 +358,8 @@ def edit_house(request, pk):
     if request.method == "POST" and form.is_valid():
         form.save()
         facts.set_by_user(house, form.changed_data, request.user)
+        if form.cleaned_data["listing_url"]:
+            intake.set_listing(house, form.cleaned_data["listing_url"], timezone.localdate())
         for document in house_documents:  # the kind of each document, from its drop-down
             kind = request.POST.get(f"kind-{document.pk}")
             if kind in Document.Kind.values and kind != document.kind:

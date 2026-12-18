@@ -1,7 +1,7 @@
 from django import forms
 
 from nestlog.core.listings import willhaben_listing_id
-from nestlog.core.models import Entry, House, LandPrice, PricePoint, SearchProfile
+from nestlog.core.models import Entry, House, LandPrice, Listing, PricePoint, SearchProfile
 
 
 class StyledForm:
@@ -52,9 +52,17 @@ class EditHouseForm(StyledForm, TypedAddressMixin, forms.ModelForm):
         help_text="Only needed when no willhaben listing says where the house is.",
         widget=forms.TextInput(attrs={"list": "municipalities", "autocomplete": "off"}),
     )
+    listing_url = forms.URLField(
+        label="willhaben link",
+        required=False,
+        assume_scheme="https",
+        help_text="Paste a willhaben link to follow its listing; a new link is read at once.",
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        listing = self.instance.willhaben_listing if self.instance.pk else None
+        self.fields["listing_url"].initial = listing.url if listing else ""
         self.choices = {
             municipality_label(row): row.municipality_code
             for row in LandPrice.objects.exclude(municipality_code="").order_by("municipality")
@@ -62,6 +70,23 @@ class EditHouseForm(StyledForm, TypedAddressMixin, forms.ModelForm):
         code = self.instance.municipality_code
         current = next((label for label, c in self.choices.items() if c == code), "")
         self.fields["municipality"].initial = current
+
+    def clean_listing_url(self):
+        url = self.cleaned_data["listing_url"].strip()
+        if not url:
+            return ""
+        listing_id = willhaben_listing_id(url)
+        if not listing_id:
+            raise forms.ValidationError("Paste the link of a willhaben listing.")
+        taken = (
+            Listing.objects.filter(willhaben_id=listing_id)
+            .exclude(house=self.instance)
+            .select_related("house")
+            .first()
+        )
+        if taken:
+            raise forms.ValidationError(f"This listing already belongs to {taken.house.title}.")
+        return url
 
     def clean_municipality(self):
         label = self.cleaned_data["municipality"].strip()
