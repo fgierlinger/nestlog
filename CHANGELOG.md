@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.34.0 (2026-12-18)
+
+### Feat
+
+- list a mail's links under its text, and make web addresses clickable (#51)
+
 ## v0.33.0 (2026-12-18)
 
 ### Feat
