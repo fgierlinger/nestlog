@@ -463,6 +463,8 @@ class Mail(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     documents_extracted = models.BooleanField(default=False)
+    # The HTML part's links, [{"text", "url"}]; None until read (mails from before).
+    links = models.JSONField(null=True, blank=True)
     fetched_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
