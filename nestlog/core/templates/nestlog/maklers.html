@@ -1,0 +1,40 @@
+{% extends "nestlog/base.html" %}
+{% load nestlog %}
+{% block title %}Maklers · nestlog{% endblock %}
+{% block content %}
+<div id="maklers">
+<div class="page-head"><div><h1>Maklers</h1><p class="muted">Everyone who offers us a house, from the contact details on each house.</p></div></div>
+
+<form class="makler-search" method="get" role="search" hx-get="{% url 'maklers' %}" hx-trigger="input changed delay:250ms from:#makler-q, search from:#makler-q" hx-target="#makler-list" hx-select="#makler-list" hx-swap="outerHTML" hx-replace-url="true">
+  <label class="visually-hidden" for="makler-q">Search maklers</label>
+  <input class="input" type="search" id="makler-q" name="q" value="{{ query }}" placeholder="Name, company, mail or phone digits" autocomplete="off" inputmode="search">
+</form>
+
+<div id="makler-list" class="makler-list">
+{% for company in companies %}
+  <section class="panel makler-company">
+    <h2>{% if company.name %}{{ company.name }}{% else %}<span class="muted">No company named</span>{% endif %}</h2>
+    {% for person in company.people %}
+    <div class="makler-person">
+      <div class="makler-who">
+        <h3>{% if person.name %}{{ person.name }}{% else %}<span class="muted">No name</span>{% endif %}</h3>
+        <div class="makler-links">
+          {% for shown, target in person.calls %}<a class="btn" href="tel:{{ target }}">📞 {{ shown }}</a>{% endfor %}
+          {% for email in person.emails %}<a class="btn" href="mailto:{{ email }}">✉ {{ email }}</a>{% endfor %}
+        </div>
+      </div>
+      {% if person.houses %}<ul class="makler-houses">
+        {% for house in person.houses %}<li><a href="{% url 'house' house.pk %}">{{ house.title }}</a> <span class="pill">{{ house.get_status_display }}</span>{% with price=house.current_price %}{% if price %} <span class="num small">{{ price|eur }}</span>{% endif %}{% endwith %}</li>{% endfor %}
+      </ul>{% endif %}
+      {% if person.rejected %}<details class="more"><summary>Rejected ({{ person.rejected|length }})</summary>
+        <ul class="makler-houses rejected">{% for house in person.rejected %}<li><a href="{% url 'house' house.pk %}">{{ house.title }}</a> <span class="pill bad">{{ house.get_status_display }}</span></li>{% endfor %}</ul>
+      </details>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+{% empty %}
+  <p class="muted">{% if query %}No makler matches “{{ query }}”.{% else %}No makler yet: they come from the contact details of each house.{% endif %}</p>
+{% endfor %}
+</div>
+</div>
+{% endblock %}

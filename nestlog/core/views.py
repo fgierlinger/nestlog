@@ -21,6 +21,7 @@ from nestlog.core import (
     facts,
     health,
     intake,
+    maklers,
     matching,
     timeline,
     valuation,
@@ -610,6 +611,13 @@ def activity_page(request):
         shown = activity.SHOWN
     context = activity.for_page(request.user, request.GET.get("group", ""), shown)
     return render(request, "nestlog/activity.html", context)
+
+
+@login_required
+def maklers_page(request):
+    query = request.GET.get("q", "").strip()
+    context = {"companies": maklers.directory(query), "query": query}
+    return render(request, "nestlog/maklers.html", context)
 
 
 @login_required

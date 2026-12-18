@@ -367,3 +367,16 @@ details.tl.mail[open] summary { margin-bottom: 8px; }
 }
 .auction-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .auction-actions form { margin: 0; }
+
+/* Maklers */
+.makler-search { margin-bottom: 14px; }
+.makler-list { display: grid; gap: 14px; }
+.makler-company h2 { font-size: 1.05rem; margin-bottom: 4px; }
+.makler-person { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 8px; }
+.makler-who { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.makler-who h3 { font-size: .95rem; }
+.makler-links { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.makler-links .btn { font-size: .85rem; overflow-wrap: anywhere; }
+.makler-houses { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.makler-houses li { overflow-wrap: anywhere; }
+.makler-houses.rejected { opacity: .7; margin-top: 6px; }
