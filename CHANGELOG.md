@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.32.0 (2026-12-18)
+
+### Feat
+
+- add or replace a house's willhaben link on the edit page (#50)
+
 ## v0.31.0 (2026-12-18)
 
 ### Feat
