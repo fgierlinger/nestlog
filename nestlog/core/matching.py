@@ -28,7 +28,8 @@ WILLHABEN = "no-reply@willhaben.at"
 def match_waiting(now: dt.datetime) -> int:
     """Try every waiting mail, oldest first, so a thread's first mail is placed first."""
     placed = 0
-    waiting = Mail.objects.filter(house=None, no_auto_match=False).order_by("date", "id")
+    waiting = Mail.objects.filter(house=None, no_auto_match=False, discarded_at=None)
+    waiting = waiting.order_by("date", "id")
     for mail in waiting:
         try:
             placed += bool(match(mail, now))
@@ -40,10 +41,10 @@ def match_waiting(now: dt.datetime) -> int:
 def match(mail: Mail, now: dt.datetime) -> House | None:
     found = intake.listing_in_mail(mail)
     if found:
+        # Only a listing nestlog already follows. The inquiry address also gets willhaben's
+        # newsletters and tips, so a new house is only ever made by hand, from the Inbox.
         house = intake.known_house(found[1])
-        if house is None:
-            house = intake.house_for_mail(mail, timezone.localdate(now))
-        return assign(mail, house, Mail.Match.CODE)
+        return assign(mail, house, Mail.Match.CODE) if house else None
     for how, rule in [
         (Mail.Match.REPLY, _by_reply),
         (Mail.Match.TITLE, _by_title),

@@ -16,7 +16,7 @@ def inbox(request):
     if not request.user.is_authenticated:
         return {}
     return {
-        "inbox_count": Mail.objects.filter(house=None).count(),
+        "inbox_count": Mail.objects.filter(house=None, discarded_at=None).count(),
         "activity_count": cache(lambda: activity.unread(request.user)),
         "activity_warn": cache(lambda: bool(problems.current())),
         "auction_count": cache(lambda: len(auctions.suitable(auctions.upcoming()))),

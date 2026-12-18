@@ -260,15 +260,16 @@ details.more[open] summary { margin-bottom: 10px; }
 .mail-text { font-size: .88rem; margin-top: 8px; padding-left: 10px; border-left: 3px solid var(--line); overflow-wrap: anywhere; max-height: 28rem; overflow-y: auto; }
 .narrow { max-width: 760px; }
 
-/* Inbox actions: one row (label, house, Assign, New house). The drop-down may
+/* Inbox actions: one row (label, house, Assign, New house, bin). The drop-down may
    shrink: a long house title is cut off inside it instead of widening the row. */
-.mail-actions { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.mail-actions { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; }
 .mail-actions > form { display: contents; }
 .mail-actions select { width: 100%; min-width: 0; text-overflow: ellipsis; }
 @media (max-width: 520px) {
   .mail-actions { grid-template-columns: minmax(0, 1fr) auto; }
   .mail-actions label { grid-column: 1 / -1; }
-  .mail-actions .new-house { grid-column: 1 / -1; justify-self: start; }
+  .mail-actions .new-house { grid-column: 1; justify-self: start; }
+  .mail-actions .bin { grid-column: 2; justify-self: end; }
 }
 .mail-match { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .mail-match form { display: inline; }
@@ -386,3 +387,11 @@ details.tl.mail[open] summary { margin-bottom: 8px; }
 .drop-zone:hover { border-color: var(--blueprint); color: var(--blueprint); }
 #documents.dragging { outline: 2px dashed var(--blueprint); outline-offset: -6px; background: var(--blueprint-soft); }
 #documents.dragging .drop-zone { border-color: var(--blueprint); color: var(--blueprint); }
+
+/* Inbox: the bin */
+.btn.bin { padding-inline: 8px; color: var(--muted); }
+.btn.bin:hover { color: var(--bad); }
+.discarded { margin-top: 14px; }
+.discarded-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.discarded-list li { display: flex; gap: 10px; align-items: center; justify-content: space-between; overflow-wrap: anywhere; }
+.discarded-list form { margin: 0; flex: none; }

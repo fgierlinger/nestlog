@@ -158,15 +158,14 @@ def test_a_known_makler_with_two_active_houses_is_no_match(check):
 # S2: willhaben mails and new houses
 
 
-def test_a_willhaben_mail_creates_a_new_house_from_its_listing(online, check):
+def test_a_willhaben_mail_for_an_unknown_listing_stays_in_the_inbox(online, check):
+    """The address also gets willhaben's newsletters and tips: they must not become houses.
+    New houses are only made by hand, from the Inbox."""
     check(willhaben_copy(code="1234567890", date=NOW - dt.timedelta(days=1)))
 
-    new = House.objects.get()
-    assert new.title == "Haus mit Garten in Beispielsdorf"
-    assert new.status == House.Status.INQUIRED
-    assert new.listings.get().willhaben_id == "1234567890"
-    assert mail("<1001.42@willhaben.at>").house == new
-    assert not new.analyses.exists()  # only the makler's documents start one
+    assert not House.objects.exists()
+    assert mail("<1001.42@willhaben.at>").house is None
+    assert BY_CODE not in online.requests
 
 
 def test_a_willhaben_mail_for_a_house_created_before_is_assigned_to_it(alex, online, check):
@@ -178,25 +177,6 @@ def test_a_willhaben_mail_for_a_house_created_before_is_assigned_to_it(alex, onl
     assert House.objects.count() == 1
     assert mail("<1001.42@willhaben.at>").house == known
     assert BY_CODE not in online.requests  # the listing is not read again for the mail
-
-
-def test_a_willhaben_mail_for_a_listing_no_longer_online(willhaben, check):
-    willhaben[BY_CODE] = (404, b"gone")
-
-    check(willhaben_copy(code="1234567890", date=NOW - dt.timedelta(days=1)))
-
-    new = House.objects.get()
-    assert new.title == "Haus mit Garten in Beispielsdorf"
-    assert new.address == "2511 Beispielsdorf"
-    assert new.current_price == 554000
-    assert new.listings.get().offline_since is not None
-    assert not new.analyses.exists()
-
-
-def test_an_old_mail_creates_the_house_from_its_listing(online, check, settings):
-    check(willhaben_copy(code="1234567890", date=NOW - dt.timedelta(days=15)))
-
-    assert House.objects.get().listings.get().latest_snapshot is not None
 
 
 # S3: the status follows the mails

@@ -244,11 +244,33 @@ def entry_photo(request, pk):
 
 @login_required
 def inbox(request):
+    waiting = Mail.objects.filter(house=None)
     context = {
-        "mails": Mail.objects.filter(house=None),
+        "mails": waiting.filter(discarded_at=None),
+        "discarded": waiting.exclude(discarded_at=None).order_by("-discarded_at"),
         "houses": House.objects.order_by("title"),
     }
     return render(request, "nestlog/inbox.html", context)
+
+
+@login_required
+def discard_mail(request, pk):
+    """The bin: a mail about no house leaves the Inbox and is never matched."""
+    mail = get_object_or_404(Mail, pk=pk, house=None)
+    if request.method == "POST":
+        mail.discarded_at, mail.discarded_by = timezone.now(), request.user
+        mail.save(update_fields=["discarded_at", "discarded_by"])
+        messages.info(request, f"Discarded “{mail.subject or '(no subject)'}”.")
+    return redirect("inbox")
+
+
+@login_required
+def restore_mail(request, pk):
+    mail = get_object_or_404(Mail, pk=pk)
+    if request.method == "POST":
+        mail.discarded_at, mail.discarded_by = None, None
+        mail.save(update_fields=["discarded_at", "discarded_by"])
+    return redirect("inbox")
 
 
 @login_required
