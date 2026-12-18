@@ -13,6 +13,11 @@ _Avoid_: Object, property, listing
 A house's advertisement on willhaben.
 _Avoid_: Ad, Inserat
 
+**Makler**:
+The estate agent offering a house: a company and the people working for it, as named in the
+house's contact details. Several houses can share one.
+_Avoid_: Agent, broker, contact
+
 **Search criteria**:
 The household's one description of what it is looking for, against which every verdict is
 judged.

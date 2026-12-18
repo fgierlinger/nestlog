@@ -345,23 +345,30 @@ estimate       = land value + building value      (shown as a range of ±8 %)
 1. **Houses** (start page): list / pipeline board toggle. Each house shows its
    first listing photo, price, original price struck through, m², plot,
    rooms, location, verdict and status.
-2. **Activity**: feed of what happened across all houses, in its own tab:
+2. **Maklers**: every makler's company, with its people under it and each
+   person's houses (status, price, link; rejected ones folded away), a call
+   and a mail link. There is no makler record: two houses share a company when
+   their company names match ignoring case and spaces, and a person when the
+   names match within it; houses without a company come last. A search box
+   finds a caller by name, company, mail or a few digits of the phone number,
+   however the number is written (+43 664 …, 0664/…).
+3. **Activity**: feed of what happened across all houses, in its own tab:
    mails, status changes, votes, price changes, calls, viewings and notes, new
    houses, analyses and listings gone offline, grouped by day. What the other
    person or nestlog did since your last visit is marked new and counted on the
    tab; your own actions never are. Admin's warnings (storage, the nightly
    snapshot, mail, the scheduler, land prices) sit on top. In the houses list,
    a dot marks each house with something new to you since you last opened it.
-3. **Auctions**: upcoming court auctions from the Ediktsdatei, soonest first,
+4. **Auctions**: upcoming court auctions from the Ediktsdatei, soonest first,
    with photo, verdict and reason, auction date, place, category, Schätzwert,
    Geringstes Gebot, areas and a link to the edict; Suitable, All or Not for
    us; Watch or Not for us on each.
-4. **House detail**: summary, verdict, valuation, key facts, Maps link, price
+5. **House detail**: summary, verdict, valuation, key facts, Maps link, price
    history, timeline, documents and links, status and votes.
-5. **Unassigned inbox.**
-6. **Add house**: paste a willhaben link, or enter by hand.
-7. **Quick entry**: call, viewing or note, one-handed on a phone, with photos.
-8. **Search criteria**: one shared set for the household; either person can
+6. **Unassigned inbox.**
+7. **Add house**: paste a willhaben link, or enter by hand.
+8. **Quick entry**: call, viewing or note, one-handed on a phone, with photos.
+9. **Search criteria**: one shared set for the household; either person can
    change it and the change applies to both.
 
 ## Backup
