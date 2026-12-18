@@ -190,7 +190,7 @@ def test_only_pdfs_and_images_can_be_added(alex, leni):
     alex.post(f"/houses/{leni.pk}/documents/", {"file": upload})
 
     assert not Document.objects.exists()
-    assert "Only PDFs and images" in alex.get(f"/houses/{leni.pk}/").text
+    assert "Not added: tool.exe (only PDFs and images)." in alex.get(f"/houses/{leni.pk}/").text
 
 
 def test_the_kind_is_a_label_that_marks_what_the_analysis_reads(alex, check, leni):

@@ -380,3 +380,9 @@ details.tl.mail[open] summary { margin-bottom: 8px; }
 .makler-houses { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 .makler-houses li { overflow-wrap: anywhere; }
 .makler-houses.rejected { opacity: .7; margin-top: 6px; }
+
+/* Documents: drop several files on the panel */
+.drop-zone { display: grid; gap: 2px; justify-items: center; text-align: center; padding: 14px; border: 1.5px dashed var(--line); border-radius: 8px; color: var(--muted); cursor: pointer; font-size: .9rem; }
+.drop-zone:hover { border-color: var(--blueprint); color: var(--blueprint); }
+#documents.dragging { outline: 2px dashed var(--blueprint); outline-offset: -6px; background: var(--blueprint-soft); }
+#documents.dragging .drop-zone { border-color: var(--blueprint); color: var(--blueprint); }

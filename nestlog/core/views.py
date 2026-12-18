@@ -316,27 +316,34 @@ def _inline(name: str) -> str:
 
 @login_required
 def add_document(request, pk):
+    """One or more PDFs or images, chosen or dropped on the Documents panel. Files of
+    another type or over the limit are skipped and named; one analysis for the lot."""
     house = get_object_or_404(House, pk=pk)
     if request.method == "POST":
-        upload = request.FILES.get("file")
-        content_type = (upload.content_type if upload else "") or ""
-        allowed = content_type == "application/pdf" or content_type.startswith("image/")
-        if not upload or not allowed:
-            messages.error(request, "Only PDFs and images can be added.")
-        elif upload.size > UPLOAD_LIMIT:
-            messages.error(request, "The file is larger than 50 MB.")
-        else:
-            document = documents.add(
-                upload.read(),
-                documents.clean_name(upload.name),
-                content_type,
-                house=house,
-                user=request.user,
-            )
-            if document.read_by_analysis:
-                analyses.request_analysis(
-                    house, Analysis.Trigger.AUTO, timezone.localdate(), user=request.user
+        added, skipped = [], []
+        for upload in request.FILES.getlist("file"):
+            content_type = upload.content_type or ""
+            if content_type != "application/pdf" and not content_type.startswith("image/"):
+                skipped.append(f"{upload.name} (only PDFs and images)")
+            elif upload.size > UPLOAD_LIMIT:
+                skipped.append(f"{upload.name} (larger than 50 MB)")
+            else:
+                name = documents.clean_name(upload.name)
+                added.append(
+                    documents.add(upload.read(), name, content_type, house=house, user=request.user)
                 )
+        if len(added) == 1:
+            messages.success(request, f"Added {added[0].name}.")
+        elif added:
+            messages.success(request, f"Added {len(added)} documents.")
+        if skipped:
+            messages.error(request, f"Not added: {', '.join(skipped)}.")
+        if not added and not skipped:
+            messages.error(request, "Choose a PDF or an image.")
+        if any(document.read_by_analysis for document in added):
+            analyses.request_analysis(
+                house, Analysis.Trigger.AUTO, timezone.localdate(), user=request.user
+            )
     return redirect(f"{reverse('house', args=[pk])}#documents")
 
 
