@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The file is
 maintained by [commitizen](https://commitizen-tools.github.io/commitizen/)
 from conventional commit messages; do not edit released sections by hand.
 
+## v0.29.1 (2026-12-18)
+
+### Fix
+
+- keep date and time fields inside their box on iPhone and iPad (#46)
+
 ## v0.29.0 (2026-12-16)
 
 ### Feat
