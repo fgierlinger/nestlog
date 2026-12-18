@@ -51,7 +51,15 @@ main { padding-top: 20px; }
 .login { max-width: 360px; margin: 10vh auto 0; }
 .field { display: grid; gap: 6px; }
 .field span { font-size: .85rem; font-weight: 500; }
-.input { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 11px; }
+.input { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 11px; line-height: 1.4; }
+/* iOS Safari draws date and time fields natively: wider than their box, taller than the
+   other fields and with the value centred. Make them behave like every other input. */
+.input[type="date"], .input[type="datetime-local"], .input[type="time"] {
+  -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%;
+  min-height: calc(1.4em + 20px); text-align: left; color: inherit;
+}
+.input::-webkit-date-and-time-value { text-align: left; margin: 0; min-height: 1.4em; }
+.field, .form-grid > * { min-width: 0; }
 .error { background: var(--bad-soft); color: var(--bad); border-radius: 8px; padding: 8px 12px; font-size: .9rem; }
 .field-error { color: var(--bad); font-size: .85rem; }
 
