@@ -88,13 +88,39 @@ def test_a_range_past_the_last_page_stops_there(leni):
     assert (reading.first, reading.read, reading.note) == (30, 11, "reads pages 30–40 of 40")
 
 
-def test_a_range_still_counts_towards_40_pages_in_all(leni):
-    gutachten(leni, pages_from=1, pages_to=35)
+def test_a_range_does_not_count_towards_the_page_limit(leni):
+    gutachten(leni, pages=70, pages_to=60)
+    for n in range(4):
+        gutachten(leni, pages=15, name=f"Gutachten {n}.pdf")
+
+    plan = documents.reading_plan(leni)
+
+    assert [r.read for r in plan] == [60, 15, 15, 10, 0]
+    assert plan[-1].note == "not read: 40-page limit reached"
+
+
+def test_a_range_is_read_in_full_when_the_limit_is_used_up(leni, settings):
+    settings.ANALYSIS_MAX_PAGES = 10
+    gutachten(leni)
     gutachten(leni, name="Zweites Gutachten.pdf", pages_from=11, pages_to=30)
 
-    second = documents.reading_plan(leni)[1]
+    first, second = documents.reading_plan(leni)
 
-    assert (second.first, second.read, second.note) == (11, 5, "reads pages 11–15 of 60")
+    assert first.read == 10
+    assert (second.first, second.read, second.note) == (11, 20, "reads pages 11–30 of 60")
+
+
+def test_the_page_limit_is_a_setting(alex, leni, settings):
+    settings.ANALYSIS_MAX_PAGES = 20
+    for n in range(3):
+        gutachten(leni, pages=15, name=f"Gutachten {n}.pdf")
+
+    plan = documents.reading_plan(leni)
+
+    assert [r.read for r in plan] == [15, 5, 0]
+    assert plan[-1].note == "not read: 20-page limit reached"
+    assert "up to 15 pages each, 20 in all" in alex.get(f"/houses/{leni.pk}/").text
+    assert "limit of 20 pages in all" in alex.get(f"/houses/{leni.pk}/edit/").text
 
 
 # The edit page

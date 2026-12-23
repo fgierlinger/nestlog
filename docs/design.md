@@ -284,8 +284,9 @@ price; the full history is on the house page and in the timeline.
   (exposé, Gutachten, floor plans, energy certificates as PDFs: first 15 pages
   each, 40 in all, in that order; ✦ images count as photos). On the edit page
   each PDF can get a from–to page range instead, e.g. to skip a Gutachten's
-  introduction; a range may be longer than 15 pages but still counts towards the
-  40, and the analysis is told which pages it got.
+  introduction; such a range is read in full, however long, and does not count
+  towards the 40 (`NESTLOG_ANALYSIS_MAX_PAGES`). The analysis is told which pages
+  it got.
   The analysis lists what it read ("Read: listing, 3 mails, 2 documents",
   opening to the details), and the Documents panel notes a document that is
   cut or skipped. A new ✦ document starts an automatic analysis; other new

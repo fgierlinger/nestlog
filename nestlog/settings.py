@@ -57,6 +57,8 @@ MAIL_ANALYSIS_MAX_AGE_DAYS = int(env("MAIL_ANALYSIS_MAX_AGE_DAYS", "") or 14)
 LLM_PROVIDER = env("LLM_PROVIDER", "anthropic")
 LLM_API_KEY = env("LLM_API_KEY", "")
 LLM_MODEL = env("LLM_MODEL", "") or "claude-opus-5-5"
+# PDF pages one analysis reads in all (cost); page ranges set by hand come on top.
+ANALYSIS_MAX_PAGES = int(env("ANALYSIS_MAX_PAGES", "") or 40)
 # Uploads live in the data volume and are only served through views that need login.
 MEDIA_ROOT = DATA_DIR
 

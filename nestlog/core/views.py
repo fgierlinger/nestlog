@@ -375,6 +375,8 @@ def _documents_context(house) -> dict:
         "house": house,
         "documents": documents.for_house(house),
         "page_notes": notes,
+        "pages_per_document": documents.PAGES_PER_DOCUMENT,
+        "max_pages": settings.ANALYSIS_MAX_PAGES,
         "kinds": Document.Kind,
     }
 
@@ -406,6 +408,7 @@ def edit_house(request, pk):
         "documents": house_documents,
         "kinds": Document.Kind,
         "pages_per_document": documents.PAGES_PER_DOCUMENT,
+        "max_pages": settings.ANALYSIS_MAX_PAGES,
     }
     return render(request, "nestlog/edit_house.html", context)
 
