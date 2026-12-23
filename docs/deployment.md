@@ -87,6 +87,7 @@ read.
 | `NESTLOG_LLM_PROVIDER` | `anthropic` (default; the only provider so far) |
 | `NESTLOG_LLM_API_KEY` | API key for that provider; without it, no analyses |
 | `NESTLOG_LLM_MODEL` | Model, default `claude-opus-5-5`; also `claude-sonnet-5-5` or `claude-haiku-5-5` |
+| `NESTLOG_ANALYSIS_MAX_PAGES` | PDF pages one analysis reads in all, default 40; page ranges set by hand on a document come on top |
 
 Keep `.env` out of version control, or encrypt it (for example with SOPS).
 
@@ -134,14 +135,17 @@ photos (up to 40 images in all, yours first, scaled down to 1024 px), the search
 criteria **including the financing notes**, the house's **mails** with the
 makler (the 20 newest, quoted history cut off; willhaben's copies of your
 inquiries, which carry your phone number, are left out) and its exposés, floor
-plans and energy certificates (**up to 15 pages each, 40 in all**; documents of
+plans and energy certificates (**up to 15 pages each, 40 in all**, see
+`NESTLOG_ANALYSIS_MAX_PAGES`; a page range set by hand is sent in full and does
+not count towards the 40; documents of
 kind "Other" such as contracts are not sent). Your own mails are sent too, with
 whatever you wrote in them. Under Anthropic's commercial API terms, API data is
 not used to train models. Leave out of the notes and criteria what you do not
 want to send.
 
 A PDF page costs about as much as 3,000–4,500 tokens (its text and an image of
-it), so an exposé of 15 pages adds roughly $0.20 to an Opus analysis.
+it), so an exposé of 15 pages adds roughly $0.20 to an Opus analysis,
+and a range of 60 pages roughly $0.80, each time the house is analysed.
 
 ## Backups
 

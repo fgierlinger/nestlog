@@ -536,6 +536,11 @@ class Document(models.Model):
         return self.content_type.startswith("image/")
 
     @property
+    def has_page_range(self) -> bool:
+        """Someone set which pages to read; from or to alone is enough."""
+        return self.pages_from is not None or self.pages_to is not None
+
+    @property
     def read_by_analysis(self) -> bool:
         """Exposé, floor plans and energy certificates go to the LLM; "Other" does not (cost)."""
         return self.kind in ANALYSED_KINDS

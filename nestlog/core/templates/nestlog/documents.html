@@ -19,6 +19,6 @@
       {% if d.read_by_analysis %}<span class="pill read" title="Read by the analysis">✦ {{ d.get_kind_display }}</span>{% else %}<span class="pill plain" title="Not read by the analysis">{{ d.get_kind_display }}</span>{% endif %}
     </li>{% endfor %}
   </ul>
-  <p class="small muted">✦ read by the analysis (up to 15 pages each, 40 in all) · change the kind under <a href="{% url 'edit_house' house.pk %}#documents">Edit</a></p>
+  <p class="small muted">✦ read by the analysis (up to {{ pages_per_document }} pages each, {{ max_pages }} in all; page ranges you set are read in full and do not count) · change the kind or pages under <a href="{% url 'edit_house' house.pk %}#documents">Edit</a></p>
   {% else %}<p class="muted small">No documents yet. Attachments from the makler's mails appear here automatically.</p>{% endif %}
 </section>

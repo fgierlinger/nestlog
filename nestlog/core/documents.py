@@ -10,6 +10,7 @@ from email import policy
 from email.parser import BytesParser
 from urllib.parse import unquote
 
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Q
@@ -106,10 +107,9 @@ def for_house(house) -> list[Document]:
     return result
 
 
-# What the analysis reads (cost): ✦ kinds only, each cut to its first pages (or the range
-# set on the edit page), all within a total.
+# What the analysis reads (cost): ✦ kinds only, each cut to its first pages, all within
+# settings.ANALYSIS_MAX_PAGES. A range set on the edit page is read in full, on top of that.
 PAGES_PER_DOCUMENT = 15
-PAGES_IN_ALL = 40
 READING_ORDER = [Kind.EXPOSE, Kind.VALUATION_REPORT, Kind.FLOOR_PLAN, Kind.ENERGY_CERTIFICATE]
 
 
@@ -143,7 +143,8 @@ def reading_plan(house) -> list[Reading]:
     certificates)."""
     starred = [d for d in for_house(house) if d.read_by_analysis]
     starred.sort(key=lambda d: (READING_ORDER.index(d.kind), d.added_at, d.pk))
-    left, plan = PAGES_IN_ALL, []
+    limit = settings.ANALYSIS_MAX_PAGES
+    left, plan = limit, []
     for document in starred:
         if document.is_image:
             plan.append(Reading(document, None, 1))
@@ -153,11 +154,13 @@ def reading_plan(house) -> list[Reading]:
             plan.append(Reading(document, None, 0, "not read: the PDF cannot be opened"))
             continue
         first, last = page_range(document, pages)
-        read = min(last - first + 1, left)
-        left -= read
+        read = last - first + 1
+        if not document.has_page_range:
+            read = min(read, left)
+            left -= read
         reading = Reading(document, pages, read, first=first)
         if read == 0:
-            reading.note = f"not read: {PAGES_IN_ALL}-page limit reached"
+            reading.note = f"not read: {limit}-page limit reached"
         elif read < pages:
             reading.note = f"reads pages {first}–{reading.last} of {pages}"
         plan.append(reading)
@@ -167,7 +170,7 @@ def reading_plan(house) -> list[Reading]:
 def page_range(document: Document, pages: int) -> tuple[int, int]:
     """The first and last page to read: the range set on the edit page, kept within the
     document; without one, the first PAGES_PER_DOCUMENT."""
-    if document.pages_from is None and document.pages_to is None:
+    if not document.has_page_range:
         return 1, min(pages, PAGES_PER_DOCUMENT)
     first = min(max(document.pages_from or 1, 1), pages)
     last = min(document.pages_to or pages, pages)

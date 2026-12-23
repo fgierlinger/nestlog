@@ -33,7 +33,7 @@
   {% if documents %}
   <fieldset class="doc-kinds" id="documents">
     <legend>Documents</legend>
-    <p class="small muted">✦ The analysis reads exposés, Gutachten, floor plans and energy certificates; “Other” is not sent to it. Of a PDF it reads the first {{ pages_per_document }} pages, or the pages you set.</p>
+    <p class="small muted">✦ The analysis reads exposés, Gutachten, floor plans and energy certificates; “Other” is not sent to it. Of a PDF it reads the first {{ pages_per_document }} pages, or the pages you set; those do not count towards the limit of {{ max_pages }} pages in all.</p>
     {% for d in documents %}<div class="doc-kind">
       <label class="name" for="kind-{{ d.pk }}">{{ d.name }}{% if d.page_count %} <span class="small muted">· {{ d.page_count }} page{{ d.page_count|pluralize }}</span>{% endif %}</label>
       <select class="input" id="kind-{{ d.pk }}" name="kind-{{ d.pk }}">{% for value, label in kinds.choices %}<option value="{{ value }}"{% if value == d.kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
